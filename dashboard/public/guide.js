@@ -86,7 +86,7 @@
       edit.setAttribute('aria-label',edit.title);
       edit.onclick=()=>{
         if(toggle.getAttribute('aria-expanded')==='false')toggle.click();
-        requestAnimationFrame(()=>{
+        queueMicrotask(()=>{
           if(typeof g.target==='function'){g.target();return}
           const node=g.target&&document.querySelector(g.target);
           if(!node){toggle.focus({preventScroll:true});return}
