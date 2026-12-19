@@ -297,3 +297,12 @@ body:has(#categoryDialog[open]){overflow:hidden}
   #quickCompare{font-size:.78rem;padding-inline:6px}
 }
 
+
+/* Keep the compact selection summary only while the full basket is out of sight. */
+@media(max-width:899px){
+ #categoryDialog:has(#catBasket[open]) #catPreview{display:none}
+ #categoryDialog #catSelectedCount{font-variant-numeric:tabular-nums}
+}
+#categoryDialog .cat-row:has(input:checked){box-shadow:inset -3px 0 var(--green)}
+#categoryDialog .cat-row small{line-height:1.65}
+#categoryDialog .cat-row details[open] p{overflow-wrap:anywhere}

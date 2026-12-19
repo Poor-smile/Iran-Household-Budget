@@ -151,3 +151,45 @@
   #shPanel:not([hidden]){animation:sh-open .16s ease-out}
   @keyframes sh-open{from{opacity:.55}}
 }
+
+/* Keep the selected comparison in view. Export actions vary with the active pane. */
+#limits{margin:0;line-height:1.55;font-size:.79rem}
+#limits:empty,#shApp :is(.sm-png,.sc-png){display:none}
+.sh-fields .sh-fix,#coverageAlert .sh-fix{color:inherit;text-decoration:underline;background:transparent;border:none;height:auto;min-height:36px;font-weight:650}
+.sh-fields .sh-fix{grid-column:1/-1;color:var(--green);background:var(--pale);text-align:center;white-space:normal}
+#shOutput{position:relative;align-self:start;z-index:5;flex:none}
+#shOutput summary,#defs summary{cursor:pointer;color:var(--green);font-weight:620;font-size:.83rem;padding:8px;min-height:40px}
+#shOutput summary{border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+#shOutput>div{position:absolute;inset-inline-end:0;top:calc(100% + 4px);padding:4px;width:min(254px,80vw);border:1px solid var(--line);border-radius:8px;background:var(--paper);box-shadow:0 6px 20px #111f261c}
+#shOutput button{width:100%;font-size:.84rem;justify-content:flex-start;background:none;color:var(--ink);white-space:normal;text-align:start;min-height:44px}
+#shOutput button:is(:hover,:focus-visible){background:var(--pale)}
+#shOutput button:disabled{opacity:.6}
+#defs{border-block-start:1px solid var(--line);margin-block-start:8px}
+#defs summary{padding-inline:0}
+#define{font-size:.85rem;line-height:1.9;overflow-wrap:anywhere}
+#define h3{margin-block:12px 4px;font-size:.94rem}
+#define p{padding:8px 0}
+#readout button{min-height:36px}
+#shApp .sc-pair-title{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.85rem;margin-block-start:8px}
+#shApp:is([data-panel=chart],[data-panel=table]) .sc-pair-title,
+#shApp:not([data-panel=chart]) :is(.sc-caution,.sc-reason){display:none}
+#shApp .sc-caution{padding:4px 0;border-block-start:var(--sc-rule)}
+#shApp .sc-reason{font-size:.85rem;color:var(--green);text-decoration:underline;padding-inline:0}
+#shApp .sc-table tr>th:first-child{position:sticky;inset-inline-start:0;background:var(--paper);z-index:1}
+#shApp .sc-table{max-height:calc(100dvh - var(--shift-lead) - var(--nav-height) - 48px)}
+#shApp .sc-table thead th{position:sticky;z-index:2}
+#shApp .sc-table thead tr>th:first-child{z-index:3}
+#shApp .sc-quality:has(p){margin-bottom:4px}
+#shApp[data-panel=chart] .sc-head{display:none}
+#shApp .sc-panel .sc-canvas{height:clamp(186px,min(40cqi,100dvh - 500px),305px)}
+#shApp .sh-view{margin-bottom:8px}
+#shApp .sh-view p{line-height:1.7}
+#shApp .sh-find :is(#group,#word){grid-column:auto}
+#shApp .sh-find #direction{grid-column:1}
+#shApp .sh-find #order{grid-column:2}
+#shApp #shPanel{scroll-padding-block-end:68px}
+#shApp #shPanel :is(input,button,select){scroll-margin-block:4px}
+:root[data-theme=dark] #shApp :is(.sh-fix,#shOutput summary,#defs summary,.sc-reason){color:var(--night-accent)}
+:root[data-theme=dark] #shApp :is(#shOutput>div,#shOutput summary,.sc-table tr>th:first-child){background:var(--night-raised);border-color:var(--night-line)}
+:root[data-theme=dark] #shApp #shOutput button{color:var(--night-text)}
+:root[data-theme=dark] #shApp :is(.sh-fix,#shOutput button:hover){background:var(--night-soft)}

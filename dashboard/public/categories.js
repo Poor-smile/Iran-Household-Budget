@@ -95,6 +95,7 @@ window.CategoryPicker = ({catalog,byId,search,normalize,metadata,esc,count,optio
     if (child) nav.querySelector('[data-group][aria-pressed=true]')?.scrollIntoView({block:'nearest'});
   }
   const inPeriod=x=>state.years.some(y=>y>=x.first && y<=x.last);
+  const partial=x=>inPeriod(x)&&state.years.some(y=>y<x.first||y>x.last);
   const isMine=()=>section==='mine' && !input.value.trim();
   function row(x) {
     const checked=selected.has(x.id);
@@ -103,7 +104,7 @@ window.CategoryPicker = ({catalog,byId,search,normalize,metadata,esc,count,optio
     const only=x.label.length<=10 ? 'فقط '+esc(x.label) : 'فقط این';
     return '<div class="cat-row"><label><input type="checkbox" value="'+esc(x.id)+'" '+(checked?'checked':'')+'>'+
       '<span><strong>'+esc(x.label)+'</strong> <span class="cat-add">'+(checked?'حذف':'افزودن')+'</span><small>'+esc(metadata(x))+
-      (inPeriod(x)?'':' · خارج از بازهٔ نمودار')+'</small></span></label>'+
+      (!inPeriod(x)?' · خارج از بازه':partial(x)?' · فقط بخشی از بازه':'')+'</small></span></label>'+
       '<button data-only="'+esc(x.id)+'" aria-label="'+(only==='فقط این'?'فقط این، ':'فقط ')+esc(x.label)+'" title="جایگزینی همهٔ انتخاب‌ها با '+esc(x.label)+'">'+only+'</button>'+
       '<details><summary>تعریف</summary><p>'+esc(x.note||x.label)+' '+drill+'</p></details></div>';
   }
@@ -178,7 +179,9 @@ window.CategoryPicker = ({catalog,byId,search,normalize,metadata,esc,count,optio
       const labels=[...selected].map(id=>'«'+byId.get(id).label+'»').join(' و ');
       notes.push(labels+' هم‌پوشانی دارند. '+(state.aggregateOnly?'یکی را حذف کنید.':error?'یکی را حذف کنید یا جداگانه نمایش دهید.':'جداگانه رسم می‌شوند.'));
     }
-    if (missing) notes.push(count(missing)+' مورد خارج از بازهٔ نمودار است.');
+    if (missing) notes.push(count(missing)+' مورد خارج از بازه است.');
+    const incomplete=[...selected].filter(id=>partial(byId.get(id))).length;
+    if(incomplete)notes.push(count(incomplete)+' مورد فقط در بخشی از بازه پوشش دارد.');
     if (metric!==state.metric) notes.push('برای این انتخاب مبلغ نمایش داده می‌شود.');
     if (!$('catParent').hidden) notes.push('کل گروه یک شاخص است. جمع اجزا در سال‌های فاقد ریزداده ممکن است خالی باشد.');
     else if (!error && split.value!=='item' && selected.size>1 && [...selected].every(id=>byId.get(id).kind==='item'))

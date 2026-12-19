@@ -143,3 +143,25 @@
 :root[data-theme="dark"] .cv .cv-hatch{background:repeating-linear-gradient(45deg,var(--stripe-missing) 0 1px,var(--zone-missing) 1px 4px)}
 :root[data-theme="dark"] .cv .cv-geo pattern rect{fill:var(--zone-missing)}
 :root[data-theme="dark"] .cv .cv-geo pattern path{stroke:var(--stripe-missing)}
+
+.cv #metricHistory [hidden]{display:none}
+.cv .cv-summary{margin-block:4px 10px}
+.cv .cv-summary-title{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--cv-muted);font-size:.85rem;margin-block-end:6px}
+.cv .cv-summary-title button{min-height:36px;font-size:.81rem;padding:3px 10px;color:var(--cv-up);background:transparent;border:1px solid var(--cv-line);border-radius:8px}
+.cv .cv-summary-title button[aria-pressed=true]{border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+.cv .cv-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--cv-line);border:1px solid var(--cv-line);border-radius:12px;overflow:hidden}
+.cv .cv-metrics>*{font:inherit;white-space:normal;background:var(--cv-surface,#fff);color:var(--cv-ink);padding:10px 14px;min-width:0;border:0;border-radius:0;text-align:start;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:2px;line-height:1.55}
+.cv .cv-metrics span{font-size:.83rem}
+.cv .cv-metrics strong{font-size:clamp(.89rem,2cqi,1.04rem);font-weight:730}
+.cv .cv-metrics strong span{font-size:1em}
+.cv .cv-metrics .cv-unavailable strong{font-size:.79rem;font-weight:500;color:var(--cv-muted)}
+.cv .cv-metrics button:hover,.cv .cv-metrics button[aria-pressed=true]{background:color-mix(in srgb,var(--cv-up) 9%,var(--cv-surface,#fff));box-shadow:inset 0 -3px var(--cv-up)}
+.cv .cv-metrics button:focus-visible{outline:2px solid var(--cv-up);outline-offset:-4px}
+.cv .cv-metrics.cv-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root[data-theme=dark] .cv{--cv-surface:var(--night-raised,#192b30)}
+@container (max-width:540px){
+ .cv .cv-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cv .cv-metrics>*{padding:7px 9px;min-height:58px}
+ .cv .cv-metrics span{font-size:.8rem}
+ .cv .cv-metrics strong{font-size:.87rem}
+}

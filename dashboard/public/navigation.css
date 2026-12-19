@@ -139,22 +139,19 @@ body>#dashboardNav{
   font-weight:570;
 }
 #dashboardNav svg{color:var(--night-muted,#59716e)}
-#dashboardNav a:not([data-destination="inflation"]){font-weight:730}
+#dashboardNav a:is([data-destination="landing"],[data-destination="combined"],[data-destination="trends"]){font-weight:730}
 #dashboardNav a:hover{background:var(--night-raised,#f1f6f4);color:var(--nav-active)}
 #dashboardNav a[aria-current="page"]{
   color:var(--night-accent,#00564e);
   background:var(--nav-light);
+  box-shadow:inset -3px 0 var(--nav-active);
   font-weight:810;
 }
 #dashboardNav a[aria-current] svg,#dashboardNav a:hover svg{color:var(--nav-active)}
 #dashboardNav a:focus-visible{outline:3px solid var(--night-focus,#b4561c);outline-offset:-2px}
 #dashboardNav .nav-section{
-  margin:12px 6px 2px;
-  padding:15px 6px 4px;
+  margin:8px 6px;
   border-block-start:1px solid var(--nav-edge);
-  font-weight:740;
-  font-size:.835rem;
-  color:var(--nav-muted);
 }
 [data-rail="compact"] #dashboardNav{padding-inline:9px}
 [data-rail="compact"] #dashboardNav a{margin:0;justify-content:center;padding-inline:0}
@@ -234,7 +231,7 @@ body>#dashboardNav{
 @media(max-height:42rem){
   #dashboardNav{gap:1px;padding-block:6px}
   #dashboardNav a{min-height:44px}
-  #dashboardNav .nav-section{margin-block:5px 0;padding-block:6px 3px}
+  #dashboardNav .nav-section{margin-block:6px}
 }
 @media print{
   :root[data-rail] body{padding:0}

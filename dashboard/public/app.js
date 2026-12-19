@@ -12,7 +12,7 @@ const groups = {expense:'هزینه‌ها', sources:'درآمدها'};
 const units = 'میانگین سالانهٔ هر خانوار، میلیون تومان';
 const finite = Number.isFinite;
 const fmts = [0,1,2].map(n => new Intl.NumberFormat('fa-IR', {maximumFractionDigits:n}));
-const fmt = (v, n=0) => finite(v) ? fmts[n].format(v) : '—';
+const fmt = (v, n=0) => finite(v) ? fmts[n].format(Math.abs(v)<0.5*10**(-n)?0:v) : '—';
 const yearText = v => fmt(v).replaceAll('٬','');
 const priceText = () => state.price ? 'به قیمت ثابت '+yearText(state.price) : 'به قیمت جاری';
 const pct = v => finite(v) ? fmt(v,1) + '٪' : '—';
@@ -23,7 +23,7 @@ const asc = (a,b) => a - b;
 const arrow = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>';
 const all = 'all';
 let payload, years, paths, defaults, choices, state, customBase;
-const cols={province:'استان',n:'نمونه',members:'تعداد اعضا',net:'هزینهٔ خالص',gross:'ناخالص',income:'درآمد',food:'سهم خوراک',housingShare:'سهم مسکن',energyShare:'سهم انرژی خانگی'};
+const cols={province:'استان',net:'هزینهٔ خالص',income:'درآمد',gross:'هزینهٔ ناخالص',n:'نمونه',members:'نفر در هر خانوار',food:'سهم خوراک',housingShare:'سهم مسکن',energyShare:'سهم انرژی خانگی'};
 const deciles = Array.from({length:10}, (_,i)=>i+1);
 const provinces = rawNames.map((_,i)=>i);
 const tones = ['#d4eee5','#a0d9ca','#64bea9','#299890','#11746f','#064c4e'];
@@ -51,7 +51,7 @@ function options(obj,key,group) {
 }
 function change(value, prev) {
   const d=delta(value,prev);
-  if (!finite(d)) return '<span class="muted">بدون مبنای مقایسه</span>';
+  if (!finite(d)) return '<span class="muted">'+(!state.base?'نخستین سال موجود':!finite(value)||!finite(prev)?'دادهٔ مقایسه کافی نیست':'مبلغ مبنا صفر یا منفی است')+'</span>';
   if (d && Math.abs(d)<0.05) return '<span class="change">'+(d<0?'کاهش':'افزایش')+' کمتر از ۰٫۱٪ نسبت به '+yearText(state.base)+'</span>';
   return `<span class="change"><bdi dir="ltr">${d>0?'+':''}${pct(d)}</bdi> نسبت به ${yearText(state.base)}</span>`;
 }
@@ -62,17 +62,25 @@ function summary(row,prev) {
   const shares = [['مسکن','housing'],['انرژی خانگی','energy'],['خوراک بدون دخانیات','food']];
   const difference = delta(row.income,prev?.income) - delta(row.net,prev?.net);
   const valid = finite(delta(row.income,prev?.income)) && finite(delta(row.net,prev?.net));
-  const insight = valid && Math.abs(difference)>=0.05 && state.year>state.base
-    ? `از ${yearText(state.base)} تا ${yearText(state.year)} رشد ${state.price?'واقعی':'اسمی'} درآمد <strong>${fmt(Math.abs(difference),1)} واحد درصد</strong> ${difference>0?'بیشتر':'کمتر'} از رشد هزینهٔ خالص بود.`
-    : `میانگین تعداد اعضای خانوار در این گروه <strong>${fmt(row.members,2)} نفر</strong> است.`;
+  const period=yearText(state.base)+' تا '+yearText(state.year);
+  const growth=state.price?'واقعی':'اسمی';
+  const insight = !state.base ? 'برای محاسبهٔ تغییر، سالی پس از '+yearText(state.year)+' را انتخاب کنید.'
+    : !prev ? 'نمونهٔ سال '+yearText(state.base)+' برای مقایسه کافی نیست. سال مبنا یا محدوده را تغییر دهید.'
+    : !valid ? 'فاصلهٔ دو نرخ رشد محاسبه نمی‌شود. هر دو مبلغ مبنا باید مثبت و مبلغ‌های هر دو سال موجود باشند.'
+    : Math.abs(difference)<0.05 ? 'از '+period+' فاصلهٔ نرخ رشد '+growth+' درآمد و هزینهٔ خالص کمتر از ۰٫۱ واحد درصد بود.'
+    : `از ${period} رشد ${growth} درآمد <strong>${fmt(Math.abs(difference),1)} واحد درصد</strong> ${difference>0?'بیشتر':'کمتر'} از رشد هزینهٔ خالص بود.`;
   return `<section class="summary" aria-label="میانگین سالانهٔ هر خانوار">
     <div class="measures">
       ${pair('درآمد سالانه',row.income,prev?.income,'income')}
       ${pair('هزینهٔ خالص سالانه',row.net,prev?.net,'expense')}
+    </div>
+    <div class="insight"><span>${insight}</span><button data-tab="trend">مقایسهٔ سال‌ها ${arrow}</button></div>
+    <h3 class="share-heading">سهم از هزینهٔ خالص ${yearText(state.year)}${prev?' و تغییر نسبت به '+yearText(state.base):''}</h3>
+    <div class="shares">
       ${shares.map(([label,key]) => {
         const share=metricValue(row,key), old=metricValue(prev,key);
         const d = finite(share) && finite(old) ? share-old : null;
-        const changeText=!finite(share)?(noDetail()?'فاقد تفکیک':'نمونهٔ ناکافی'):
+        const changeText=!finite(share)?(noDetail()&&key!=='food'?'فاقد تفکیک در ۱۴۰۴':row.net<=0?'هزینهٔ خالص نامعتبر':'نمونهٔ ناکافی'):
           !finite(d)?'از هزینهٔ خالص':
           d && Math.abs(d)<0.05?(d<0?'کاهش':'افزایش')+' کمتر از ۰٫۱ واحد درصد':
           `<bdi dir="ltr">${d>0?'+':''}${fmt(d,1)}</bdi> واحد درصد`;
@@ -80,8 +88,6 @@ function summary(row,prev) {
           <span class="change">${changeText}</span></div>`;
       }).join('')}
     </div>
-    <div class="insight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 6-7 5 4 7-9m-6 0h6v6"/></svg>
-    <span>${insight}</span><button data-tab="trend">مقایسهٔ سال‌ها ${arrow}</button></div>
   </section>`;
 }
 // Compare the same groups in both years. The 1404 summary has H04 only.
@@ -111,12 +117,15 @@ function composition(row,prev,detail=false) {
       ${options(groups,'group','نوع ترکیب')}</div>
     <div class="description">${detail?'مقایسهٔ مبلغ سالانه، به میلیون تومان':'بزرگ‌ترین گروه‌ها، به میلیون تومان'}${isIncome?' • شامل درآمد غیرنقدی':''}</div>
     ${detail?`<div class="legend"><span>${yearText(state.year)}</span>${prev?`<span>${yearText(state.base)}</span>`:''}</div>`:''}
-    <div class="part heading"><span>گروه</span><span>مبلغ ${yearText(state.year)}</span>${detail&&prev?'<span>مبلغ '+yearText(state.base)+'</span>':''}<span>سهم از کل</span>${detail&&prev?'<span>تغییر مبلغ</span>':''}</div>
+    <div class="part heading"><span>گروه</span><span>مبلغ ${yearText(state.year)}</span>${detail&&prev?'<span>مبلغ '+yearText(state.base)+'</span>':''}<span>سهم از ${isIncome?"درآمد":"هزینهٔ خالص"}</span>${detail&&prev?'<span>تغییر نسبت به '+yearText(state.base)+'</span>':''}</div>
     ${shown.map(p=>`<div class="part">
         <a class="category" title="کاوش روند این گروه" href="/trends.html?items=${p.id}&amp;years=all&amp;provinces=${state.province}&amp;deciles=${state.decile}&amp;areas=${state.area}&amp;price=${state.price}&amp;split=item">${escapeHTML(p.label)}</a>
       <bdi>${money(p.value)}</bdi>${detail&&prev?`<bdi>${money(p.old)}</bdi>`:''}<bdi>${pct(p.share)}</bdi>
       ${detail&&prev?`<bdi>${pct(delta(p.value,p.old))}</bdi>`:''}
       <div class="bar" aria-hidden="true">${bar(p.value)}${detail&&prev?bar(p.old,true):''}</div>
+      ${!finite(p.value)||!finite(p.share)||detail&&prev&&!(p.old>0)?
+        '<p class="detail-note">'+(!finite(p.value)?'مبلغ این گروه موجود نیست.':!finite(p.share)?'سهم به دلیل نبود مخرج مثبت محاسبه نشد.':
+          !finite(p.old)?'برای مقایسه، مبلغ سال مبنا موجود نیست.':'نرخ تغییر برای مبنای صفر یا منفی محاسبه نمی‌شود.')+'</p>':''}
       ${p.id==='h04'?'<p class="detail-note">در ۱۴۰۴ فقط جمع گروه ثبت شده است. <button data-year="1403">تفکیک در ۱۴۰۳</button></p>':''}
     </div>`).join('')}
     ${detail?`<p class="description">${isIncome?'درآمد بعضی منابع می‌تواند منفی باشد.':'خط تیره یعنی تفکیک یا نمونهٔ کافی در دسترس نیست.'} برای مخرج صفر یا منفی، سهم و نرخ تغییر نمایش داده نمی‌شود.</p>
@@ -160,6 +169,7 @@ function provincePanel() {
         fill-rule="evenodd" fill="${tone(data[code].value)}" d="${d}"/>`).join('')}
     </svg>
     ${legend}
+    ${values.length<data.length?'<div class="map-gap">خاکستری · بدون رقم قابل نمایش</div>':''}
     <div class="map-foot"><span>${state.province===all?'<span data-info>برای انتخاب استان روی آن کلیک کنید.</span>':`<button data-province="all">حذف انتخاب ${title(state.province)}</button>`}</span>
       <span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© مشارکت‌کنندگان OpenStreetMap</a>
       <a href="/map-source.txt" target="_blank" rel="noopener">منبع</a></span></div>`:'';
@@ -175,6 +185,7 @@ function provincePanel() {
     </div>
     <div class="description">${shareView()?'درصد از هزینهٔ خالص':'میانگین سالانهٔ هر خانوار به میلیون تومان'}، با فیلتر محل سکونت و دهک</div>
     ${noDetail() && ['housing','energy'].includes(state.metric)?'<p class="caution">در ۱۴۰۴ فاقد تفکیک است. <button data-year="1403">نمایش ۱۴۰۳</button></p>':''}
+    <p class="province-readout" id="provinceReadout">${state.province===all?'انتخاب استان آن را در مقایسه با کل استان‌ها برجسته می‌کند.':label(data[state.province])}</p>
     <div class="map-body">${!rankedView?`<div class="map-drawing">${chart}</div>`:''}
       ${rankedView?`<div class="rank-list">${!paths?'<p>نقشه در دسترس نیست. از فهرست استان‌ها استفاده کنید.</p>':''}${list}
       <p class="description">* کمتر از ۳۰ خانوار در نمونه</p></div>`:''}
@@ -232,16 +243,11 @@ function table() {
   const tableSort=state.sort, descending=state.order==='desc';
   const list=provincialRows();
   return `<section class="panel">
-    <div class="head"><h3>جدول مقایسهٔ استان‌ها</h3>
-      <div class="exports">
-        <button data-action="summary" class="more">خلاصهٔ انتخاب فعلی (یک ردیف)</button>
-        <button data-action="download" class="more">جدول استان‌ها (CSV)</button>
-      </div>
-    </div>
+    <div class="head"><h3>جدول مقایسهٔ استان‌ها</h3></div>
     <p class="description" data-info>سهم‌ها بر اساس هزینهٔ خالص محاسبه شده‌اند.</p>
     <p class="description" data-info>با انتخاب عنوان هر ستون می‌توانید جدول را مرتب کنید.</p>
     <span class="mobile-hint" data-info>برای دیدن ستون‌های دیگر، جدول را افقی جابه‌جا کنید.</span>
-    <div class="scroll"><table><thead><tr>${Object.entries(cols).map(([key,title])=>
+    <div class="scroll" tabindex="0" role="region" aria-label="جدول استان‌ها، قابل پیمایش"><table><thead><tr class="table-groups"><th scope="col">محدوده</th><th colspan="3" scope="colgroup">میلیون تومان در سال</th><th colspan="2" scope="colgroup">خانوار</th><th colspan="3" scope="colgroup">درصد از هزینهٔ خالص</th></tr><tr>${Object.entries(cols).map(([key,title])=>
       `<th aria-sort="${key===tableSort?(descending?'descending':'ascending'):'none'}"><button data-sort="${key}">${title}
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${key===tableSort?(descending?'M6 9l6 6 6-6':'M6 15l6-6 6 6'):'M7 9l5-5 5 5M7 15l5 5 5-5'}"/></svg></button></th>`).join('')}</tr></thead>
     <tbody>${list.map(r=>`<tr>${Object.keys(cols).map(k=>
@@ -378,14 +384,16 @@ function render(mode='replace') {
   const context=state.tab==='trend'
     ? (state.trendView==='year'?'سال انتخابی '+yearText(state.year):'دهک‌های هزینهٔ خالص در '+yearText(state.year))
     : yearText(state.year)+'، '+sample(row)+' · '+units+' '+priceText();
-  const heading=`<div class="scope"><div><h2>${scope}</h2><p><span>${context}</span><a class="cpi-link" href="/inflation.html?year=${state.price||state.year}">جدول تورم</a></p></div></div>`;
+  const compareBase=state.base&&['home','mix'].includes(state.tab)
+    ? '<span class="sample-base">مقایسه با '+yearText(state.base)+' · '+sample(old)+'</span>' : '';
+  const heading=`<div class="scope"><div><h2>${scope}</h2><p><span>${context}${compareBase}</span><a class="cpi-link" href="/inflation.html?year=${state.price||state.year}">جدول تورم</a></p></div></div>`;
   let body='';
   const warnings=[];
   if(row?.n<30) warnings.push(`نمونهٔ این گروه در سال ${yearText(state.year)} فقط ${fmt(row.n)} خانوار است. نتیجه را با احتیاط تفسیر کنید.`);
   if(old?.n<30 && ['home','mix'].includes(state.tab)) warnings.push(`در سال مبنای مقایسه (${yearText(state.base)}) نمونهٔ این گروه فقط ${fmt(old.n)} خانوار است. تغییرات را با احتیاط تفسیر کنید.`);
   if(row && state.province===all){
     const masked=provinces.filter(province=>!getRow({province})).length;
-    if(masked) warnings.push(`اعداد ${fmt(masked)} استان به‌دلیل نمونهٔ ناکافی در جدول و فایل استان‌ها پنهان‌اند. جمع نمونه‌های قابل‌مشاهده می‌تواند با کل کشور متفاوت باشد. برای دریافت رقم کل از «خلاصهٔ انتخاب فعلی» در جدول داده‌ها استفاده کنید.`);
+    if(masked) warnings.push(`اعداد ${fmt(masked)} استان به‌دلیل نمونهٔ ناکافی در جدول و فایل استان‌ها پنهان‌اند. جمع نمونه‌های قابل‌مشاهده می‌تواند با کل کشور متفاوت باشد. برای رقم کشوری، در «دریافت داده» خلاصهٔ وزنی انتخاب را بگیرید.`);
   }
   const warn=warnings.length?'<div class="caution" role="note">'+warnings.map(w=>'<p>'+w+'</p>').join('')+'</div>':'';
   if (!row) body='<div class="empty">تعداد نمونه برای این ترکیب کافی نیست. یکی از فیلترها را بردارید یا <button data-reset>همه را بازنشانی کنید</button>.</div>';
@@ -402,7 +410,7 @@ function render(mode='replace') {
     <select id="base">${selectOptions(years.filter(y=>y<state.year))}</select></label>`:''}`;
   $('contextChoice').hidden=!$('contextChoice').childElementCount;
   const brief=noDetail()&&['home','table'].includes(state.tab)
-    ? '<p class="detail-note">مسکن و انرژی در ۱۴۰۴ تفکیک ندارند. <button data-year="1403">نمایش ۱۴۰۳</button></p>':'';
+    ? '<p class="detail-note">در ۱۴۰۴ فقط جمع مسکن، آب و خدمات، انرژی و اقلام مرتبط در دسترس است. <button data-year="1403">نمایش ۱۴۰۳</button></p>':'';
   $('content').innerHTML=warn+brief+body;
   for (const id of ['year','province','decile','metric','base','price']) if ($(id)) $(id).value=state[id];
   document.querySelectorAll('[data-area]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.area===state.area));
@@ -515,8 +523,17 @@ function bind() {
     const el=e.target.closest('button,path[data-province]');
     if (!el) return;
     if(el.id==='reset'||el.hasAttribute('data-reset')) return set('reset');
-    if(el.id==='export'||el.dataset.action==='download') return download();
-    if(el.dataset.action==='summary') return download(true);
+    if(el.id==='export'){
+      const rows=provincialRows(),hidden=rows.filter(r=>!r.n).length;
+      $('exportMeaning').open=false;
+      $('exportScope').textContent=[title(state.province),areas[state.area],state.decile===all?'همهٔ دهک‌ها':'دهک '+fmt(state.decile),yearText(state.year),priceText()].join('، ');
+      $('exportRows').textContent=fmt(rows.length)+' ردیف استانی'+(hidden?' · '+fmt(hidden)+' ردیف بدون رقم به دلیل نمونهٔ ناکافی':'');
+      return $('budgetExport').showModal();
+    }
+    if(el.closest('#budgetExport')&&el.dataset.action){
+      $('budgetExport').close();
+      return download(el.dataset.action==='summary');
+    }
     if(el.dataset.jump){
       return set('trendView',el.dataset.jump==='annualYears'?'year':'decile','[data-jump="'+el.dataset.jump+'"]');
     }
@@ -574,6 +591,8 @@ function bind() {
   });
   function tooltip(e) {
     const target=e.target.closest('[data-tip]');
+    const readout=$('provinceReadout');
+    if(target&&readout&&readout.textContent!==target.dataset.tip) readout.textContent=target.dataset.tip;
     if (!target || e.pointerType==='touch') {tip.hidden=true;return;}
     const r=target.getBoundingClientRect();
     const [x,y]=e.type==='focusin'?[r.left+r.width/2,r.top]:[e.clientX,e.clientY];
@@ -582,6 +601,12 @@ function bind() {
     tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,x-tip.offsetWidth/2))+'px';
     tip.style.top=(y<tip.offsetHeight+22?y+18:y-tip.offsetHeight-14)+'px';
   }
+  function resetReadout(){
+    const readout=$('provinceReadout');
+    if(readout)readout.textContent=document.querySelector('.map-panel [data-tip][aria-pressed=true]')?.dataset.tip||'انتخاب استان آن را در مقایسه با کل استان‌ها برجسته می‌کند.';
+  }
+  document.addEventListener('pointerout',e=>{if(e.target.closest('[data-tip]')&&!e.relatedTarget?.closest?.('[data-tip]'))resetReadout()});
+  document.addEventListener('focusout',e=>{if(e.target.closest('[data-tip]'))resetReadout()});
   document.addEventListener('pointermove',tooltip);
   document.addEventListener('focusin',tooltip);
   for(const name of ['scroll','focusout','pointerleave']) document.addEventListener(name,()=>tip.hidden=true,true);

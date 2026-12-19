@@ -25,7 +25,7 @@
 #patterns [hidden]{display:none}
 .ca .ca-export button,#subset button:not(.primary),#clearSigns{border:1px solid var(--line);color:#205854}
 .ca :is(#resetAll,#clearSigns){color:var(--green)}
-#applyPressure{color:var(--green);background:var(--pale);white-space:normal}
+
 #signs{margin-block:10px}
 #signs select:not(:has(option[value="*"]:checked)){background-color:var(--pale);border-color:#72aaa2;color:#035850}
 .ca-options{gap:12px 20px;margin-top:14px}.ca-options label{display:flex;gap:7px;align-items:center;font-size:.83rem}
@@ -86,7 +86,7 @@
 .result-tabs .edit-view{margin-inline-start:auto;border:1px solid #bbcec7;background:white}
 #comboResult:not([data-panel=reading]) #reading,
 #comboResult[data-panel=reading] .ca-matrix,
-#comboResult:not([data-panel=chart]) .cv-detail>:is(.cv-row,.cv-group,p:first-child),
+#comboResult:not([data-panel=chart]) .cv-detail>:is(#metricHistory,.cv-summary,p:first-child),
 #comboResult:not([data-panel=table]) .cv-years,
 #comboResult .cv-years>summary,
 #comboResult[data-panel=rank] .cv-geo,
@@ -254,4 +254,24 @@
 @media(max-width:600px){
   .cv .cv-weight{display:grid;grid-template-columns:1fr minmax(88px,30%);font-size:13px;line-height:1.6;padding-block:6px}
   .cv .cv-weight button{white-space:normal;font-size:13px;padding:4px}
+}
+
+#comboFields .ca-target[hidden],#caOutput button[hidden]{display:none}
+#comboResult>.ca-between{align-items:flex-start;gap:8px;margin-bottom:8px}
+#comboResult>.ca-between>div:first-child{min-width:0;flex:1 1 60%}
+#caOutput{position:relative}
+#caOutput summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:5px;color:var(--green);font-size:.84rem;cursor:pointer;border:1px solid var(--line);border-radius:8px;min-height:42px;padding-inline:10px}
+#caOutput summary::-webkit-details-marker{display:none}
+#caOutput>div{position:absolute;inset-inline-end:0;inset-block-start:calc(100% + 4px);display:grid;gap:5px;background:var(--night-raised,white);border:1px solid var(--line);padding:6px;border-radius:10px;box-shadow:0 6px 20px #0002;z-index:4;min-width:146px}
+#caOutput button{min-height:44px}
+:root[data-theme=dark] #caOutput summary{color:var(--night-accent);border-color:var(--night-line)}
+@media(max-width:600px){
+ #caOutput summary span{display:none}
+ #caOutput summary{width:44px;min-height:44px}
+ #comboResult>.ca-between{display:grid;grid-template-columns:1fr auto}
+ #comboResult>.ca-between:has(#backList:not([hidden])){display:flex}
+ #comboResult>.ca-between:has(#backList:not([hidden]))>div:first-child{flex-basis:100%}
+ #comboResult>.ca-between:has(#backList:not([hidden])) .ca-export{width:100%;justify-content:space-between}
+ #comboResult h2{font-size:1rem}
+ #comboResult #context{line-height:1.75}
 }

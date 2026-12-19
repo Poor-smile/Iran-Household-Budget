@@ -110,7 +110,7 @@ window.ShiftsMap=(()=>{
     const range=!hasValue?' · بدون مقدار قابل نمایش':!count && max?' · از '+number(-max/divisor)+' تا '+number(max/divisor):'';
     const explanation=count?
       all?'عدد هر استان شمار دهک‌های منطبق است. تعداد دهک‌های قابل مقایسه ممکن است متفاوت باشد.':'۱ یعنی انطباق و ۰ یعنی نبود انطباق در دهک انتخابی.':
-      all?'رنگ و علامت، تغییر سبد در دهک منطبق با بیشترین قدر مطلق تغییر را در هر استان نشان می‌دهند.':
+      all?'دهک با بیشترین تغییر مطلق در هر استان':
       'رنگ و علامت، اختلاف پایان و شروع را در استان‌های منطبق نشان می‌دهند.';
     return {rows,selected,unit,scaleUnit,range,explanation,count,legend,extra,all,
       note:rows.some(r=>r.small)?'* نمونهٔ کوچک، مقایسه با احتیاط':'',

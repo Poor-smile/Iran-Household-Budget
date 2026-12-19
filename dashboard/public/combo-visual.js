@@ -80,6 +80,30 @@ window.ComboVisual = (() => {
       '<div class="cv-diff cv-'+direction(diff)+'"><strong>'+arrow(s,m)+' '+(finite(rate)?rateText(rate,m):finite(diff)?'بدون نرخ':'')+'</strong>'+
       (m!==2 && finite(diff)?'<small>اختلاف '+absolute+'</small>':'')+'</div></div>';
   }
+  // Share changes are percentage points. For a nonpositive base keep the signed difference.
+  function overview(s,o,columns) {
+    const [a,b]=endpoints(s);
+    const visible=o.totals?[0,1]:indices;
+    const entries=visible.map(m=>{
+      const label=names(s.income)[m];
+      const diff=difference(s,m), rate=delta(s,m);
+      const enabled=columns.includes(m)&&applicable(s,m);
+      let value;
+      if(!enabled)value=s.income?'ویژهٔ کالا':'بدون وزن مشترک';
+      else if(finite(rate))value=rateText(rate,m);
+      else if(finite(diff))value=figure(diff,digits(m),true)+' '+changeUnit(m);
+      else if(a.year===b.year)value=level(a.values[m],m)+' '+units[m];
+      else value=(!finite(a.values[m])&&!finite(b.values[m]))?'بدون داده':'بدون داده در '+fa(!finite(a.values[m])?a.year:b.year);
+      const mark=finite(diff)?arrow(s,m)+' ':'';
+      const text='<span>'+label+'</span><strong class="cv-'+direction(diff)+'">'+mark+value+'</strong>';
+      return enabled?'<button type="button" data-focus-metric="'+m+'" aria-pressed="false" aria-controls="metricHistory">'+text+'</button>':
+        '<div class="cv-unavailable">'+text+'</div>';
+    }).join('');
+    return '<div class="cv-summary"><div class="cv-summary-title"><strong>'+
+      (a.year===b.year?'سال '+fa(a.year):'تغییر از '+fa(a.year)+' تا '+fa(b.year))+
+      '</strong><button type="button" data-all-metrics aria-controls="metricHistory" aria-pressed="true">همهٔ جزئیات</button></div>'+
+      '<div class="cv-metrics'+(o.totals?' cv-pair':'')+'" role="group" aria-label="انتخاب سنجه برای نمایش روند">'+entries+'</div></div>';
+  }
   function detail(root,s,o) {
     if (!s?.points?.length) {root.replaceChildren();return;}
     const [a,b]=endpoints(s);
@@ -105,12 +129,24 @@ window.ComboVisual = (() => {
       '</tbody></table></div></details>';
     root.innerHTML='<section class="cv cv-detail" dir="rtl" aria-label="'+esc(s.label)+'">'+
       '<p class="cv-muted">زمان از چپ به راست است. هر ردیف مقیاس خودش را دارد. شیب ردیف‌ها را با هم مقایسه نکنید.</p>'+
-      weightHelp+'<div class="cv-group">بودجهٔ کل</div>'+[0,1].map(m=>detailRow(s,m)).join('')+
+      overview(s,o,columns)+weightHelp+caution+'<div id="metricHistory"><div class="cv-group">بودجهٔ کل</div>'+[0,1].map(m=>detailRow(s,m)).join('')+
       (o.totals?'':'<div class="cv-group">'+(s.income?'منبع درآمد':'قلم یا سبد انتخابی')+'</div>'+columns.slice(2).map(m=>detailRow(s,m)).join(''))+
-      caution+(missed?'<p class="cv-muted">سال‌های میانی کامل نیستند. تغییر از ابتدا تا انتهای دوره محاسبه شده است.</p>':'')+
+      '</div>'+(missed?'<p class="cv-muted">سال‌های میانی کامل نیستند. تغییر از ابتدا تا انتهای دوره محاسبه شده است.</p>':'')+
       (indices.some(m=>finite(difference(s,m)) && !finite(delta(s,m)))?'<p class="cv-muted">با مقدار آغاز نامثبت یا پایان منفی، فقط اختلاف نمایش داده می‌شود.</p>':'')+
       [...notes].map(([note,years])=>'<p class="cv-caution">'+years.join('، ')+' · '+esc(note)+'</p>').join('')+
       annual+'</section>';
+    const history=root.querySelector('#metricHistory');
+    const buttons=root.querySelectorAll('[data-focus-metric]');
+    const all=root.querySelector('[data-all-metrics]');
+    function focusMetric(chosen){
+      const metric=chosen?Number(chosen.dataset.focusMetric):null;
+      all.setAttribute('aria-pressed',String(!chosen));
+      for(const b of buttons)b.setAttribute('aria-pressed',String(chosen===b));
+      history.querySelectorAll('.cv-row').forEach((row,i)=>{row.hidden=chosen!==null&&columns[i]!==metric});
+      history.querySelectorAll('.cv-group').forEach((label,i)=>{label.hidden=chosen!==null&&Number(metric>=2)!==i});
+    }
+    for(const b of buttons)b.onclick=()=>focusMetric(b.getAttribute('aria-pressed')==='true'?null:b);
+    all.onclick=()=>focusMetric(null);
   }
 
   // The same local projection and interior label anchors as the trend map.

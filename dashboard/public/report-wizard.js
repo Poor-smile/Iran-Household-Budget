@@ -110,11 +110,11 @@ function drawCatalog(){
   if(!n&&name!==selected&&idx)return '';
   return '<button class="family" data-family="'+esc(name)+'" aria-pressed="'+(name===selected)+'">'+sym(icon)+'<span>'+esc(name||'همهٔ گزارش‌ها')+'</span><small>'+fa(n)+'</small></button>';
  }).join('');
- $('heading').textContent=(q?'نتایج «'+$('find').value.trim()+'»':caption)+'  ('+fa(shown.length)+')';
+ $('heading').textContent=(q?'نتایج «'+$('find').value.trim()+'»'+(selected?' در '+selected:''):caption)+'  ('+fa(shown.length)+')';
  $('cards').scrollTop=0;
  $('cards').innerHTML=shown.map(t=>{
   const label=t.first===t.last?fa(t.first):fa(t.first+' تا '+t.last);
-  const title='<span class="ctop"><span class="glyph">'+sym(t.icon)+'</span><span>'+esc(t.family)+'</span><small>شمارهٔ '+fa(t.id)+'</small></span><strong>'+esc(t.title)+'</strong><span class="desc">'+esc(t.question)+'</span>';
+  const title='<span class="ctop"><span class="glyph">'+sym(t.icon)+'</span>'+(selected?'':'<span>'+esc(t.family)+'</span>')+'<small>شمارهٔ '+fa(t.id)+'</small></span><strong>'+esc(t.title)+'</strong><span class="desc">'+esc(t.question)+'</span>';
   return t.reason?'<article class="card gap">'+title+'<details><summary>دادهٔ مورد نیاز</summary>'+esc(t.reason)+'</details></article>':
    '<button class="card" data-id="'+t.id+'">'+title+'<span class="bottom"><span>'+sym('date_range')+label+'</span><b>انتخاب '+sym('arrow_back')+'</b></span></button>';
  }).join('')||(showUnavailable?'<div class="empty"><h3>برای این عنوان‌ها هنوز دادهٔ کافی نداریم</h3><button id="explain" class="outline">نمایش علت و دادهٔ مورد نیاز</button></div>':'<div class="empty"><h3>گزارشی با این مشخصات پیدا نشد</h3><button class="outline" id="reset">نمایش همهٔ گزارش‌ها</button></div>');
@@ -188,6 +188,8 @@ function mount(){
  $('previous').textContent=step?'مرحلهٔ قبل':'فهرست گزارش‌ها';
  $('next').innerHTML=final?sym('description')+'ساخت PDF':'ادامه'+sym('arrow_back');
  $('formPage').classList.toggle('review',final);
+ $('reviewChoices').setAttribute('aria-expanded','false');
+ $('reviewChoices').textContent='مرور انتخاب‌ها';
  $('requires').open=final;
  if(final){
   $('fields').innerHTML='<h2>پیش از ثبت</h2><p>محدوده و شرایط گزارش را مرور کنید.</p>'+
@@ -259,7 +261,11 @@ async function submit(){
 function drawJobs(){
  const n=jobs.length;
  $('badge').hidden=!n;$('badge').textContent=fa(n);
- $('downloads').setAttribute('aria-label','دانلودهای من'+(n?' '+fa(n):''));
+ const readyCount=jobs.filter(j=>j.status==='ready').length;
+ const countLabel='دانلودهای من'+(n?'، '+fa(n)+' سفارش، '+fa(readyCount)+' آماده':'');
+ $('downloads').setAttribute('aria-label',countLabel);
+ $('downloads').title=countLabel;
+ $('more').hidden=!n;
  // An unanswered first request is not an empty downloads list.
  if(page!=='queue'||(!jobsLoaded&&!n))return;
  const order=jobs.slice().sort((a,b)=>Number(b.id===highlight)-Number(a.id===highlight));
@@ -274,8 +280,10 @@ function drawJobs(){
   const legacy=j.format==='html',format=legacy?'HTML':'PDF';
   const date=new Date(j.created*1000).toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short'});
   const state={ready:'آمادهٔ دانلود',queued:'نوبت '+fa(j.position)+' در صف',failed:'نیاز به بازبینی',running:'در حال ساخت '+format}[j.status];
+  const expires=ready&&Number.isFinite(j.expires)?new Date(j.expires*1000):null;
+  const receipt=ready?'<p class="receipt">در همین مرورگر تا '+(expires?'<time datetime="'+expires.toISOString()+'">'+esc(expires.toLocaleString('fa-IR',{dateStyle:'medium',timeStyle:'short'}))+'</time> (۲۴ ساعت پس از آماده شدن)':'۲۴ ساعت پس از آماده شدن')+' قابل دریافت است.</p>':'';
   const edit=failed?'اصلاح انتخاب‌ها':legacy?'ویرایش و ساخت PDF':'مشاهدهٔ تنظیمات';
-  return '<article class="job '+j.status+'" data-job="'+esc(j.id)+'"><span class="glyph">'+sym(t.icon)+'</span><div class="jobmain"><small>'+esc(date)+' • گزارش '+fa(t.id)+'</small><h2>'+esc(t.title)+'</h2><p>'+esc(describe(t,a))+'</p>'+
+  return '<article class="job '+j.status+'" data-job="'+esc(j.id)+'"><span class="glyph">'+sym(t.icon)+'</span><div class="jobmain"><small>'+esc(date)+' • گزارش '+fa(t.id)+'</small><h2>'+esc(t.title)+'</h2><p>'+esc(describe(t,a))+'</p>'+receipt+
     (failed?'<p class="problem">'+esc(j.error)+'</p>':legacy?'<p class="legacy">این گزارش با قالب قبلی ساخته شده است. برای دریافت PDF، آن را با همین تنظیمات دوباره ثبت کنید.</p>':'')+
     '</div><div class="jobbuttons"><b>'+sym(ready?'check_circle':failed?'info':'schedule')+state+'</b>'+
     (ready?'<a class="'+(legacy?'outline':'solid')+'" download href="/api/report-jobs/'+encodeURIComponent(j.id)+'" aria-label="دانلود '+format+' گزارش '+esc(t.title)+'">'+sym('download')+'دانلود '+format+'</a>':'')+
@@ -302,6 +310,10 @@ async function refresh(){
   jobs=next;
   if(changed||!$('jobs').childElementCount)drawJobs();
   if(jobs.some(j=>['queued','running'].includes(j.status)))timer=setTimeout(refresh,document.hidden?15000:2600);
+  else if(page==='queue'){
+   const soonest=Math.min(...jobs.map(j=>j.expires).filter(Number.isFinite));
+   if(Number.isFinite(soonest))timer=setTimeout(refresh,Math.min(86400000,Math.max(60000,soonest*1000-Date.now()+1000)));
+  }
  }catch{
   if(ticket!==revision)return;
   $('jobs').setAttribute('data-stale','');
@@ -315,6 +327,11 @@ function preset(id){
  route('?id='+id+'&step='+(t.items||t.params.length?2:1));
 }
 function init(){
+ $('reviewChoices').onclick=()=>{
+   const btn=$('reviewChoices'),open=btn.getAttribute('aria-expanded')!=='true';
+   btn.setAttribute('aria-expanded',String(open));
+   btn.textContent=open?'بستن خلاصه':'مرور انتخاب‌ها';
+ };
  reports=info.reports;byId=new Map(reports.map(t=>[t.id,t]));items=new Map(cat.items.map(t=>[t.id,t]));
  families=new Map(reports.map(t=>[t.family,t.familyIcon]));
  for(const t of reports){

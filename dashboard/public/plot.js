@@ -181,7 +181,8 @@
     function paint(){
       const w=box.clientWidth;
       if(w<40) return;
-      const h=w<500?Math.max(212,Math.min(286,innerHeight-350)):Math.max(316,Math.min(420,w*.425));
+      const compactPair=w<500 && pair(data) && style!=='bar' && innerHeight<=720;
+      const h=compactPair?Math.max(158,innerHeight-482):w<500?Math.max(212,Math.min(286,innerHeight-416)):Math.max(316,Math.min(420,w*.425));
       const c=resize(chart,w,h,Math.max(1,window.devicePixelRatio));
       const current=series.filter(s=>s.show);
       x=render(c,w,h,data,current,style,hover);
@@ -231,7 +232,19 @@
       if(pair(data)){
         b.className='period-comparison';
         b.style.fontSize='14px';
-        b.append(el('span','font-size:13px;font-weight:450',comparison(s,data)));
+        const details=el('span','font-size:13px;font-weight:450');
+        details.className='pair-details';
+        if(style!=='bar' && s.points.every(p=>Number.isFinite(p.value))){
+          const values=el('span','');
+          values.className='pair-endpoints';
+          const scale=data.unit.includes('تومان')?pairScale(data):1;
+          const amount=v=>scale>1&&Math.abs(v/scale)>=.005?fmt(v/scale):scale>1?(v/scale).toLocaleString('fa-IR',{maximumSignificantDigits:3}):number(v,data.unit);
+          const unit=scale>1?prefix(scale)+'تومان':data.unit;
+          values.append(el('bdi','',amount(s.points[0].value)),' تا ',el('bdi','',amount(s.points[1].value)),' '+unit);
+          details.append(values);
+        }
+        details.append(el('span','',comparison(s,data)));
+        b.append(details);
       }
       b.title='نمایش یا پنهان کردن این سری در نمودار و تصویر';
       const updateLegend=()=>{
@@ -241,7 +254,7 @@
           if(s.focus && !s.show){s.focus=false; select.value='';}
           if(s.focus) select.value=String(s.idx);
         }
-        b.style.opacity=s.show?'1':'.5'; b.style.textDecoration=s.show?'none':'line-through';
+        b.style.background=s.show?'transparent':'var(--night-raised,#eef3f1)'; b.style.textDecoration=s.show?'none':'line-through';
       };
       updateLegend();
       b.onclick=()=>{

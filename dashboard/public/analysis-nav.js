@@ -63,7 +63,7 @@
     if (id==='inflation') {
       const heading=document.createElement('span');
       heading.className='nav-section';
-      heading.textContent='ابزارهای تکمیلی';
+      heading.setAttribute('aria-hidden','true');
       nav.append(heading);
     }
     const link=document.createElement('a');

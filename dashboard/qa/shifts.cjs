@@ -56,7 +56,8 @@ async function run(b,width){
   }
   for(const [id,n] of [['#csv',21],['#exportList',129],['.sc-png',0]]){
     await p.click(id==='#exportList'?'#jump':'[data-pane=chart]');
-    const [download]=await Promise.all([p.waitForEvent('download'),p.click(id)]);
+    await p.click('#shOutput summary');
+    const [download]=await Promise.all([p.waitForEvent('download'),p.click(id==='#csv'?id:'[data-export="'+id+'"]')]);
     const f=await download.path();
     if(n)assert.equal(fs.readFileSync(f,'utf8').split('\r\n').length,n);
     else assert.ok(fs.statSync(f).size>5000);

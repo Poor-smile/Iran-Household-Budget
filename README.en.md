@@ -2,7 +2,7 @@
 
 # Iran Household Budget
 
-[**Live dashboard**](https://hbsir.khordad.site/)　·　[**فارسی**](README.md)　·　[Download ZIP](https://github.com/Poor-smile/Iran-Household-Budget/archive/refs/heads/main.zip)　·　[Contribute](CONTRIBUTING.md#english)　·　[What changed in 1.0.1](CHANGELOG.md)
+[**Live dashboard**](https://hbsir.khordad.site/)　·　[**فارسی**](README.md)　·　[Download ZIP](https://github.com/Poor-smile/Iran-Household-Budget/archive/refs/heads/main.zip)　·　[Contribute](CONTRIBUTING.md#english)　·　[What changed in 1.0.2](CHANGELOG.md)
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-276087)](SETUP.md) [![Code license MIT](https://img.shields.io/badge/Code-MIT-00675e)](LICENSE) [![Survey waves](https://img.shields.io/badge/Solar_Hijri-1390–1404-b45328)](dashboard/README.md)
 
@@ -33,6 +33,10 @@ Net expenditure grew **4.80 percentage points** faster than income. To explore p
 | Mean annual household income and net expenditure, 1394–1403 at 1404 prices | Mean annual household income by province, 1403 at 1404 prices |
 
 <sub>Map boundaries © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [Source notes](NOTICE.md)</sub>
+
+In 1.0.2, select a change in Combined Analysis to isolate its annual history. Shares change in percentage points.
+
+[![Six changes in household budgets and meat purchases](docs/images/combined.png)](https://hbsir.khordad.site/combined.html?items=c11211&years=1394,1395,1396,1397,1398,1399,1400,1401,1402,1403&price=1404)
 
 ## Explore the dashboard
 

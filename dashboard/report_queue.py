@@ -19,7 +19,7 @@ TTL = 24 * 3600
 MAX_FILE = 8 * 1024**2
 MAX_STORAGE = 512 * 1024**2
 ERROR = "ساخت گزارش کامل نشد. کمی بعد دوباره درخواست بدهید."
-FIELDS = "id,query,status,error,created,format"
+FIELDS = "id,query,status,error,created,format,expires"
 
 
 def _owner(token: str) -> str:

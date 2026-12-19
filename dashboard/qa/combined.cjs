@@ -75,6 +75,7 @@ async function run(b,width){
   await select('c11151');
   assert.match(await p.innerText('#resultTitle'),/سهم کمتر، مقدار بیشتر/);
   for(const [id,ext] of [['imageExport','png'],['dataExport','csv']]){
+    await p.click('#caOutput summary');
     const [download]=await Promise.all([p.waitForEvent('download'),p.click('#'+id)]);
     const f=out+'/'+width+'.'+ext;await download.saveAs(f);
     if(ext==='csv'){
@@ -102,7 +103,9 @@ async function run(b,width){
   for(const id of ['16','23'])await p.check('#subsetList [value="'+id+'"]');
   await p.click('#saveSubset');await ready();
   assert.equal(await p.locator('.cv-result').count(),2);
-  await p.click('#applyPressure');
+  await p.selectOption('#direction2','+');
+  await p.selectOption('#direction3','-');
+  assert.equal(await p.locator('#applyPressure').count(),0);
   assert.equal(new URL(p.url()).searchParams.get('provinces'),'16,23');
   await p.click('#clearSigns');
   await mode('decile');assert.equal(await p.locator('.cv-result').count(),7);

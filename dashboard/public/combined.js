@@ -143,13 +143,8 @@
     const weightHint=$('caWeight');
     weightHint.hidden=!single()||s.items.some(k=>['net','income'].includes(k)||byId.get(k)?.kind==='income');
     weightHint.textContent=weightHint.hidden?'':s.items.every(k=>byId.get(k)?.unit==='kg')?'واحد مقدار تأمین، کیلوگرم':'مقدار و ارزش هر کیلو برای این انتخاب محاسبه نمی‌شود.';
-    $('itemTitle').textContent=cross()?'دامنهٔ جست‌وجو':'شاخص، کالا یا سبد';
-    $('caItems').setAttribute('aria-haspopup',cross()?'false':'dialog');
-    $('caItems').setAttribute('aria-controls',cross()?'word':'categoryDialog');
-    if(cross()){
-      $('caItems').textContent=s.word||('همهٔ '+fmt(itemCount)+' قلم تفصیلی');
-      $('caItems').title='فیلتر نام یا کد کالا';
-    }
+    $('caItems').parentElement.hidden=cross();
+    $('wordLabel').textContent=cross()?'نام یا کد در '+fmt(itemCount)+' قلم':'فیلتر نام یا کد';
     for(const k of Object.keys(subs)){
       const b=$(k+'Btn');b.textContent=k==='provinces'&&s[k].length>2?fmt(s[k].length)+' استان':scope(k);b.title=scope(k);
     }
@@ -237,7 +232,7 @@
     const {rows,comparable,small,total}=window.CrossModel.find(series,s,norm(s.word));
     visible=rows;
     $('wholeScope').hidden=!(s.provinces.length||s.deciles.length||s.word);
-    $('caItems').textContent=s.word||('همهٔ '+fmt(itemCount)+' قلم تفصیلی');
+
     $('dataExport').disabled=!rows.length;
     $('context').textContent=[areaText[s.areas],scope('provinces'),scope('deciles'),'مقایسهٔ ابتدا و انتهای بازه'].join(' · ');
     $('resultTitle').textContent=fmt(rows.length)+' نتیجه در '+fmt(new Set(rows.map(r=>r.item)).size)+' قلم';
@@ -628,7 +623,17 @@
       };
       label.append(name,sel);$('signs').append(label);
     });
-    $('caItems').onclick=()=>cross()?$('word').focus():chooser.open({items:state.items,years:annual(),metric:'cost',split:Object.hasOwn(splits,state.mode)?state.mode:'none'});
+    const output=$('caOutput');
+    document.addEventListener('click',e=>{
+      if(!output.open)return;
+      if(!output.contains(e.target))output.open=false;
+      else if(e.target.closest('button')){output.open=false;output.querySelector('summary').focus({preventScroll:true})}
+    });
+    output.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&output.open){e.stopPropagation();output.open=false;output.querySelector('summary').focus()}
+    });
+    output.addEventListener('focusout',e=>{if(e.relatedTarget&&!output.contains(e.relatedTarget))output.open=false});
+    $('caItems').onclick=()=>chooser.open({items:state.items,years:annual(),metric:'cost',split:Object.hasOwn(splits,state.mode)?state.mode:'none'});
     $('crossGo').onclick=()=>mode('cross');
     $('crossOrder').onchange=e=>{state.order=e.target.value;local()};
     $('wholeScope').onclick=()=>{state.provinces=[];state.deciles=[];state.word='';controls();local()};
@@ -639,7 +644,7 @@
       refresh(140);
     };
     $('modes').onclick=e=>{if(e.target.dataset.mode)mode(e.target.dataset.mode)};
-    $('applyPressure').onclick=()=>{state.sign=state.sign.slice(0,2)+'+-'+state.sign.slice(4);controls();local()};
+
     $('resetAll').disabled=false;
     $('resetAll').onclick=()=>{history.pushState(null,'',location.href);state={...defaults(),provinces:[],deciles:[],areas:'all'};refresh()};
     $('clearSigns').onclick=()=>{state.sign=emptySigns;controls();local()};

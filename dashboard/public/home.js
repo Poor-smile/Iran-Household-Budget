@@ -42,7 +42,7 @@
   }
   function show(data){
     const {combined:c,reports,expenses,inflation}=data;
-    $('period').textContent='کل کشور · سالانه برای هر خانوار · قیمت ثابت '+number(data.baseYear);
+    $('period').textContent='کل کشور · سالانه برای هر خانوار · مبالغ به قیمت '+number(data.baseYear);
     const areas=[...document.querySelectorAll('[data-area]')];
     let area='all';
     for(const button of areas)button.onclick=()=>{
@@ -58,9 +58,13 @@
     const labels=['درآمد خانوار','هزینهٔ خالص','سهم از هزینه','مقدار','مبلغ','ارزش هر کیلو'];
     $('changes').innerHTML=labels.map((label,i)=>{
       const from=c.values[0][i],to=c.values[1][i],share=i===2;
-      if(!Number.isFinite(from)||!Number.isFinite(to)||(!share&&from<=0))return '<div>'+label+'<b>—</b></div>';
+      if(!Number.isFinite(from)||!Number.isFinite(to)||(!share&&from<=0)){
+        const reason=!Number.isFinite(from)||!Number.isFinite(to)?'دادهٔ ناکافی':'مبنای نامعتبر';
+        return '<div>'+label+'<b>— <small>'+reason+'</small></b></div>';
+      }
       const change=share?to-from:100*(to/from-1);
-      const sign=change>0?'+':change<0?'−':'';
+      const rounded=Number(change.toFixed(share?2:1));
+      const sign=rounded>0?'+':rounded<0?'−':'';
       return '<div>'+label+'<b><bdi dir="ltr">'+sign+number(Math.abs(change),share?2:1)+(share?'':'٪')+'</bdi>'+(share?'<small> واحد درصد</small>':'')+'</b></div>';
     }).join('');
     $('costYear').textContent='سهم از هزینهٔ خالص در '+number(data.year);
@@ -71,10 +75,15 @@
       row.append(label,value,bar);return row;
     }));
     $('rate').innerHTML='<b>'+number(inflation.rate,1)+'٪</b> سالانهٔ '+number(inflation.year);
-    $('reportCount').innerHTML='<b>'+number(reports.available)+'</b> عنوان گزارش';
+    $('reportCount').innerHTML='<b>'+number(reports.available)+'</b> عنوان قابل ساخت';
   }
   fetch('/home-data.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(show).catch(()=>{
     $('homeError').hidden=false;
-    $('homeError').textContent='خلاصهٔ داده‌ها بارگذاری نشد. می‌توانید هر بخش را از پیوند خودش باز کنید.';
+    $('homeError').textContent='خلاصهٔ داده‌ها بارگذاری نشد. پیوند بخش‌ها فعال است. ';
+    const retry=document.createElement('button');
+    retry.textContent='بارگیری دوباره';
+    retry.onclick=()=>location.reload();
+    $('homeError').append(retry);
+    document.querySelectorAll('.area-switch button').forEach(button=>button.disabled=true);
   });
 })();

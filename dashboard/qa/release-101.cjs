@@ -26,7 +26,7 @@ async function run(b,width,height,colorScheme){
  assert.match(await p.getAttribute('#historyLink','href'),/areas=Rural/);
  assert.match(await p.getAttribute('#sixLink','href'),/areas=all/);
  await p.click('#appIdentity');await p.click('#appLog');await snap('about');
- assert.match(await p.innerText('.app-version'),/۱\.۰\.۱/);await p.keyboard.press('Escape');
+ assert.match(await p.innerText('.app-version'),/۱\.۰\.۲/);await p.keyboard.press('Escape');
  await p.goto('/combined.html');await p.waitForSelector('.cv-row');await snap('combo');
  assert.equal(await p.locator('.cv-row').count(),4);
  await p.click('[data-pick-weight]');assert.equal(await p.inputValue('#catFilter'),'kg');

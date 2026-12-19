@@ -36,6 +36,28 @@ async function run(browser,width,colorScheme) {
   assert(await p.isVisible('.part .detail-note'));
   await select(0,'[data-view=home]');await p.waitForSelector('.summary');
   assert(await p.isVisible('#content>.detail-note'));await fit();
+  await go('overview?year=1390');
+  assert.match(await p.innerText('.insight'),/سالی پس از ۱۳۹۰/);
+  assert.equal(await p.locator('.measures .amount').count(),2);
+  assert.equal(await p.locator('.shares .amount').count(),3);
+  await go('overview?tab=table&price=1404');
+  assert.equal(await p.locator('[data-action=download]').count(),1);
+  assert.equal(await p.locator('tbody tr').count(),31);
+  assert.deepEqual(await p.locator('thead [data-sort]').evaluateAll(nodes=>nodes.slice(0,3).map(n=>n.dataset.sort)),['province','net','income']);
+  await p.click('#export');
+  assert.match(await p.innerText('#exportRows'),/۳۱/);
+  assert.match(await p.innerText('#exportScope'),/قیمت ثابت ۱۴۰۴/);
+  for (const [action,count] of [['summary',1],['download',31]]){
+    if(action==='download')await p.click('#export');
+    const [file]=await Promise.all([p.waitForEvent('download'),p.click('[data-action='+action+']')]);
+    const lines=require('node:fs').readFileSync(await file.path(),'utf8').trim().split(/\r?\n/);
+    assert.equal(lines.length,count+1);
+    assert.match(lines[0],/جمع وزن درآمد/);
+    assert.match(lines[0],/ریال ثابت ۱۴۰۴/);
+    assert(await p.locator('#export').evaluate(el=>el===document.activeElement));
+    await file.delete();
+  }
+  await fit();
   await go('overview?tab=trend&area=Rural&price=1404');
   const row=p.locator('.series-row[data-year="1404"]');
   assert.match(await row.innerText(),/۱۷٬۸۵۶/);
@@ -46,7 +68,18 @@ async function run(browser,width,colorScheme) {
   await select(1,'[data-jump=annualDeciles]');await p.waitForSelector('#annualDeciles');
   assert.equal(await p.locator('.series-row small').count(),10);await fit();
   await go('inflation.html?year=1393');
+  assert.match(await p.innerText('#annualCoverage'),/۱۴۰۴/);
+  assert.equal(await p.locator('#annual .no-rate').count(),1);
+  assert.equal(await p.locator('#annual tr:has(.no-rate) .rate span').count(),0);
   await p.click('#monthlyTab');
+  for(const key of ['mom','yoy','year']){
+    await p.click('[data-rate='+key+']');
+    assert(await p.isVisible('#rateNote'));
+    assert((await p.innerText('#rateNote')).length>15);
+    await fit();
+  }
+  await p.click('[data-rate=year]');
+  assert(!await p.isVisible('#rateNote'));
   assert.match(await p.innerText('#detail .index-base'),/کل کشور.*۱۴۰۰ = ۱۰۰/);
   assert.equal(await p.locator('#detail thead th:has-text("٪")').count(),3);
   assert.equal(await p.locator('#monthly tr').count(),12);

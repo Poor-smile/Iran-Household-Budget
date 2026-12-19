@@ -32,7 +32,7 @@
   const kg=items=>items.every(k=>byId.get(k).unit==='kg');
   const years=()=>cat.years.filter(y=>state.from<=y&&y<=state.to);
   const ctx=()=>[fa(state.from)+' تا '+fa(state.to),scope('provinces'),scope('deciles'),places[state.areas],
-    state.basis==='person'?'سرانه':'خانوار',state.price?'قیمت ثابت '+fa(state.price):'قیمت جاری'].join(' · ');
+    [3,4].includes(state.metric)?(state.basis==='person'?'سرانه':'خانوار'):'',state.metric>=4?(state.price?'قیمت ثابت '+fa(state.price):'قیمت جاری'):''].filter(Boolean).join(' · ');
   const units=()=>({2:'واحد درصد',3:'کیلوگرم',4:'تومان',5:'تومان برای هر کیلو'})[state.metric];
   const metricName=()=>({2:'سهم از '+(income(state.a)?'درآمد':'هزینهٔ خالص'),3:'مقدار تأمین',4:'مبلغ',5:'ارزش هر کیلو'})[state.metric];
   const change=row=>{
@@ -68,6 +68,7 @@
   function setPane(requested,commit=false){
     const s=state;
     const eligible=familyFor(s.a);
+    $('shOutput').open=false;
     $('shiftPanes').hidden=s.grid;
     $('gridPanes').hidden=!s.grid;
     $('shiftPanes').querySelector('[data-pane="family"]').hidden=!eligible;
@@ -196,13 +197,24 @@
     const physical=kg([...s.a,...s.b]),different=income(s.a)!==income(s.b);
     const share=!different&&![s.a,s.b].some(v=>validate(v,'none','share'));
     const issues=[];
-    if(!physical)issues.push('مقدار و ارزش هر کیلو فقط برای دو سبد کیلویی در دسترس‌اند.');
+    if(!physical)issues.push('مقدار و ارزش واحد فقط برای دو سبد کیلویی است.');
     if(different)issues.push('مخرج سهم درآمد و هزینه متفاوت است. درآمد برای خانوارهای دارای رکورد درآمد محاسبه می‌شود.');
     else if(!share)issues.push('سهم مبلغ ناخالص از جمع خالص تعریف نشده است.');
     $('coverageAlert').textContent=s.to===1404&&[...s.a,...s.b].some(k=>byId.get(k).last<1404)?
       '۱۴۰۴ فقط خلاصه دارد. برای ریزاقلام سال پایان را به ۱۴۰۳ تغییر دهید.':'';
     if(!physical&&[3,5].includes(s.metric)||!share&&s.metric===2)s.metric=4;
+    if(s.metric===3)issues.push('مقدار به کیلوگرم است و با تورم تعدیل نمی‌شود.');
+    if(s.metric===2)issues.push('سهم از نسبت جمع‌ها به دست می‌آید و تعدیل نمی‌شود.');
+    $('prices').disabled=s.metric<4;
+    $('basis').disabled=![3,4].includes(s.metric);
     $('limits').textContent=issues.join(' ');
+    const fix=document.querySelector('#shPanel .sh-fix');
+    fix.hidden=!$('coverageAlert').textContent || s.from>=1403;
+    if(!fix.hidden){
+      const action=document.createElement('button');
+      action.className='sh-fix';action.textContent='تغییر به ۱۴۰۳';
+      $('coverageAlert').append(' ',action);
+    }
     for(const bt of document.querySelectorAll('[data-m]')){
       const m=+bt.dataset.m;
       bt.disabled=m===2?!share:m!==4&&!physical;
@@ -228,6 +240,9 @@
     if(!f)return;
     const target=f.all?f.part:f.full,clash=model.overlap(target,s.b);
     const reverse=change(rows[0]).d*change(rows[2]).d<0;
+    const warning=f.all?'جهت تغییر '+f.first+' با کل '+f.label+' متفاوت است.':
+      'با افزودن '+f.second+'، جهت تغییر '+metricName()+' برعکس می‌شود.';
+    const common=clash?target.filter(id=>model.overlap([id],s.b)).map(id=>byId.get(id).label):[];
     const tr=(r,i)=>{
       const {x,y,d,r:rate,small}=change(r);
       const text=s.metric===2?signed(d,3):rate==null?'—':'<bdi dir="ltr">'+signed(rate,1)+'٪</bdi>';
@@ -235,15 +250,16 @@
     };
     block.innerHTML='<h2>ترکیب '+esc(f.label)+'</h2><p class="sh-hint">'+metricName()+' · '+(s.metric===2?'درصد، تغییر به واحد درصد':units())+'</p>'+
       '<table><thead><tr><th>سبد</th><th>'+fa(s.from)+'</th><th>'+fa(s.to)+'</th><th>تغییر</th></tr></thead><tbody>'+rows.map(tr).join('')+'</tbody></table>'+
-      (reverse?'<b>با افزودن '+esc(f.second)+'، جهت تغییر '+metricName()+' برعکس می‌شود.</b>':'')+
+      (reverse?'<b>'+esc(warning)+'</b>':'')+
       (rows.some(r=>change(r).small)?'<p class="sh-hint">* نمونهٔ کوچک در ابتدا یا انتهای بازه</p>':'')+
-      (clash?'<p class="sh-hint">برای افزودن اقلام مشترک، ابتدا سبد دوم را تغییر دهید.</p>':'')+
+      (clash?'<p class="sh-hint">اقلام مشترک با سبد دوم، '+esc(common.join('، '))+'</p><button id="editSecond">ویرایش سبد دوم</button>':'')+
       '<button id="complete" '+(clash?'disabled':'')+'>'+(f.all?'مقایسه با '+esc(f.first):'نمایش کل '+esc(f.label)+' روی نمودار')+'</button>';
+    if(clash)$('editSecond').onclick=()=>$('pickB').click();
     $('complete').onclick=()=>{state.a=[...target];refresh(true)};
     if(reverse){
-      $('readout').textContent='با افزودن '+f.second+'، جهت تغییر '+metricName()+' برعکس می‌شود. ';
+      $('readout').replaceChildren(document.createTextNode(warning+' '));
       const link=document.createElement('button');
-      link.textContent='بررسی ترکیب';link.onclick=()=>setPane('family',true);
+      link.textContent='بررسی ترکیب';link.onclick=()=>{setPane('family',true);$('shiftPanes').querySelector('[data-pane=family]').focus({preventScroll:true})};
       $('readout').append(link);
     }
   }
@@ -252,8 +268,8 @@
     $('define').innerHTML=['a','b'].map((k,j)=>'<h3>سبد '+(j?'دوم':'اول')+' · '+fmt(state[k].length)+' انتخاب</h3>'+
       state[k].map(id=>{
         const item=byId.get(id),rec=index.get(id);
-        const info=rec?rec.points.map(p=>fa(p.year)+'، '+magnitude(p.values[state.metric])+(p.small?' *':'')+(p.values[state.metric]===null?' '+esc(p.note):'')).join(' · '):'';
-        return '<p><b>'+esc(item.label)+' · <bdi dir="ltr">'+esc(code(item))+'</bdi></b> '+info+'<br>'+esc(item.note)+'</p>';
+        const info=rec?' · '+(state.metric===2?'درصد':units())+' · '+rec.points.map(p=>fa(p.year)+'، '+magnitude(p.values[state.metric])+(p.small?' *':'')+(p.values[state.metric]===null?' '+esc(p.note):'')).join(' · '):'';
+        return '<p><b>'+esc(item.label)+' · <bdi dir="ltr">'+esc(code(item))+'</bdi></b> · پوشش '+fa(item.first)+' تا '+fa(item.last)+info+'<br>'+esc(item.note)+'</p>';
       }).join('')).join('');
   }
   function display(){
@@ -262,7 +278,7 @@
     const missing=chead.d==null||other.d==null;
     $('readout').textContent=missing?'در یک یا هر دو سر بازه دادهٔ کافی برای مقایسه نداریم.':'';
     $('contentGrid').hidden=false;
-    window.ShiftsChart.render($('chart'),{a,b,metric:s.metric,basis:s.basis,price:s.price,context:ctx(),directionPanel:$('shAnnual')});
+    window.ShiftsChart.render($('chart'),{a,b,metric:s.metric,basis:s.basis,price:s.price,context:ctx(),directionPanel:$('shAnnual'),showTable:()=>{setPane('table',true);$('shiftPanes').querySelector('[data-pane=table]').focus({preventScroll:true})}});
     const selects=[...$('shAnnual').querySelectorAll('.sc-dir select')];
     if(selects.length){
       selects.forEach((v,i)=>v.value=s.pattern[i]);
@@ -296,7 +312,7 @@
     $('pager').hidden=pages===1;$('page').textContent=fmt(s.page)+' از '+fmt(pages);
     $('exportList').disabled=!visible.length;
     const unit=s.order==='rate'?'درصد':units();
-    $('discoverContext').textContent=metricName()+' نسبت به سبد اول · تغییر از '+fa(s.from)+' تا '+fa(s.to)+' به '+unit+' · انتخاب هر ردیف، سبد دوم را عوض می‌کند.';
+    $('discoverContext').textContent='● '+name(s.a)+' · '+$('direction').selectedOptions[0].text+' · '+$('order').selectedOptions[0].text+' ('+unit+') · انتخاب ردیف، سبد دوم را عوض می‌کند.';
     $('counts').textContent=fmt(visible.length)+' نتیجه از '+fmt(comparable.length)+' مورد قابل مقایسه · '+fmt(pool.length-comparable.length)+' فاقد داده'+
       (s.safe?' · '+fmt(matches.length-good.length)+' کم‌نمونه حذف شد':'')+(good.length>visible.length?' · '+fmt(good.length-visible.length)+' بدون نرخ':'');
     $('refwarn').textContent=ref.small?'سبد اول هشدار نمونهٔ کوچک دارد. فیلتر فقط روی اقلام فهرست اعمال می‌شود.':'';
@@ -449,6 +465,36 @@
       const b=e.target.closest('button[data-pane]');
       if(b)setPane(b.dataset.pane,true);
     };
+    $('shApp').addEventListener('click',e=>{
+      if(!e.target.closest('.sh-fix'))return;
+      $('to').value='1403';$('to').dispatchEvent(new Event('change'));
+      if(mobile.matches&&$('shPanel').hidden)$('shTune').focus();else $('to').focus();
+    });
+    const output=$('shOutput');
+    output.ontoggle=()=>{
+      if(!output.open)return;
+      const panel=$('shApp').dataset.panel;
+      $('csv').hidden=state.grid||['discover','family'].includes(panel);
+      for(const b of output.querySelectorAll('[data-export]')){
+        const selector=b.dataset.export;
+        const show=selector==='#copy'||(state.grid?
+          (selector==='.sm-png'&&panel==='map'||selector==='#sgCsv'):
+          (selector==='.sc-png'&&panel==='chart'||selector==='#exportList'&&panel==='discover'));
+        b.hidden=!show;
+        const source=document.querySelector(selector);
+        b.disabled=!source||source.disabled||(!state.grid&&selector==='.sc-png'&&!active)||(state.grid&&selector!=='#copy'&&$('sgArea').hidden);
+      }
+    };
+    const closeOutput=()=>{output.open=false;output.querySelector('summary').focus({preventScroll:true})};
+    output.addEventListener('click',e=>{
+      const b=e.target.closest('button');
+      if(!b)return;
+      if(b.dataset.export)document.querySelector(b.dataset.export)?.click();
+      closeOutput();
+    });
+    output.onkeydown=e=>{if(e.key==='Escape')closeOutput()};
+    document.addEventListener('click',e=>{if(!output.contains(e.target))output.open=false});
+    output.onfocusout=e=>{if(e.relatedTarget&&!output.contains(e.relatedTarget))output.open=false};
     $('shTune').onclick=()=>showFilters($('shPanel').hidden);
     $('shDone').onclick=()=>{
       showFilters(false);

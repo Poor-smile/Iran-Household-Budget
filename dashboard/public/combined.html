@@ -101,13 +101,13 @@
           </div>
         </section>
         <section id="patterns" class="ca-panel" hidden aria-label="جست‌وجو بر پایهٔ جهت تغییر">
-          <div class="ca-row ca-between"><h2 id="dirTitle" tabindex="-1">جهت تغییر را مشخص کنید</h2><div class="ca-row"><button id="crossGo" class="primary">همین الگو در همهٔ کالاها، استان‌ها و دهک‌ها</button><button id="applyPressure">سهم بیشتر، مقدار کمتر در همین انتخاب</button><button id="clearSigns">پاک کردن جهت‌ها</button></div></div>
+          <div class="ca-row ca-between"><h2 id="dirTitle" tabindex="-1">جهت تغییر را مشخص کنید</h2><div class="ca-row"><button id="crossGo" class="primary">همین الگو در همهٔ کالاها، استان‌ها و دهک‌ها</button><button id="clearSigns">پاک کردن جهت‌ها</button></div></div>
           <div id="signs" class="ca-fields"></div>
           <div class="ca-row ca-options" id="rankOptions">
             <label>مقایسه بر اساس <select id="sortMetric"></select></label>
             <label id="orderBox" hidden>ترتیب <select id="crossOrder"><option value="magnitude">بیشترین شدت تغییر</option><option value="desc">از بیشترین افزایش</option><option value="asc">از بیشترین کاهش</option></select></label>
             <label id="kindBox">نوع شاخص <select id="kind"><option value="expense">هزینه و کالا</option><option value="income">درآمد</option><option value="kg">فقط اقلام کیلویی</option></select></label>
-            <label id="wordBox">فیلتر نام یا کد <input type="search" id="word" maxlength="90" placeholder="مانند گوشت"></label>
+            <label id="wordBox"><span id="wordLabel">فیلتر نام یا کد</span> <input type="search" id="word" maxlength="90" placeholder="مانند گوشت"></label>
             <label><input id="reliable" type="checkbox"> حذف نمونه‌های کوچک</label>
             <button id="wholeScope" hidden>همهٔ کالاها، استان‌ها و دهک‌ها</button>
           </div>
@@ -129,7 +129,10 @@
             <div><h2 id="resultTitle" tabindex="-1"></h2><p id="context"></p></div>
             <div class="ca-row ca-export">
               <button id="backList" hidden>بازگشت به مقایسه</button>
-              <button id="imageExport">تصویر</button><button id="dataExport">دریافت CSV</button>
+              <details id="caOutput">
+                <summary title="دریافت خروجی" aria-label="دریافت خروجی"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>خروجی</span></summary>
+                <div><button id="imageExport">تصویر نمودار</button><button id="dataExport">دریافت CSV</button></div>
+              </details>
             </div>
           </div>
           <div id="notice"></div>

@@ -53,3 +53,19 @@ td[colspan]{color:var(--muted);font-size:.8rem}
   #detail th .rate-short{display:block}
   #detail th{line-height:1.45}
 }
+
+#tables .panel thead{position:sticky;inset-block-start:0;z-index:3}
+#tables .panel th{background:var(--night-bg,#f4f7f5)}
+#tables .panel thead th:first-child{z-index:4}
+#annualCoverage,#coverage{margin:2px 0 8px;color:var(--green);font-weight:600}
+#tables .panel .no-rate{font-size:13px;color:var(--muted)}
+#rateMeaning,#tables [data-rate]{font:inherit;color:var(--green);border-radius:3px;text-decoration:underline;text-underline-offset:4px;text-decoration-style:dotted}
+#tables [data-rate]{padding:0;min-height:30px;display:inline;white-space:normal;text-align:end}
+#rateMeaning{font-size:13px;align-self:start;padding:0 3px;min-height:32px}
+#rateNote{padding:8px 12px;border-inline-start:3px solid var(--green);background:var(--pale);color:var(--ink)}
+#rateFilters #compare{color:var(--green);background:transparent;text-decoration:underline;text-underline-offset:4px;padding:0}
+#tables #annual button{min-height:31px}
+#tables #annual td{padding-block:4px}
+.desk-main #tables .panel>.bar{position:static}
+#tables table{border-collapse:separate;border-spacing:0}
+#tables thead th:has(button[aria-expanded=true]){background:var(--pale)}

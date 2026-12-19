@@ -42,7 +42,7 @@
         <button id="about" aria-label="منبع و روش محاسبه" title="منبع و روش محاسبه" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v-.2"/></svg><span>روش محاسبه</span>
         </button>
-        <button id="export" class="primary" aria-label="دریافت داده‌های انتخابی با فرمت CSV" title="دانلود جدول فیلترشده با فرمت CSV" disabled>
+        <button id="export" class="primary" aria-label="دریافت داده‌های انتخابی با فرمت CSV" title="خلاصهٔ وزنی یا جدول استان‌ها به ریال" aria-haspopup="dialog" aria-controls="budgetExport" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>دریافت داده</span>
         </button>
         <a class="dashboard-report" href="/reports.html"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#description"/></svg>ساخت گزارش</a>
@@ -89,8 +89,9 @@
       <div class="panel-top"><h2>فیلترها</h2><button type="button" id="reset" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg>بازنشانی</button></div>
       <label>سال<select id="year"></select></label>
       <label>استان<select id="province"></select></label>
-      <label>دهک هزینهٔ خالص<select id="decile"></select></label>
-      <label>تعدیل تورم<select id="price"></select></label>
+      <label>دهک هزینهٔ خالص<select id="decile" aria-describedby="decileHelp"></select></label>
+      <p class="filter-note" id="decileHelp">دهک‌های کشوری برای شهر و روستا جدا هستند. تغییر استان مرز دهک را عوض نمی‌کند.</p>
+      <label>سال قیمت<select id="price"></select></label>
       <div id="areas" class="options" role="group" aria-label="محل سکونت">
         <button type="button" data-area="all" aria-pressed="true">همه</button>
         <button type="button" data-area="Urban" aria-pressed="false">شهری</button>
@@ -99,9 +100,9 @@
       <div id="contextChoice"></div>
       <button type="button" class="desk-done">نمایش نتیجه</button>
     </form>
-    <div id="priceNotice" class="caution" role="status" hidden></div>
     </aside>
     <div class="desk-main">
+    <div id="priceNotice" class="caution" role="status" hidden></div>
     <div id="selectionScope"></div>
     <div id="status" role="status" class="visually-hidden"></div>
     <div id="content" tabindex="-1">
@@ -117,6 +118,20 @@
   </footer>
   <div id="tip" role="tooltip" hidden></div>
   <div id="notice" role="status" hidden></div>
+  <dialog id="budgetExport" aria-labelledby="exportTitle" aria-describedby="exportScope">
+    <form method="dialog" class="head"><h2 id="exportTitle">دریافت داده‌ها به ریال</h2><button aria-label="بستن">بستن</button></form>
+    <p id="exportScope"></p>
+    <div class="exports">
+      <button data-action="download"><strong>جدول استان‌ها</strong><small id="exportRows"></small></button>
+      <button data-action="summary"><strong>خلاصهٔ وزنی انتخاب</strong><small>یک ردیف برای کل محدودهٔ انتخابی</small></button>
+    </div>
+    <p class="description">مبالغ سالانهٔ هر خانوار در فایل CSV به ریال‌اند. سهم‌ها درصدی از هزینهٔ خالص هستند.</p>
+    <details id="exportMeaning">
+      <summary>معنای ستون‌ها و روش تجمیع</summary>
+      <p>برای بازسازی میانگین درآمد و منابع آن از «جمع وزن درآمد» استفاده کنید. این ستون فقط خانوارهای دارای درآمد ثبت‌شده را در بر می‌گیرد. «جمع وزن» مبنای هزینه و تعداد اعضای خانوار است.</p>
+      <p>چهار ستون جزئی مسکن، انرژی و خدمات در جمع گروه <bdi dir="ltr">H04</bdi> آمده‌اند. افزودن دوبارهٔ آن‌ها به جمع هزینه، مبلغ را بیشتر از مقدار واقعی نشان می‌دهد.</p>
+    </details>
+  </dialog>
   <dialog id="method" aria-labelledby="method-title">
     <div class="head"><h2 id="method-title">منبع و روش محاسبه</h2>
       <button aria-label="بستن" id="close">

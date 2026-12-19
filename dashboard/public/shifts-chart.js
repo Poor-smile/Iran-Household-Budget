@@ -222,17 +222,21 @@ window.ShiftsChart=(()=>{
     const previous=Array.from(root.querySelectorAll('.sc-dir select'),s=>Number(s.value));
     const mark=j=>'<span class="sc-mark sc-'+tone(j)+'" aria-hidden="true">'+marks[j]+'</span>';
     const keyed=j=>mark(j)+' '+esc(d.labels[j]);
+    const both='<div class="sc-pair-title">'+d.labels.map((_,j)=>'<b>'+keyed(j)+'</b>').join('')+'</div>';
+    const opposite=d.totals[0].diff*d.totals[1].diff<0;
     const control=j=>'<label class="sc-dir">'+mark(j)+' سبد '+(j?'دوم':'اول')+
       '<select aria-label="سبد '+(j?'دوم':'اول')+'، جهت تغییر '+esc(d.labels[j])+'">'+directions.map((t,i)=>
         '<option value="'+(i-1)+'" '+(i-1===(previous[j]??(j?-1:1))?'selected':'')+'>'+t+'</option>').join('')+'</select></label>';
     const sensitivityHTML=d.end<5?'':'<div class="sc-averages">'+d.smooth.map((s,j)=>
       '<div>'+mark(j)+' <strong>'+s.main+'</strong>'+(d.series[j].some((p,i)=>p.small && (i<3 || i>d.end-3))?' *':'')+'</div>').join('')+
-      '</div><p>'+smoothHint+'</p>';
+      '</div>'+(d.smooth[0].diff*d.smooth[1].diff<0?'<p>'+caution+'</p>':'')+'<p>'+smoothHint+'</p>';
     host.innerHTML='<div class="sc-head"><h3>'+d.name+' · '+fa(d.first)+' تا '+fa(d.last)+'</h3>'+
       '<button class="sc-png" type="button" aria-label="دریافت تصویر PNG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PNG</button></div>'+
       '<p class="sc-error" role="status"></p><p>'+d.unit+d.scope+'</p>'+
+      (options.directionPanel?both:'')+
       '<div class="sc-keys">'+d.totals.map((t,j)=>'<div class="sc-key sc-'+tone(j)+'"><strong>'+keyed(j)+'</strong>'+
         '<div class="sc-level">'+endpointText(d,j)+'</div><div><b>'+t.main+'</b>'+(t.extra?' <small>('+t.extra+')</small>':'')+'</div></div>').join('')+'</div>'+
+      (opposite?'<p class="sc-caution">'+caution+'</p>':'')+
       '<p data-info>محور عمودی، '+d.axis+' · زمان از چپ به راست</p>'+
       (d.scale>1?'<p class="sc-axis">'+d.axis+'</p>':'')+
       '<canvas class="sc-canvas" tabindex="0" role="slider" dir="ltr" aria-label="سال نمودار '+d.name+'، برای بررسی سال‌ها از کلیدهای جهت استفاده کنید" aria-valuemin="'+d.first+'" aria-valuemax="'+d.last+'"></canvas>'+
@@ -241,7 +245,7 @@ window.ShiftsChart=(()=>{
       '<div class="sc-annual"><h4>تغییر نسبت به سال قبل</h4>'+
       '<div class="sc-choose">'+control(0)+control(1)+'</div>'+
       '<strong class="sc-count" role="status"></strong><div class="sc-changes"></div>'+
-      '<div class="sc-year-change"></div><p>پیکان راست برای سبد اول و پیکان چپ برای سبد دوم است.</p><p data-info>برای دیدن تغییر هر سال، سال را انتخاب کنید.</p></div>'+
+      '<div class="sc-year-change"></div><p class="sc-annual-note"></p><p>پیکان راست برای سبد اول و پیکان چپ برای سبد دوم است.</p><p data-info>برای دیدن تغییر هر سال، سال را انتخاب کنید.</p></div>'+
       '<div class="sc-sensitivity"><h4>تغییر میانگین سه‌ساله</h4><p>'+sensitivity(d)+'</p>'+sensitivityHTML+'</div>'+
       '<section class="sc-table"><h4>جدول سالانه و کیفیت داده‌ها</h4>'+
       '<p>'+d.unit+d.scope+'</p><table><thead><tr><th>سال</th>'+d.labels.map((_,j)=>'<th>'+keyed(j)+'</th>').join('')+'</tr></thead>'+
@@ -250,6 +254,12 @@ window.ShiftsChart=(()=>{
     root.replaceChildren(host);
     const find=selector=>host.querySelector(selector);
     const canvas=find('canvas'), read=find('.sc-read'), changes=find('.sc-changes');
+    if(d.series.some(s=>s.some(p=>p.value===null))&&options.showTable){
+      const link=document.createElement('button');
+      link.textContent='بررسی علت در جدول';link.className='sc-reason';
+      link.onclick=options.showTable;
+      find('.sc-quality').append(link);
+    }
     const directionsBox=find('.sc-choose');
     const pair=()=>Array.from(directionsBox.querySelectorAll('select'),s=>Number(s.value));
     let active=d.end, nearest=()=>d.end, width=0, height=0, night;
@@ -286,6 +296,7 @@ window.ShiftsChart=(()=>{
     function update() {
       const result=frequency(d,pair());
       find('.sc-count').textContent=result.selection+' · '+result.label;
+      find('.sc-annual-note').textContent=pair()[0]*pair()[1]<0&&result.years.length?caution:'';
       changes.innerHTML=d.changes.map((r,j)=>{
         const desc=fa(r.year)+'، '+r.diffs.map((x,k)=>d.labels[k]+' '+signName(x)).join('، ')+(r.small?'، نمونهٔ کوچک':'');
         return '<button type="button" data-i="'+(j+1)+'" aria-label="'+esc(desc)+'" title="'+esc(desc)+'" '+

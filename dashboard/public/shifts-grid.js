@@ -97,10 +97,13 @@ window.ShiftsGrid=(()=>{
       const small=hits.filter(x=>x.small).length;
       const nRise=hits.filter(x=>x.kind==='rise').length;
       const pair=o.match==='opposite'?' · اول ↑ دوم ↓ '+fmt(nRise)+' مورد · اول ↓ دوم ↑ '+fmt(hits.length-nRise)+' مورد':'';
+      const condition=o.match==='opposite'?'هر دو حالت خلاف‌جهت':o.match==='rise'?'افزایش اول و کاهش دوم':'کاهش اول و افزایش دوم';
       const text=!valid.length?'دادهٔ کافی برای مقایسه نداریم':fmt(hits.length)+' انطباق در '+fmt(total)+' استان';
-      $('sgCounts').innerHTML='<strong>'+text+'</strong><span>'+fmt(valid.length)+' قابل مقایسه از '+fmt(pool.length)+
-        ' ترکیب · '+fmt(pool.length-observed.length)+' فاقد دادهٔ کافی'+pair+'</span><span class="sg-caution">'+
-        (o.safe?fmt(observed.length-valid.length)+' ترکیب کم‌نمونه کنار گذاشته شد':fmt(small)+' انطباق با هشدار نمونهٔ کوچک')+'</span>';
+      $('sgCounts').innerHTML='<div class="sg-total"><strong>'+text+'</strong><span>'+fmt(valid.length)+' قابل مقایسه از '+fmt(pool.length)+' ترکیب</span></div>'+
+        '<div class="sg-pair"><b>● '+esc(name(state.a))+'</b> و <b>◆ '+esc(name(state.b))+'</b> · '+condition+pair+'</div>'+
+        '<span class="sg-caution">'+fmt(pool.length-observed.length)+' فاقد دادهٔ کافی · '+
+        (o.safe?fmt(observed.length-valid.length)+' ترکیب کم‌نمونه کنار گذاشته شد':fmt(small)+' انطباق با هشدار نمونهٔ کوچک')+'</span>'+
+        (hits.length?'<span>خلاف‌جهت بودن، جانشینی را ثابت نمی‌کند.</span>':'');
       const pages=Math.max(1,Math.ceil(list.length/pageSize));
       o.page=Math.min(pages,o.page);
       save();drawMap();drawList();matrix();
@@ -109,7 +112,8 @@ window.ShiftsGrid=(()=>{
       const o=state.scan,count=o.mode==='count';
       const {observed,hits,valid}=analysis;
       const axis=o.axis==='a'?'اول':'دوم';
-      const title=count?'تعداد دهک‌های منطبق':'شدت تغییر سبد '+axis+'، '+name(state[o.axis])+' · '+unit();
+      const title=count?'تعداد دهک‌های منطبق':
+        (o.decile==='all'?'بزرگ‌ترین تغییر بین دهک‌های منطبق':'تغییر دهک '+fa(o.decile))+' · سبد '+axis+'، '+name(state[o.axis])+' · '+unit();
       const provinces=geoNames.map(([id,label])=>{
         const among=x=>x.province===id;
         const matching=hits.filter(among),top=matching[0],n=valid.filter(among).length;
@@ -137,7 +141,7 @@ window.ShiftsGrid=(()=>{
       const pages=Math.max(1,Math.ceil(list.length/pageSize));
       const selected=x=>!o.province||x.province===o.province;
       const n=valid.filter(selected).length;
-      $('sgRankTitle').textContent=(o.province?subs.provinces.get(o.province)+' · ':'')+fmt(list.length)+' مورد منطبق';
+      $('sgRankTitle').textContent=(o.province?subs.provinces.get(o.province):'همهٔ استان‌ها')+' · '+fmt(list.length)+' مورد منطبق';
       $('sgCsv').disabled=!list.length;
       const chosen=o.axis==='a'?'اول':'دوم';
       const num=observed.filter(selected).length;

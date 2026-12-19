@@ -98,10 +98,12 @@
           <button id="pickB" aria-haspopup="dialog" aria-controls="categoryDialog"><span>◆ سبد دوم</span><strong></strong></button>
         </div>
         <div role="group" aria-label="سنجهٔ مقایسه" id="metrics"><button data-m="3">مقدار تأمین</button><button data-m="4">مبلغ</button><button data-m="2">سهم</button><button data-m="5">ارزش هر کیلو</button></div>
+        <p id="limits" class="sh-hint"></p>
         <div id="shFilters">
           <div class="sh-fields">
             <label>از سال<select id="from"></select></label>
             <label>تا سال<select id="to"></select></label>
+            <button type="button" class="sh-fix" hidden>ریزاقلام تا ۱۴۰۳ · تغییر سال پایان</button>
             <div><span>استان‌ها</span><button id="provincesBtn" aria-haspopup="dialog" aria-controls="subset"></button></div>
             <div><span>دهک هزینه</span><button id="decilesBtn" aria-haspopup="dialog" aria-controls="subset"></button></div>
             <label>سکونت<select id="areas"><option value="all">شهر و روستا</option><option value="Urban">شهری</option><option value="Rural">روستایی</option></select></label>
@@ -135,9 +137,19 @@
       <p id="message" role="status" hidden></p>
       <div class="sh-row sh-view">
         <p id="scopeTitle"></p>
-        <button id="csv">دریافت CSV</button>
+        <details id="shOutput">
+          <summary>خروجی</summary>
+          <div>
+            <button id="csv">جدول سالانهٔ دو سبد · CSV</button>
+            <button data-export=".sc-png">تصویر روند دو سبد · PNG</button>
+            <button data-export="#exportList">اقلام منطبق · CSV</button>
+            <button data-export=".sm-png">تصویر نقشه · PNG</button>
+            <button data-export="#sgCsv">ردیف‌های منطبق در فهرست · CSV</button>
+            <button data-export="#copy">کپی پیوند همین نما</button>
+          </div>
+        </details>
       </div>
-      <p id="limits" data-info class="sh-hint"></p>
+
       <p id="coverageAlert" class="sh-hint" role="status"></p>
       <p id="progress" role="status"></p>
       <div id="sgArea" hidden>
@@ -149,7 +161,7 @@
             <div id="sgMap" tabindex="-1"></div>
           </section>
           <section id="sgRank" class="sh-card" aria-labelledby="sgRankTitle">
-            <div class="sh-row"><h2 id="sgRankTitle" tabindex="-1">رتبه‌بندی تغییرها</h2><button id="sgCsv">دریافت CSV</button></div>
+            <div class="sh-row"><h2 id="sgRankTitle" tabindex="-1">رتبه‌بندی تغییرها</h2><button id="sgCsv" hidden>دریافت CSV</button></div>
             <p id="sgRankNote" class="sh-hint" role="status"></p>
             <div class="sg-cols sg-headers"><span>استان و دهک</span><button data-sort="a">● سبد اول</button><button data-sort="b">◆ سبد دوم</button></div>
             <div id="sgRows"></div>
@@ -170,16 +182,16 @@
         <div>
           <section class="sh-card" id="mainChart" aria-label="مقایسهٔ روندها" tabindex="-1">
             <h2 class="sh-sr">مقایسهٔ روندها</h2>
-            <div id="readout"></div>
+            <div id="readout" role="status"></div>
             <div id="chart"></div>
-            <details id="defs" data-info><summary>تعریف، کدها و پوشش دو سبد</summary><div id="define"></div></details>
+            <details id="defs"><summary>تعریف، کدها و پوشش دو سبد</summary><div id="define"></div></details>
           </section>
           <p class="sh-hint sh-note" data-info>هم‌زمانی تغییرها به‌تنهایی جایگزینی دو کالا را اثبات نمی‌کند. مقاطع سالانه الزاماً خانوارهای یکسان را نمی‌سنجند.</p>
         </div>
         <div class="sh-side">
           <section id="family" class="sh-card" aria-label="تغییر ترکیب سبد" hidden></section>
           <section class="sh-card" id="discovery" aria-labelledby="discoverTitle">
-            <div class="sh-row"><h2 id="discoverTitle" tabindex="-1">کدام اقلام تغییر کردند؟</h2><button id="exportList" disabled>CSV</button></div>
+            <div class="sh-row"><h2 id="discoverTitle" tabindex="-1">کدام اقلام تغییر کردند؟</h2><button id="exportList" hidden disabled>CSV</button></div>
             <p class="sh-hint" id="discoverContext"></p>
             <p id="counts" class="sh-hint" role="status"></p><p id="refwarn"></p>
             <div id="list"></div>

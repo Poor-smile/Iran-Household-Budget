@@ -39,7 +39,8 @@ async function run(b,width){
   if(width<600)await p.click('#sgMapJump');
   for(const id of ['#sgCsv','.sm-png']){
     await p.click(id==='#sgCsv'?'#sgRankJump':'#sgMapJump');
-    const [download]=await Promise.all([p.waitForEvent('download'),p.click(id)]);
+    await p.click('#shOutput summary');
+    const [download]=await Promise.all([p.waitForEvent('download'),p.click(id==='#csv'?id:'[data-export="'+id+'"]')]);
     const data=fs.readFileSync(await download.path());
     if(id==='#sgCsv')assert.equal(data.toString('utf8').trim().split('\n').length,85);
     else assert.equal(data.readUInt32BE(),0x89504e47);

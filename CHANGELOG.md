@@ -1,5 +1,26 @@
 # تاریخچهٔ تغییرات · Changelog
 
+## [1.0.2](https://github.com/Poor-smile/Iran-Household-Budget/releases/tag/v1.0.2) · 2026-12-19
+
+### بازطراحی هفت صفحه بر اساس اولویت کاربر
+
+- **خانه و ناوبری** — دامنهٔ هر کارت به خودش مربوط است. مسیرهای بودجه از خانه در دسترس‌اند. خانه همچنان بدون پنل فیلتر است.
+- **کاوش روندها** — ابزارهای خروجی روی گوشی جمع شده‌اند. جست‌وجوی مستقیم شاخص و استان حفظ شده و دامنهٔ جدول در خود جدول روشن است.
+- **تحلیل ترکیبی** — تغییر درآمد، هزینه، سهم، مقدار تأمین، مبلغ و ارزش واحد را در یک نگاه ببینید. با انتخاب هر سنجه، فقط نمودار همان سنجه باز می‌ماند. تغییر سهم با واحد درصد گزارش می‌شود. در نبود وزن مشترک، راه انتخاب اقلام کیلویی در دسترس است.
+- **جست‌وجوی الگو** — جهت‌ها مستقیماً از شش کنترل انتخاب می‌شوند. کادر جست‌وجوی سراسری شمار اقلام را نشان می‌دهد.
+- **تغییر سبد** — دامنهٔ سبد و احتمال وارونگی جهت با تغییر ترکیب برجسته‌تر شده است. حرکت خلاف‌جهت به‌تنهایی جانشینی را ثابت نمی‌کند. نقشهٔ شدت بیشترین تغییر مطلق بین دهک‌های منطبق را با علامت آن تغییر نشان می‌دهد.
+- **بودجه به تفکیک و تورم** — خلاصهٔ وزنی و جدول استان‌ها از یک پنجره دریافت می‌شوند. نام و ترتیب ستون‌های فایل‌ها حفظ شده است. تعریف نرخ‌ها، سال ناقص و دلیل نبود مقایسه در نمای مربوط آمده‌اند.
+- **گزارش‌ساز** — در گوشی می‌توانید پیش از ثبت، انتخاب‌ها را مرور کنید. در صف خالی یک راه شروع وجود دارد. در فهرست دانلودها مهلت دریافت هر فایل آماده از زمان انقضای ثبت‌شده در سرور خوانده می‌شود. مهلت همان ۲۴ ساعت پس از آماده‌شدن است.
+- **انتخاب‌گر مشترک** — پوشش بخشی از بازه مشخص می‌شود و هنگام نمایش سبد کامل، پیش‌نمایش تکراری روی گوشی پنهان می‌ماند.
+
+### Changes in English
+
+- Redesigned all seven dashboard pages, the shared picker and report workflow. Home keeps each card’s scope separate. Trends prioritizes the chart and clarifies the annual table’s scope.
+- Combined analysis now shows changes together. Select a metric to isolate its history. Share changes use percentage points. An unavailable quantity has an explanation and a route to items measured by weight.
+- Basket comparisons distinguish opposite movements from evidence of substitution. The intensity map identifies the matched decile with the largest absolute change in the reference basket.
+- The budget export dialog separates weighted summaries from provincial rows. CSV headers and order are unchanged. Inflation tables distinguish incomplete periods and rate definitions.
+- Report forms include a mobile selection review. The queue shows one action when empty and the download deadline for ready files. The session-scoped job API includes the existing expiry timestamp in `expires`.
+
 ## [1.0.1](https://github.com/Poor-smile/Iran-Household-Budget/releases/tag/v1.0.1) · 2026-12-19
 
 ### خواندن داده و کار با موبایل

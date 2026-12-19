@@ -66,17 +66,20 @@
         <div class="bar"><h2>تورم سالانه</h2><a href="/cpi-annual.csv" download>دریافت CSV سالانه</a></div>
         <p data-info>برای دیدن ماه‌های هر سال، روی سال بزنید.</p>
         <p class="index-base">کل کشور · شاخص کل کالاها و خدمات · <bdi dir="ltr">۱۴۰۰ = ۱۰۰</bdi></p>
+        <p id="annualCoverage"></p>
         <table aria-label="تورم سالانه"><thead><tr><th>سال</th><th>میانگین شاخص</th><th>تورم سالانه (٪)</th></tr></thead><tbody id="annual"></tbody></table>
       </section>
       <section class="panel" id="detail" hidden>
         <div class="bar"><h2>تورم ماهانه</h2><a href="/cpi-monthly.csv" download>دریافت CSV همهٔ ماه‌ها</a></div>
         <p class="index-base">کل کشور · شاخص کل کالاها و خدمات · <bdi dir="ltr">۱۴۰۰ = ۱۰۰</bdi></p>
         <p id="coverage" role="status"></p>
+        <button id="rateMeaning" aria-expanded="false" aria-controls="rateNote">تعریف نرخ‌ها</button>
+        <p id="rateNote" role="status" hidden></p>
         <table aria-label="شاخص و نرخ‌های تورم به تفکیک ماه">
           <thead><tr>
-            <th>ماه</th><th>شاخص کل</th><th>ماهانه <span>(٪)</span></th>
-            <th aria-label="تورم نقطه‌به‌نقطه (درصد)"><span class="rate-long">نقطه‌به‌نقطه</span><span class="rate-short">نقطه‌ای</span> <span>(٪)</span></th>
-            <th aria-label="تورم دوازده‌ماهه (درصد)">۱۲ماهه <span>(٪)</span></th>
+            <th>ماه</th><th>شاخص کل</th><th><button data-rate="mom" aria-controls="rateNote" aria-expanded="false">ماهانه <span>(٪)</span></button></th>
+            <th aria-label="تورم نقطه‌به‌نقطه (درصد)"><button data-rate="yoy" aria-controls="rateNote" aria-expanded="false" aria-label="نقطه‌به‌نقطه (درصد)"><span class="rate-long">نقطه‌به‌نقطه</span><span class="rate-short">نقطه‌ای</span> <span>(٪)</span></button></th>
+            <th aria-label="تورم دوازده‌ماهه (درصد)"><button data-rate="year" aria-controls="rateNote" aria-expanded="false">۱۲ماهه <span>(٪)</span></button></th>
           </tr></thead>
           <tbody id="monthly"></tbody>
         </table>

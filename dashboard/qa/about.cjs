@@ -26,7 +26,7 @@ async function run(browser,width,height){
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),path);
    await page.click('#appIdentity');
    await modal.waitFor();
-   assert.equal(await modal.locator('.app-version').innerText(),'نسخهٔ ۱.۰.۱');
+   assert.equal(await modal.locator('.app-version').innerText(),'نسخهٔ ۱.۰.۲');
    assert(await modal.locator('.app-logo').isVisible());
    assert.equal(await modal.locator('[role=tab]').count(),3);
    for(const [id,key] of [['appSummary',null],['appCredits','ArrowLeft'],['appChanges','End']]){
@@ -42,7 +42,8 @@ async function run(browser,width,height){
        for(const link of ['https://poorsmile.ir/','https://gptt.ir/','https://github.com/Iran-Open-Data/HBSIR'])assert(links.includes(link));
      }
      if(id==='appChanges'){
-       assert((await panel.locator('li').first().innerText()).includes('۱.۰.۱'));
+       assert((await panel.locator('li').first().innerText()).includes('۱.۰.۲'));
+       assert((await panel.innerText()).includes('۱.۰.۱'));
        assert((await panel.innerText()).includes('۱.۰.۰'));
      }
      if(!live&&path==='/'){

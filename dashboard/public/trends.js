@@ -186,11 +186,11 @@
   }
   function buildIndicators() {
     const root=$('indicators');
-    root.innerHTML=`<div class="field-title"><button aria-haspopup="dialog" aria-controls="categoryDialog">شاخص و کالا</button>
-      <button class="clear">پاک کردن</button></div>
+    root.innerHTML=`<div class="item-picker-head">
       <button id="itemsInput" class="searchbox" aria-haspopup="dialog" aria-controls="categoryDialog">
         ${icon('M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z')}
-        دسته‌بندی و انتخاب کالا ${icon('M15 5l-7 7 7 7')}</button>
+        انتخاب شاخص و کالا ${icon('M15 5l-7 7 7 7')}</button>
+      <button class="clear" aria-label="پاک کردن همهٔ شاخص‌ها و کالاها">پاک کردن</button></div>
       <div class="chips"></div><div data-info class="hint"></div>`;
     chooser=window.CategoryPicker({catalog,byId,search,normalize,metadata,esc,count,options,
       splits:labels.split,apply:selection=>{
@@ -565,7 +565,12 @@
     press('style',state.style);
     const kg=state.items.length>0 && selectedItems().every(x=>x.unit==='kg');
     document.querySelector('[data-metric="quantity"]').disabled=!kg;
-    $('measure').querySelector('.hint').textContent=kg ? '' : 'مقدار فقط برای اقلام دارای وزن در دسترس است.';
+    const metricHint=$('measure').querySelector('.hint');
+    metricHint.removeAttribute('data-info');
+    metricHint.id='weightHint';
+    metricHint.textContent=kg || !state.items.length ? '' : 'مقدار فقط برای اقلام دارای وزن در دسترس است.';
+    document.querySelector('[data-metric="quantity"]').setAttribute('aria-describedby','weightHint');
+    $('changingBasket').hidden=state.coverage!=='available'||shownIds().length<2||(!isMap()&&state.split==='item');
     $('basis').hidden=state.metric==='share';
     $('start').value=state.years[0];$('end').value=state.years.at(-1);
     $('length').textContent=count(state.years.length)+' سال';
@@ -573,9 +578,9 @@
   }
   function scope() {
     return [
-      ranges(state.years),
+      ranges(state.years)+(state.years.at(-1)-state.years[0]+1!==state.years.length?' ('+count(state.years.length)+' سال انتخابی)':''),
       state.areas.length===2?'شهر و روستا':labels.areas[state.areas[0]],
-      state.provinces.length?state.provinces.map(id=>provinces.get(id)).join('، '):'کل کشور',
+      state.provinces.length?state.provinces.map(id=>provinces.get(id)).join('، ')+(state.provinces.length>1&&!isMap()&&state.split!=='province'?' با هم':''):'کل کشور',
       shownDeciles().length?'دهک '+ranges(shownDeciles())+(shownDeciles().length>1 && (isMap() || state.split!=='decile')?' با هم':''):'همهٔ دهک‌ها'
     ];
   }
@@ -694,7 +699,8 @@
     $('scope').innerHTML=scope().map(x=>`<span>${esc(x)}</span>`).join('');
     $('plot').hidden=$('values').hidden=true;
     $('viewValues').disabled=true;
-    $('csv').disabled=$('png').disabled=$('copy').disabled=true;
+    $('csv').disabled=$('png').disabled=$('copy').disabled=$('outputToggle').disabled=true;
+    $('fileScope').textContent='';
     $('warnings').textContent=$('subtitle').textContent='';
     $('chartTitle').textContent=state.items.length===1?byId.get(state.items[0]).label:'روند سالانه';
     if (!state.items.length) return notice('شاخص یا کالایی را از تنظیمات نمودار انتخاب کنید.');
@@ -832,6 +838,7 @@
     $('viewValues').disabled=false;
     $('values').hidden=false;
     $('tableNote').textContent=(isMap()?'مقادیر سالانهٔ استان‌ها · ':'')+count(points.length)+' ردیف · '+response.unit;
+    $('tableContext').textContent=[$('chartTitle').textContent,response.subtitle,...scope()].join(' · ');
     $('rows').innerHTML=`<table><thead><tr><th>سال</th><th>گروه</th><th>${esc(response.unit)}</th><th>خانوار نمونه</th>
       ${reporters?'<th>گزارش‌دهنده</th>':''}${warning?'<th>ملاحظه</th>':''}</tr></thead><tbody>
       ${points.map(p=>`<tr><td>${fa(p.year)}</td><td>${esc(p.label)}</td>
@@ -840,16 +847,22 @@
         ${warning?`<td class="reason warn">${esc(p.warning)}</td>`:''}</tr>`).join('')}
       </tbody></table>`;
     $('rows').scrollTop=0;
+    const exportScope=isMap()?'جدول، مقدار هر سال را نشان می‌دهد. فایل CSV تغییرات مربوط به حالت نقشه را هم دارد.':
+      response.series.length>1?'جدول و فایل CSV گروه‌های پنهان نمودار را هم نشان می‌دهند.':'';
+    $('tableScope').textContent=exportScope;
+    $('tableScope').hidden=!exportScope;
+    $('fileScope').textContent=exportScope||'جدول سالانه و تصویر نمودار';
+    $('csv').title=exportScope||'دریافت جدول CSV';
+    $('csv').setAttribute('aria-describedby','fileScope');
     $('footnotes').innerHTML=paragraphs([
       'تعداد خانوارها پیش از وزن‌دهی است. خط تیره یعنی مقدار در دسترس نیست یا برای آن ردیف کاربرد ندارد.',
-      ...(reporters?['گزارش‌دهنده خانواری است که برای این قلم گزارش معتبر دارد.']:[]),
-      ...(isMap()?['جدول مقدار هر سال را نشان می‌دهد. فایل CSV علاوه بر مقدار، سال مبنا و تغییر متناظر با حالت نقشه را دارد.']:response.series.length>1?['جدول و فایل CSV همهٔ گروه‌های انتخابی را، حتی در صورت پنهان شدن در نمودار، نشان می‌دهند.']:[])
+      ...(reporters?['گزارش‌دهنده خانواری است که برای این قلم گزارش معتبر دارد.']:[])
     ]);
     const alerts=response.notes.filter(note=>/نمونه|کمتر از|ناکافی|ناقص|پنهان|محدودیت پوشش/.test(note));
     $('warnings').toggleAttribute('data-info',!alerts.length);
     $('warnings').innerHTML=paragraphs(alerts.length?alerts:response.notes);
     if($('pageGuide')?.open)window.refreshTrendNotes?.();
-    $('csv').disabled=false;
+    $('csv').disabled=$('outputToggle').disabled=false;
   }
   function csv() {
     if (!response) return;
@@ -937,6 +950,30 @@
     $('noChildren').onclick=()=>{ chosen.clear(); renderChildren(); };
     $('replaceSum').onclick=()=>replaceChildren('none');
     $('replaceItems').onclick=()=>replaceChildren('item');
+    const compactOutput=matchMedia('(max-width:870px)');
+    const trigger=$('outputToggle'),optionsPanel=$('outputOptions');
+    function files(open,restore=false) {
+      trigger.setAttribute('aria-expanded',String(open));
+      optionsPanel.hidden=compactOutput.matches&&!open;
+      if(restore)trigger.focus({preventScroll:true});
+    }
+    files(false);
+    compactOutput.addEventListener('change',()=>files(false));
+    trigger.onclick=()=>files(optionsPanel.hidden);
+    trigger.parentElement.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&compactOutput.matches&&!optionsPanel.hidden){
+        e.stopPropagation();
+        files(false,true);
+      }
+    });
+    function closeFiles(e){
+      if(compactOutput.matches&&!optionsPanel.hidden&&!trigger.parentElement.contains(e.target))files(false);
+    }
+    document.addEventListener('pointerdown',closeFiles);
+    document.addEventListener('focusin',closeFiles);
+    optionsPanel.addEventListener('click',e=>{
+      if(compactOutput.matches&&e.target.closest('button'))files(false,true);
+    });
     $('copy').onclick=async()=>{
       const url=new URL(location.href);
       if (isMap() && window.TrendMap.currentYear()) url.searchParams.set('frame',window.TrendMap.currentYear());

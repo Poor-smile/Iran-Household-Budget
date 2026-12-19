@@ -138,16 +138,23 @@
                 <h2 id="chartTitle" tabindex="-1"></h2>
                 <p id="subtitle"></p>
               </div>
-              <div class="actions files">
+              <div class="files">
+                <button id="outputToggle" aria-expanded="false" aria-controls="outputOptions" title="خروجی" aria-label="خروجی">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>خروجی</span>
+                </button>
+                <div id="outputOptions" class="actions" role="group" aria-label="دریافت فایل">
+                  <p id="fileScope"></p>
                 <button id="csv" disabled title="دریافت جدول CSV" aria-label="دریافت جدول CSV">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4Zm0 5h16M4 14h16M10 9v11"/></svg>CSV
                 </button>
-                <button id="png" class="primary" disabled title="دریافت تصویر PNG" aria-label="دریافت تصویر PNG">
+                <button id="png" disabled title="دریافت تصویر PNG" aria-label="دریافت تصویر PNG">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PNG
                 </button>
+                </div>
               </div>
             </div>
             <div id="scope" role="group" aria-label="دامنهٔ انتخاب"></div>
+            <p class="coverage" id="changingBasket" hidden>فقط کدهای موجود هر سال جمع شده‌اند. ترکیب سبد ممکن است در طول دوره تغییر کند.</p>
             <div class="coverage" id="coverage" role="status" hidden></div>
             <div id="chartStatus" role="status"></div>
             <div id="plot"></div>
@@ -219,6 +226,8 @@
               <h2>جدول سالانه</h2>
               <span id="tableNote"></span>
             </div>
+            <p id="tableContext"></p>
+            <p id="tableScope" hidden></p>
             <p data-info id="swipe">برای دیدن ستون‌های بیشتر، جدول را افقی بکشید.</p>
             <div id="rows" tabindex="0" role="region" aria-label="جدول مقادیر سالانه"></div>
             <div data-info id="footnotes"></div>

@@ -66,7 +66,9 @@ h2{font-size:1.02rem;font-weight:760}
 .chips button span{overflow-wrap:anywhere}
 .chips{max-height:195px;overflow:auto;align-content:start}
 #indicators .chips{max-height:375px}
-#indicators .field-title [aria-haspopup]{font:inherit;min-height:25px;padding:0}
+.item-picker-head{display:flex;align-items:center;gap:6px}
+.item-picker-head .clear{min-height:40px;color:var(--muted)}
+#weightHint{line-height:1.55;font-size:.78rem}
 #itemsInput{width:100%;justify-content:flex-start;font-size:.84rem;color:var(--green);font-weight:620;background:var(--night-raised,#f8fbfa);border-color:var(--night-control,#aecbc1)}
 #itemsInput:hover{border-color:var(--accent)}
 #itemsInput svg:last-child{margin-inline-start:auto}
@@ -122,7 +124,7 @@ select{appearance:none;min-width:0;background:var(--night-surface,white) url("da
 select:hover{border-color:var(--accent)}
 details summary{cursor:pointer;color:var(--green);font-size:.82rem;padding-block:4px}
 .chart-panel,#values{padding:21px 24px}
-.chart-head{align-items:flex-start;border-top:1px solid var(--line);margin-top:16px;padding-top:13px}
+.chart-head{align-items:flex-start}
 .chart-head>div:first-child{min-width:0}
 #chartTitle{font-size:1.29rem;line-height:1.6;overflow-wrap:anywhere}
 #subtitle,#tableNote,#scope,#footnotes,footer,.hint{color:var(--muted);font-size:.83rem}
@@ -140,7 +142,7 @@ details summary{cursor:pointer;color:var(--green);font-size:.82rem;padding-block
 .price-row .icon{width:15px;height:15px}
 #priceHint.warn{color:var(--night-warning-ink,#85471a)}
 #scope{display:flex;gap:2px 8px;flex-wrap:wrap;margin-top:9px}
-#scope span+span:before{content:'،';margin-inline-end:5px}
+#scope span:not(:last-child):after{content:'·';margin-inline-start:7px}
 #scope:empty,#chartStatus:empty,#warnings:empty{display:none}
 #plot{min-width:0;margin-top:9px}
 #plot canvas{max-width:100%}
@@ -240,7 +242,6 @@ dialog p{margin-top:14px}
   .chart-head{align-items:start;gap:6px;flex-wrap:wrap}
   #chartTitle{font-size:1.09rem}
   #subtitle,#scope,.toolbar label{font-size:.79rem}
-  .chart-head{margin-top:8px;padding-top:10px}
   .toolbar .seg button{padding-inline:6px;font-size:.79rem}
   .price-row{gap:6px}
   .price-row .seg button{padding-inline:8px}
@@ -296,4 +297,43 @@ dialog p{margin-top:14px}
   #rows :is(.sample-count,.report-count) span{display:inline}
   #rows tr td.reason{grid-column:1/-1;font-size:13px}
   #rows td.reason:empty{display:none}
+}
+
+#itemsInput{min-height:44px;min-width:0;white-space:normal;line-height:1.4;text-align:start}
+#changingBasket{margin-block:8px}
+#tableContext,#tableScope{margin-block:6px;color:var(--muted);font-size:.84rem;line-height:1.7}
+#tableScope{border-inline-start:3px solid var(--accent);padding-inline-start:9px;color:var(--ink)}
+#outputToggle,#fileScope{display:none}
+.files{position:relative;flex:none;margin-inline-start:auto}
+.files #png,.files #csv,#outputToggle{border:1px solid var(--night-control,#ccd9d3);color:var(--green);font-size:.8rem}
+@media(max-width:870px){
+ .chart-panel .chart-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:4px 8px}
+ .chart-head>div:first-child{display:contents}
+ .chart-head #chartTitle{grid-column:1;align-self:center}
+ .chart-head #subtitle{grid-column:1/-1;grid-row:2;margin:0}
+ .chart-head .files{grid-row:1;grid-column:2}
+ #outputToggle{display:inline-flex;min-height:42px;padding-inline:9px}
+ #outputToggle[aria-expanded=true]{background:var(--pale)}
+ #outputOptions{position:absolute;inset-inline-end:0;top:calc(100% + 5px);width:min(252px,75vw);padding:11px;gap:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:11px;box-shadow:0 10px 24px #0e2f3226;background:var(--paper);z-index:8}
+ #outputOptions #fileScope{display:block;grid-column:1/-1;font-size:.8rem;color:var(--muted)}
+ #outputOptions button{min-height:44px}
+ #scope{margin-top:5px}
+}
+@media(max-width:480px){
+ #outputToggle{min-width:42px}
+ #outputToggle span{display:none}
+}
+
+#plot .period-comparison{min-height:40px!important}
+#plot .pair-details{display:grid;line-height:1.55;gap:2px;color:var(--muted)}
+#plot .pair-endpoints{font-weight:680;color:var(--ink);direction:rtl}
+@media(max-width:600px){
+ #plot .period-comparison{justify-content:flex-start;min-width:0;width:100%;padding-block:6px!important}
+ #plot .pair-details{margin-inline-start:auto}
+}
+@media(max-width:500px) and (max-height:720px){
+ .chart-panel:has(.pair-endpoints) #scope{gap:0 4px;line-height:1.55}
+ .chart-panel:has(.pair-endpoints) #scope span:not(:last-child):after{margin-inline-start:3px}
+ #plot:has(.pair-endpoints)>div:last-child{padding-block:3px!important;gap:3px!important}
+ #plot .period-comparison:has(.pair-endpoints){padding:3px 0!important;line-height:1.5!important}
 }

@@ -36,6 +36,8 @@ async function run(b,width){
   await p.check('#reliable');
   assert.match(await p.innerText('#resultTitle'),/۱٬۶۰۹/);
   assert.equal(await p.locator('.cr-entry .cr-star').count(),0);
+  assert(!await p.isVisible('#caItems'));
+  await p.click('#caOutput summary');
   const [file]=await Promise.all([p.waitForEvent('download'),p.click('#dataExport')]);
   const csv=fs.readFileSync(await file.path(),'utf8').split('\r\n');
   assert.equal(csv.length,1610);assert.match(csv[1],/c11231/);assert.match(csv[1],/5\.43858/);
