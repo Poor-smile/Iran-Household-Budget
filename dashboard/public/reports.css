@@ -1,0 +1,82 @@
+@font-face{font-family:Vazirmatn;src:url("Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#172e42;--teal:#00645e;--muted:#415972;--pale:#edf5f2;--rule:#bfd0d3}
+body{margin:0;color:var(--ink);background:#ecf0f2;font:16px/1.88 Vazirmatn,Tahoma,sans-serif}
+.screen,.sheet{width:min(210mm,100%);margin:18px auto;background:#fff;padding:22px 26px}
+header.screen,.ruler,.foot,.score,.choices{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header.screen{margin-bottom:0;border-bottom:1px solid var(--rule)}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:1.45rem}
+a,summary,b,h3{color:var(--teal)}
+a{font-size:14px}
+form.screen{margin-top:0}
+button,select,input{font:inherit;font-size:.94rem;border-radius:6px;border:1px solid #80969b;background:white;color:var(--ink);min-height:44px;padding:5px 9px;max-width:100%}
+button,select,summary,label{cursor:pointer}
+button[type=submit],#print{color:white;background:var(--teal);border:0;padding:8px 19px;font-weight:650}
+button:disabled{opacity:.55;cursor:default}
+.choices{align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}
+.choices label{font-size:.92rem;flex:auto;min-width:0}
+#numericOnly{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--teal);margin-bottom:10px}
+#filter{accent-color:var(--teal);width:18px;min-height:20px}
+select{display:block;width:100%}
+details{margin:9px auto;padding:6px 0;border-top:1px solid #ddd}
+summary{font-weight:bold;line-height:2.5}
+summary span,#message{font-size:.9rem;font-weight:450;color:var(--muted)}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));max-height:250px;overflow:auto;margin-block:8px;background:#f6f9fa}
+.checks label{display:flex;align-items:center;padding:3px 8px;gap:5px;font-size:.92rem}
+.checks input{accent-color:var(--teal);min-height:24px;width:18px;flex-shrink:0}
+#message{margin-top:12px}
+.sheet{min-height:296mm;display:flex;flex-direction:column;padding:13mm 17mm 11mm;box-shadow:0 2px 9px #0e344015;overflow-wrap:anywhere}
+.ruler,.foot{color:var(--muted);font-size:10pt;border-block-start:1px solid var(--rule);padding-top:2.7mm}
+.ruler{border-top:1.1mm solid var(--ink);margin-bottom:6mm}
+.ruler b{font-size:11pt}
+.foot{margin-top:auto;line-height:1.6}
+.foot strong{white-space:nowrap;color:var(--ink)}
+.content{padding-bottom:5mm}
+.kicker{font-size:11pt;font-weight:750;color:var(--teal)}
+h2{font-size:20pt;line-height:1.55;margin:1mm 0 3mm;font-weight:830}
+h3{font-size:13pt;line-height:1.7;margin:5mm 0 1mm;break-after:avoid}
+p{font-size:11.8pt;line-height:1.96;margin-bottom:1.7mm}
+.intro{font-size:13.6pt;line-height:1.9;font-weight:600}
+.note,.score{margin:4mm 0;padding:3mm 4mm;background:var(--pale);border-inline-start:1mm solid var(--teal);break-inside:avoid}
+.note p:last-child{margin-bottom:0}
+.note b{display:block;margin-bottom:1mm}
+.score>div{flex:auto}
+.score strong{font-size:16pt;display:block;font-variant-numeric:tabular-nums}
+small,.small,figcaption{display:block;color:var(--muted);font-size:10.4pt;line-height:1.85}
+.warning{color:#85410a;font-weight:620}
+table{width:100%;border-collapse:collapse;font-size:10.8pt;line-height:1.68;margin:3mm 0}
+th,td{text-align:right;padding:1.65mm 1.1mm;border-bottom:1px solid var(--rule);vertical-align:top}
+th{background:#eff4f6;color:var(--ink);font-weight:700}
+tbody th{width:24%}
+tr,figure{break-inside:avoid}
+svg{width:100%;display:block;direction:ltr}
+svg text{font:14px Vazirmatn,Tahoma,sans-serif;fill:var(--ink)}
+.sheet.tight p{font-size:11pt;line-height:1.8}
+.sheet.tight h3{margin-top:3mm}
+.sheet.tight h2{font-size:18pt}
+.sheet.tight .note,.sheet.tight .score{margin:2.5mm 0}
+.sheet.tight table{font-size:10pt;line-height:1.5}
+.sheet.tight td,.sheet.tight th{padding-block:1.2mm}
+.sheet.tight svg{max-height:52mm}
+.sheet.compact .content{zoom:.91}
+.sheet.dense .content{zoom:.85}
+@media screen and (max-width:760px){
+.sheet,.screen{min-height:0;padding:18px 14px}
+.choices label{flex:1 1 124px}
+.choices:first-child label{flex-basis:100%}
+header.screen{flex-wrap:wrap}
+h2{font-size:18pt}
+.score{flex-wrap:wrap}
+.score strong{font-size:14pt}
+td,th{font-size:9.6pt}
+.ruler,.foot{font-size:9pt}
+}
+@page{size:A4 portrait;margin:0}
+@media print{
+body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.screen{display:none!important}
+.sheet{width:210mm;margin:0;box-shadow:none;break-before:page}
+.sheet:first-child{break-before:auto}
+}

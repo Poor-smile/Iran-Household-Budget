@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f3">
+  <script src="/appearance.js?v=motion1"></script>
+  <title>بودجه به تفکیک | بودجهٔ خانوار ایران</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Cpath fill='%2300675e' d='M3 17 21 3l18 14v7L21 10 3 24ZM5 26h8v12H5zM17 17h8v21h-8z'/%3E%3Cpath fill='%23cd6b40' d='M29 26h8v12h-8z'/%3E%3C/svg%3E">
+  <link rel="preload" href="/api/rollups" as="fetch" crossorigin>
+  <link rel="preload" href="/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=guide1">
+  <link rel="stylesheet" href="/navigation.css?v=guide1">
+  <link rel="stylesheet" href="/guide.css?v=about1">
+  <script defer src="/inflation.js?v=perf1"></script>
+  <script defer src="/analysis-nav.js?v=guide1"></script>
+  <script defer src="/app.js?v=guide1"></script>
+  <script defer src="/guide.js?v=about1"></script>
+  <link rel="stylesheet" href="/theme.css?v=theme1">
+  <link rel="stylesheet" href="/loading.css?v=theme1">
+  <script defer src="/theme.js?v=theme1"></script>
+  <script defer blocking="render" src="/loading.js?v=motion1"></script>
+</head>
+<body data-page="overview">
+  <a class="skip" href="#content">رفتن به نتیجه‌ها</a>
+  <header class="dashboard-header">
+    <div class="dashboard-head">
+      <button id="navToggle" type="button" aria-controls="dashboardNav" aria-label="فهرست بخش‌ها" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#menu"/></svg>
+      </button>
+      <button type="button" class="dashboard-brand" id="appIdentity" aria-haspopup="dialog" aria-label="دربارهٔ نرم‌افزار بودجهٔ خانوار ایران" title="دربارهٔ نرم‌افزار"><svg viewBox="0 0 42 42" width="38" height="38" fill="currentColor" aria-hidden="true">
+        <path d="M3 17 21 3l18 14v7L21 10 3 24Z"/>
+        <path d="M5 26h8v12H5zM17 17h8v21h-8z"/><path fill="#cd6b40" d="M29 26h8v12h-8z"/>
+      </svg>بودجهٔ خانوار ایران</button>
+      <nav id="dashboardNav" aria-label="بخش‌های داشبورد">
+        <a data-destination="landing" href="/">خانه</a>
+        <a data-destination="trends" href="/trends.html">کاوش روندها</a>
+        <a data-destination="home" href="/overview" aria-current="page">بودجه به تفکیک</a>
+        <a data-destination="inflation" href="/inflation.html">تورم</a>
+      </nav>
+      <div class="dashboard-tools">
+        <button id="about" aria-label="منبع و روش محاسبه" title="منبع و روش محاسبه" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v-.2"/></svg><span>روش محاسبه</span>
+        </button>
+        <button id="export" class="primary" aria-label="دریافت داده‌های انتخابی با فرمت CSV" title="دانلود جدول فیلترشده با فرمت CSV" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>دریافت داده</span>
+        </button>
+        <a class="dashboard-report" href="/reports.html"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#description"/></svg>ساخت گزارش</a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap desk">
+    <div class="budget-head desk-head">
+      <h1>بودجه<span> به تفکیک</span></h1>
+      <nav id="budgetTabs" aria-label="بخش‌های بودجه به تفکیک">
+        <a data-tab="mix" href="/overview?tab=mix" title="هزینه و درآمد" aria-label="هزینه و درآمد"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#donut_large"/></svg><span>هزینه و درآمد</span></a>
+        <a data-tab="geo" href="/overview?tab=geo" title="استان‌ها" aria-label="استان‌ها"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#map"/></svg><span>استان‌ها</span></a>
+        <a data-tab="trend" href="/overview?tab=trend" title="سال و دهک" aria-label="سال و دهک"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#timeline"/></svg><span>سال و دهک</span></a>
+        <a data-tab="table" href="/overview?tab=table" title="جدول" aria-label="جدول"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#table_chart"/></svg><span>جدول</span></a>
+      </nav>
+      <div id="extraViews">
+    <div id="budgetViews" hidden role="group" aria-label="نمای هزینه و درآمد">
+      <a data-view="home" href="/overview" title="جمع‌بندی" aria-label="جمع‌بندی"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#dashboard"/></svg><span>جمع‌بندی</span></a>
+      <a data-view="mix" href="/overview?tab=mix" title="ترکیب هزینه و درآمد" aria-label="ترکیب هزینه و درآمد"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#pie_chart"/></svg><span>ترکیب هزینه و درآمد</span></a>
+    </div>
+        <div id="geoViews" hidden class="series-jumps" role="group" aria-label="نمای استان‌ها">
+          <button data-action="map" title="نقشه" aria-label="نقشه"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#map"/></svg><span>نقشه</span></button>
+          <button data-action="ranking" title="رتبه‌بندی" aria-label="رتبه‌بندی"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#leaderboard"/></svg><span>رتبه‌بندی</span></button>
+        </div>
+        <div id="timeViews" hidden class="series-jumps" role="group" aria-label="نمای مقایسه">
+          <button data-jump="annualYears" title="سال‌ها" aria-label="سال‌ها"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#date_range"/></svg><span>سال‌ها</span></button>
+          <button data-jump="annualDeciles" title="دهک‌ها" aria-label="دهک‌ها"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#stairs"/></svg><span>دهک‌ها</span></button>
+        </div>
+      </div>
+      <button type="button" class="desk-tune" id="budgetFiltersToggle" aria-expanded="false" aria-label="فیلترها" title="فیلترها" aria-controls="budgetFilters"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#tune"/></svg><span>فیلترها</span></button>
+    </div>
+    <div class="desk-layout">
+    <aside id="budgetFilters" class="desk-panel" aria-label="فیلترهای بودجه" aria-busy="true">
+    <div id="analysisOrigin" hidden>
+      <span></span>
+      <a id="openCurrent" href="/trends.html">روند همهٔ سال‌ها با فیلترهای این صفحه</a>
+    </div>
+    <form id="filters" hidden aria-label="فیلترهای بودجهٔ خانوار">
+      <div class="panel-top"><h2>فیلترها</h2><button type="button" id="reset" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg>بازنشانی</button></div>
+      <label>سال<select id="year"></select></label>
+      <label>استان<select id="province"></select></label>
+      <label>دهک هزینهٔ خالص<select id="decile"></select></label>
+      <label>تعدیل تورم<select id="price"></select></label>
+      <div id="areas" class="options" role="group" aria-label="محل سکونت">
+        <button type="button" data-area="all" aria-pressed="true">همه</button>
+        <button type="button" data-area="Urban" aria-pressed="false">شهری</button>
+        <button type="button" data-area="Rural" aria-pressed="false">روستایی</button>
+      </div>
+      <div id="contextChoice"></div>
+      <button type="button" class="desk-done">نمایش نتیجه</button>
+    </form>
+    <div id="priceNotice" class="caution" role="status" hidden></div>
+    </aside>
+    <div class="desk-main">
+    <div id="selectionScope"></div>
+    <div id="status" role="status" class="visually-hidden"></div>
+    <div id="content" tabindex="-1">
+      <div class="loading" role="status">در حال خواندن داده‌های خانوار…</div>
+    </div>
+    </div>
+    </div>
+    <noscript>برای نمایش نمودارها، جاوااسکریپت مرورگر را فعال کنید.</noscript>
+  </main>
+  <footer class="wrap">
+    <span>منبع داده‌ها‌، طرح هزینه و درآمد خانوار مرکز آمار ایران</span>
+    <span id="coverage"></span>
+  </footer>
+  <div id="tip" role="tooltip" hidden></div>
+  <div id="notice" role="status" hidden></div>
+  <dialog id="method" aria-labelledby="method-title">
+    <div class="head"><h2 id="method-title">منبع و روش محاسبه</h2>
+      <button aria-label="بستن" id="close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+      </button>
+    </div>
+    <div id="notes"></div>
+  </dialog>
+</body>
+</html>

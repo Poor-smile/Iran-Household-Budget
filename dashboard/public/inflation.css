@@ -1,0 +1,33 @@
+main.wrap,header .wrap{max-width:1180px}
+.bar,.intro{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header .bar{min-height:64px}
+header strong{font-size:1.1rem;margin-inline-end:auto}
+main{padding-bottom:40px}
+#returnSource:not([hidden]){display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}
+#returnSource:not([hidden])+.intro{margin-top:4px}
+.intro{justify-content:space-between;margin:32px 0 24px}
+h1{font-size:clamp(1.2rem,2.1vw,1.65rem);white-space:normal}
+@media(max-width:355px){#inflationTitle{font-size:1.05rem}}
+p{color:var(--muted);margin:5px 0 10px}
+a{color:var(--green);font-weight:620;font-size:.88rem}
+.action{background:var(--night-action,var(--green));color:white;padding:10px 18px;text-decoration:none;border-radius:8px}
+.tables{display:grid;grid-template-columns:4fr 6fr;gap:18px;align-items:start}
+.tables[hidden]{display:none}
+.panel .bar{min-height:40px;gap:10px}
+.panel .bar a:last-child{margin-inline-start:auto}
+.panel p,.bar a{font-size:.84rem}
+table{white-space:normal}
+th,td{padding:7px 8px;line-height:1.55}
+th:first-child,td:first-child{text-align:right}
+td[colspan]{color:var(--muted);font-size:.8rem}
+#annual tr{cursor:pointer}
+#annual button{color:var(--green);font-weight:650;min-height:0;padding:0 6px}
+#annual tr:has([aria-pressed=true]){background:var(--pale)}
+#annual button[aria-pressed=true]{color:white;background:var(--night-action,var(--green));border-radius:4px}
+.rate{position:relative;width:39%}
+.rate span{position:absolute;height:55%;top:22%;right:0;background:var(--night-hover,#b8dfd7);border-radius:3px}
+.rate bdi{position:relative;font-weight:650}
+.definitions{margin-top:16px}
+.method{margin-top:24px;padding-top:20px;border-top:1px solid var(--line);line-height:2}
+@media(max-width:860px){.tables{grid-template-columns:1fr}#detail{grid-row:1}.intro{margin:18px 0}.bar,.intro{gap:8px}header strong{font-size:.96rem}}
+@media(max-width:560px){th,td{padding:8px 2px;font-size:.77rem}th{font-size:.71rem}h2{font-size:1rem}.panel{padding:12px 9px}.bar a,.panel p{font-size:.75rem}header .bar{padding:10px 0}.panel .bar{gap:6px}#year{height:32px}#monthly td:first-child{font-size:.72rem}}

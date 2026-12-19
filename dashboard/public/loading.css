@@ -1,0 +1,206 @@
+/* Placeholders live only in empty result slots; navigation and filters stay usable. */
+:root {
+  --sk-fill:#dbe7e3;
+  --sk-edge:#e0e9e6;
+  --sk-surface:#fff;
+}
+:root[data-theme="dark"] {
+  --sk-fill:var(--night-line,#40565f);
+  --sk-edge:var(--night-raised,#23353d);
+  --sk-surface:var(--night-surface,#19272e);
+}
+.sk-frame {
+  display:grid;
+  min-width:0;
+  gap:14px;
+  margin-block:0;
+  pointer-events:none;
+  user-select:none;
+}
+[hidden]+.sk-frame,
+#chartStatus:not([data-calculating])+.sk-frame,
+#progress:empty+.sk-frame {display:none}
+/* Keep the original status in the accessibility tree without inserting a
+   second row above the content. Errors and retry controls stay in flow. */
+#content[data-skeleton]{min-height:0}
+main :is(#startup,#chartStatus,#boot,#loading,#progress)[data-skeleton],
+#content[data-skeleton]>.loading {
+  position:absolute;
+  clip-path:inset(50%);
+  overflow:hidden;
+  width:1px;
+  height:1px;
+  min-height:0;
+  margin:0;
+  padding:0;
+  border:0;
+  pointer-events:none;
+}
+.sk-frame .sk-card {
+  display:grid;
+  gap:18px;
+  align-content:start;
+  min-width:0;
+  padding:clamp(14px,2vw,24px);
+  border-radius:15px;
+  border:1px solid var(--sk-edge);
+  background:var(--sk-surface);
+}
+.sk-frame i {
+  display:block;
+  min-width:0;
+  height:13px;
+  border-radius:6px;
+  background:var(--sk-fill);
+}
+.sk-frame .sk-bar {
+  display:grid;
+  align-items:center;
+  gap:6%;
+  grid-template-columns:1.55fr 1fr 1fr 1fr;
+  min-height:28px;
+}
+.sk-frame .sk-bar>i:first-child {height:19px}
+.sk-frame .sk-rows {display:grid;gap:12px}
+.sk-frame .sk-rows .sk-bar {border-top:1px solid var(--sk-edge);padding-top:10px}
+.sk-frame .sk-rows .sk-bar>i {height:12px}
+.sk-frame .sk-rows .sk-bar:nth-child(odd)>i:first-child {width:75%}
+.sk-frame .sk-pair {display:grid;gap:16px;grid-template-columns:minmax(210px,26%) minmax(0,1fr)}
+.sk-frame .sk-cards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sk-frame .sk-card>i:last-child {width:64%}
+.sk-frame .sk-controls {display:grid;gap:15px}
+.sk-frame .sk-controls i {height:42px}
+.sk-frame .sk-controls i:first-child {height:18px;width:62%}
+.sk-frame .sk-six {display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.sk-frame .sk-six i {height:72px;border-radius:10px}
+.sk-frame .sk-plot {
+  display:grid;
+  height:clamp(260px,43vh,400px);
+  align-content:space-between;
+  margin-block:16px;
+  margin-inline:3% 12%;
+}
+.sk-frame .sk-plot i {
+  position:relative;
+  height:2px;
+}
+.sk-frame .sk-plot i::after {
+  content:"";
+  position:absolute;
+  right:103%;
+  top:-5px;
+  width:10%;
+  height:11px;
+  background:var(--sk-fill);
+  border-radius:4px;
+}
+.sk-frame .sk-map i {
+  margin-inline:auto;
+  width:min(80%,406px);
+  height:auto;
+  aspect-ratio:1.1;
+  clip-path:polygon(2% 2%,12% 9%,16% 6%,20% 14%,33% 21%,42% 23%,51% 20%,52% 13%,63% 8%,82% 18%,92% 17%,89% 31%,91% 46%,98% 49%,94% 58%,100% 69%,96% 87%,88% 90%,86% 99%,65% 94%,61% 88%,48% 91%,35% 83%,29% 72%,22% 72%,17% 61%,9% 51%,12% 36%,6% 27%);
+}
+main.start[data-skeleton] :is(#reportCount,#rate,#historyLegend,#shares,#changes,#spark):empty::before {
+  content:"";
+  display:block;
+  border-radius:6px;
+  width:65%;
+  height:1.5rem;
+  background:var(--sk-fill);
+}
+main.start[data-skeleton] #historyLegend:empty::before {width:76%;height:2.1rem}
+main.start[data-skeleton] :is(#costYear,#sample):empty {min-height:1.4rem}
+main.start[data-skeleton] #spark:empty::before {
+  height:100%;
+  width:100%;
+  background:repeating-linear-gradient(transparent 0 calc(25% - 2px),var(--sk-fill) calc(25% - 2px) 25%);
+}
+main.start[data-skeleton] #changes:empty::before {
+  grid-column:1/-1;
+  width:100%;
+  height:86%;
+  min-height:90px;
+  background:linear-gradient(to bottom,transparent 45%,var(--sk-surface) 45% 55%,transparent 55%),
+             repeating-linear-gradient(to left,#fff3 0 29%,transparent 29% 33.333%);
+  --sk-surface:#064e49;
+}
+main.start[data-skeleton] #shares:empty::before {
+  width:100%;
+  height:111px;
+  background:repeating-linear-gradient(transparent 0 8px,var(--sk-fill) 8px 19px,transparent 19px 34px);
+}
+#feedback[data-skeleton]::after,
+#jobs:not([data-stale]) :is(.queued,.running) .jobbuttons b::after {
+  content:"";
+  display:block;
+  height:5px;
+  width:3rem;
+  border-radius:6px;
+  background:currentColor;
+  opacity:.25;
+}
+#feedback[data-skeleton]::after {width:100%;margin-top:5px}
+@media (max-width:760px) {
+  .sk-frame .sk-pair,.sk-frame .sk-cards {grid-template-columns:minmax(0,1fr)}
+  .sk-frame .sk-controls {display:flex;align-items:center}
+  .sk-frame .sk-controls i {flex:1}
+  .sk-frame .sk-controls i:first-child {height:42px}
+  .sk-frame .sk-six {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .sk-frame .sk-six i {height:58px}
+  .sk-frame .sk-rows {gap:8px}
+}
+/* Mirror each destination's grid. The real page's own controls stay visible
+   during subsequent queries. These extra slots are for initial load only. */
+#content+.sk-frame {gap:12px;min-height:60vh;align-content:start}
+#content+.sk-frame :is(.sk-scope,.sk-summary){display:grid;align-content:space-evenly;gap:8px;min-height:52px}
+#content+.sk-frame .sk-summary{min-height:108px}
+#startup+.sk-frame {padding-top:var(--desk-head);position:relative}
+#startup+.sk-frame::before {
+  content:"";position:absolute;inset:16px 0 auto;height:30px;border-radius:6px;
+  background:repeating-linear-gradient(to left,var(--sk-fill) 0 15%,transparent 15% 17%);
+}
+:is(#startup,#boot,#app>#loading)+.sk-frame .sk-pair{grid-template-columns:var(--desk-side) minmax(0,1fr);gap:20px;align-items:start}
+.sk-frame .sk-controls {min-height:350px;align-content:start}
+#startup+.sk-frame .sk-plot {margin-top:110px}
+#chartStatus+.sk-frame {padding-top:9px}
+.desk-main #loading+.sk-frame .sk-card {min-height:480px}
+.desk-main #loading+.sk-frame .sk-rows {gap:24px}
+#app .sk-cards {grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;padding-top:44px}
+#app .sk-cards .sk-card {min-height:200px}
+@media(max-width:1140px) {
+  #app .sk-cards {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:870px) {
+  :is(#startup,#boot,#app>#loading)+.sk-frame .sk-pair{grid-template-columns:minmax(0,1fr)}
+  .sk-pair>.sk-card:first-child{display:none}
+  #startup+.sk-frame{padding-top:calc(var(--desk-head) + 60px)}
+  #content+.sk-frame .sk-scope{min-height:82px}
+  #content+.sk-frame .sk-summary{min-height:164px}
+  main.start[data-skeleton] #changes:empty::before {min-height:111px}
+  .sk-frame .sk-plot {height:304px}
+}
+@media(max-width:610px) {
+  #app .sk-cards {grid-template-columns:minmax(0,1fr)}
+  #app .sk-cards>.sk-card:nth-child(n+3){display:none}
+}
+@media(max-width:560px) {
+  main.start[data-skeleton] #period {min-width:min(100%,242px)}
+  main.start[data-skeleton] #historyLegend:empty::before {height:2.9rem}
+}
+@media(max-width:380px) {
+  .intro #compare {min-height:70px}
+}
+@keyframes loading-enter {from{opacity:0}to{opacity:.64}}
+@keyframes loading-pulse {0%,100%{opacity:.64}50%{opacity:1}}
+@media (prefers-reduced-motion:no-preference) {
+  .sk-frame,main.start[data-skeleton] :is(#reportCount,#rate,#historyLegend,#shares,#changes,#spark):empty::before,
+  #feedback[data-skeleton]::after,
+  #jobs:not([data-stale]) :is(.queued,.running) .jobbuttons b::after {
+    animation:loading-enter 160ms ease-out,loading-pulse 1.65s 160ms ease-in-out infinite;
+  }
+  .sk-frame.sk-continue {animation:loading-pulse 1.65s ease-in-out infinite}
+}
+@media print {
+  .sk-frame,#feedback[data-skeleton]::after,#jobs .jobbuttons b::after {display:none!important}
+}

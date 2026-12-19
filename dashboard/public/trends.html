@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6f3">
+  <script src="/appearance.js?v=motion1"></script>
+  <title>کاوش روندها | بودجهٔ خانوار ایران</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Cpath fill='%2300675e' d='M3 17 21 3l18 14v7L21 10 3 24ZM5 26h8v12H5zM17 17h8v21h-8z'/%3E%3Cpath fill='%23cd6b40' d='M29 26h8v12h-8z'/%3E%3C/svg%3E">
+  <link rel="preload" href="/api/catalog" as="fetch" crossorigin>
+  <link rel="preload" href="/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/trends.css?v=20261217-ux1">
+  <link rel="stylesheet" href="/categories.css?v=20261217-ux1">
+  <link rel="stylesheet" href="/trend-map.css?v=20261217-ux1">
+  <link rel="stylesheet" href="/navigation.css?v=sidebar1">
+  <script defer src="/plot.js?v=20261217-ux1"></script>
+  <script defer src="/inflation.js?v=perf1"></script>
+  <script defer src="/category-data.js?v=20261217-map1"></script>
+  <script defer src="/categories.js?v=shifts1-ux1"></script>
+  <script defer src="/map-data.js?v=20261217-map1"></script>
+  <script defer src="/map-png.js?v=20261217-map1"></script>
+  <script defer src="/trend-map.js?v=20261217-ux1"></script>
+  <script defer src="/quick-pick.js?v=20261217-ux1"></script>
+  <script defer src="/analysis-nav.js?v=sidebar1"></script>
+  <script defer src="/trends.js?v=report1"></script>
+  <link rel="stylesheet" href="/guide.css?v=about1">
+  <script defer src="/guide.js?v=about1"></script>
+  <link rel="stylesheet" href="/theme.css?v=theme1">
+  <link rel="stylesheet" href="/loading.css?v=theme1">
+  <script defer src="/theme.js?v=theme1"></script>
+  <script defer blocking="render" src="/loading.js?v=motion1"></script>
+</head>
+<body>
+  <a class="skip" href="#chartTitle">رفتن به نمودار</a>
+  <header class="dashboard-header">
+    <div class="dashboard-head">
+      <button id="navToggle" type="button" aria-controls="dashboardNav" aria-label="فهرست بخش‌ها" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#menu"/></svg>
+      </button>
+      <button type="button" class="dashboard-brand" id="appIdentity" aria-haspopup="dialog" aria-label="دربارهٔ نرم‌افزار بودجهٔ خانوار ایران" title="دربارهٔ نرم‌افزار">
+        <svg viewBox="0 0 42 42" width="38" height="38" fill="currentColor" aria-hidden="true">
+          <path d="M3 17 21 3l18 14v7L21 10 3 24Z"/>
+          <path d="M5 26h8v12H5zM17 17h8v21h-8z"/><path fill="#cd6b40" d="M29 26h8v12h-8z"/>
+        </svg>بودجهٔ خانوار ایران
+      </button>
+      <nav id="dashboardNav" aria-label="بخش‌های داشبورد">
+        <a data-destination="trends" href="/" aria-current="page">کاوش روندها</a>
+        <a data-destination="home" href="/overview">تصویر بودجه</a>
+        <a data-destination="inflation" href="/inflation.html">تورم</a>
+      </nav>
+      <div class="dashboard-tools">
+        <button id="about" aria-label="روش محاسبه" title="روش محاسبه" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v-.2"/></svg><span>روش محاسبه</span>
+        </button>
+        <button id="copy" aria-label="کپی پیوند" disabled title="کپی نشانی با همین تنظیمات">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15 6-6m-2-3 2-2a4.25 4.25 0 0 1 6 6l-4 4a4.25 4.25 0 0 1-6 0m0 4-2 2a4.25 4.25 0 0 1-6-6l4-4a4.25 4.25 0 0 1 6 0"/></svg><span>کپی پیوند</span>
+        </button>
+        <a class="dashboard-report" href="/reports.html"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#description"/></svg>ساخت گزارش</a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>برای کاوش روندها، جاوااسکریپت مرورگر را فعال کنید.</noscript>
+    <div id="startup" role="status">در حال دریافت فهرست شاخص‌ها…</div>
+    <div id="workbench" hidden>
+      <div class="examples desk-head">
+        <h1><span>کاوش </span>روندها</h1>
+              <div id="style" role="group" aria-label="نوع نمودار" class="seg">
+                <button data-style="line" title="خطی" aria-label="خطی"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#show_chart"/></svg><span>خطی</span></button>
+                <button data-style="bar" title="ستونی" aria-label="ستونی"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#bar_chart"/></svg><span>ستونی</span></button>
+                <button data-style="area" title="سطحی" aria-label="سطحی"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#area_chart"/></svg><span>سطحی</span></button>
+                <button data-style="map" title="نقشه" aria-label="نقشه"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#map"/></svg><span>نقشه</span></button>
+              </div>
+        <button id="viewValues" aria-haspopup="dialog" disabled title="جدول سالانه" aria-label="جدول سالانه"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#table_chart"/></svg><span>جدول سالانه</span></button>
+        <button id="showFilters" title="فیلترها" aria-label="فیلترها" aria-expanded="false" aria-controls="controls">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3m5 0h8M4 17h9m5 0h2"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg><span>فیلترها</span>
+        </button>
+      </div>
+      <div class="workspace">
+        <aside id="controls" aria-label="تنظیمات نمودار">
+          <div class="between">
+            <h2>تنظیم نمودار</h2>
+            <button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg>بازنشانی</button>
+          </div>
+          <div class="seg" id="filterSections" role="group" aria-label="تنظیمات نمودار">
+            <button aria-controls="what" aria-pressed="true" title="شاخص" aria-label="شاخص"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#category"/></svg><span>شاخص</span></button>
+            <button aria-controls="who" aria-pressed="false" title="منطقه و دهک" aria-label="منطقه و دهک"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#groups"/></svg><span>منطقه و دهک</span></button>
+            <button aria-controls="years" aria-pressed="false" title="سال" aria-label="سال"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#date_range"/></svg><span>سال</span></button>
+          </div>
+          <section class="block" id="what">
+            <div id="indicators" class="picker"></div>
+            <div class="coverage" id="coverageHint" role="status" hidden></div>
+            <div id="measure"></div>
+            <label id="basketCoverage" hidden><input type="checkbox" id="availableCodes"> فقط کدهای موجود هر سال را جمع کن
+              <span class="hint" data-info>ممکن است ترکیب سبد بین سال‌ها فرق کند. کدهای حذف‌شده در جدول می‌آیند.</span>
+            </label>
+            <div id="basis"></div>
+          </section>
+          <section class="block" id="who" hidden>
+            <div id="areas"></div>
+            <div id="provinces" class="picker"></div>
+            <div id="deciles"></div>
+          </section>
+          <section class="block" id="years" hidden></section>
+            <div class="between toolbar">
+              <label id="chartCompare">مقایسه بر اساس <select id="compare"></select></label>
+              <label id="mapChoice" hidden>روی نقشه <select id="mapItem"></select></label>
+            </div>
+            <div class="price-row">
+              <div id="priceMode" class="seg" role="group" aria-label="مبنای قیمت" aria-describedby="priceHint">
+                <button id="currentPrice" aria-pressed="true" title="قیمت جاری" aria-label="قیمت جاری"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#payments"/></svg><span>قیمت جاری</span></button>
+                <button id="fixedPrice" aria-pressed="false" title="تعدیل تورم" aria-label="تعدیل تورم"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#price_change"/></svg><span>تعدیل تورم</span></button>
+              </div>
+              <label id="fixedYear" hidden>به قیمت سال <select id="price" aria-label="سال قیمت ثابت"></select></label>
+              <a href="/inflation.html">جدول تورم</a>
+            </div>
+            <p id="priceHint" role="status" class="hint"></p>
+          <button id="seeResult">نمایش نمودار</button>
+        </aside>
+        <div class="output">
+          <div id="quickPick" role="group" aria-label="جست‌وجوی شاخص و استان">
+            <label>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+              <input id="quickItem" type="search" placeholder="شاخص" aria-label="جست‌وجوی شاخص یا کالا" role="combobox" aria-controls="quickResults" aria-autocomplete="list" aria-expanded="false" autocomplete="off">
+            </label>
+            <label>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22S4 14 4 9a8 8 0 0 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="2.7"/></svg>
+              <input id="quickProvince" type="search" placeholder="استان" aria-label="جست‌وجو و انتخاب استان‌ها" role="combobox" aria-controls="quickResults" aria-autocomplete="list" aria-expanded="false" autocomplete="off">
+            </label>
+            <button id="quickCompare" class="primary" aria-pressed="false">مقایسهٔ استان‌ها</button>
+            <div id="quickResults" role="listbox" hidden></div>
+          </div>
+          <section class="chart-panel">
+            <div class="between chart-head">
+              <div>
+                <h2 id="chartTitle" tabindex="-1"></h2>
+                <p id="subtitle"></p>
+              </div>
+              <div class="actions files">
+                <button id="csv" disabled title="دریافت جدول CSV" aria-label="دریافت جدول CSV">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4Zm0 5h16M4 14h16M10 9v11"/></svg>CSV
+                </button>
+                <button id="png" class="primary" disabled title="دریافت تصویر PNG" aria-label="دریافت تصویر PNG">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PNG
+                </button>
+              </div>
+            </div>
+            <div id="scope" role="group" aria-label="دامنهٔ انتخاب"></div>
+            <div class="coverage" id="coverage" role="status" hidden></div>
+            <div id="chartStatus" role="status"></div>
+            <div id="plot"></div>
+            <section id="trendMap" aria-label="نقشهٔ تغییرات استان‌ها" hidden>
+              <div class="map-heading">
+                <div class="seg" role="group" aria-label="مبنای نمایش روی نقشه">
+                  <button data-map-mode="level" title="مقدار" aria-label="مقدار"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#map"/></svg><span>مقدار</span></button>
+                  <button data-map-mode="change" title="تغییر از شروع" aria-label="تغییر از شروع"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#timeline"/></svg><span>تغییر از شروع</span></button>
+                  <button data-map-mode="previous" title="تغییر سالانه" aria-label="تغییر سالانه"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#event_repeat"/></svg><span>تغییر سالانه</span></button>
+                </div>
+                <button id="mapExpand" aria-haspopup="dialog">بزرگ‌نمایی</button>
+                <div class="map-year">سال <strong id="mapYear"></strong></div>
+              </div>
+              <div class="map-layout">
+                <div id="mapStage">
+                  <svg id="provinceMap" viewBox="0 0 430 350" aria-label="استان‌های ایران"></svg>
+                  <div id="mapTip" role="tooltip" hidden></div>
+                </div>
+                <div class="map-player" role="group" aria-label="پخش سال‌های نقشه">
+                  <div class="map-transport" dir="ltr">
+                    <button id="mapPrev" aria-label="سال قبل" title="سال قبل">
+                      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5v14M19 5l-10 7 10 7z"/></svg>
+                    </button>
+                    <button id="mapPlay" class="primary" aria-pressed="false" dir="rtl">پخش</button>
+                    <button id="mapNext" aria-label="سال بعد" title="سال بعد">
+                      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7z"/></svg>
+                    </button>
+                  </div>
+                  <div class="map-track" dir="ltr">
+                    <span id="mapStart"></span>
+                    <input id="mapSlider" type="range" dir="ltr" aria-label="سال نقشه" step="1">
+                    <span id="mapEnd"></span>
+                  </div>
+                  <div class="map-settings">
+                    <button id="mapDecade">۱۰ سال اخیر</button>
+                    <label class="map-repeat"><input id="mapLoop" type="checkbox" checked>پخش حلقه‌ای</label>
+                    <label>سرعت
+                      <select id="mapSpeed" dir="ltr" title="سرعت پخش">
+                        <option value="0.5">۰٫۵×</option>
+                        <option value="1" selected>۱×</option>
+                        <option value="2">۲×</option>
+                        <option value="4">۴×</option>
+                      </select>
+                    </label>
+                  </div>
+                </div>
+                <div class="map-side">
+                  <div id="mapDetail"></div>
+                  <div id="mapCounts"></div>
+                  <div class="map-rank">
+                    <span id="mapRankTitle"></span>
+                    <div id="mapRanking" role="group" aria-labelledby="mapRankTitle"></div>
+                  </div>
+                </div>
+                <div id="mapLegend">
+                  <div id="mapColors"></div>
+                  <p id="mapLegendText"></p>
+                  <div data-info class="map-source">
+                    <a href="/map-source.txt" target="_blank" rel="noopener">منبع نقشه</a>
+                    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© مشارکت‌کنندگان OpenStreetMap</a>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <div data-info id="warnings" role="status"></div>
+          </section>
+          <section id="values" hidden>
+            <div class="between">
+              <h2>جدول سالانه</h2>
+              <span id="tableNote"></span>
+            </div>
+            <p data-info id="swipe">برای دیدن ستون‌های بیشتر، جدول را افقی بکشید.</p>
+            <div id="rows" tabindex="0" role="region" aria-label="جدول مقادیر سالانه"></div>
+            <div data-info id="footnotes"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer class="wrap">منبع داده‌ها، طرح هزینه و درآمد خانوار مرکز آمار ایران</footer>
+  <div id="toast" role="status" hidden></div>
+  <dialog id="categoryDialog" aria-labelledby="catTitle" aria-describedby="catIntro">
+    <div class="cat-header">
+      <div class="cat-intro">
+        <h2 id="catTitle" tabindex="-1" autofocus>انتخاب شاخص و کالا</h2>
+        <p id="catIntro">تیک برای افزودن، «فقط این» برای جایگزینی.</p>
+      </div>
+      <div class="cat-search-tools">
+        <label class="cat-search">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input type="search" id="catSearch" autocomplete="off" placeholder="جست‌وجو در همهٔ دسته‌ها" aria-label="جست‌وجوی نام یا کد در همهٔ دسته‌ها" aria-controls="catList">
+        </label>
+        <select id="catFilter" aria-label="فیلتر فهرست" aria-controls="catList">
+          <option value="all">همه</option>
+          <option value="kg">دارای وزن</option>
+          <option value="period">در بازهٔ انتخابی</option>
+        </select>
+      </div>
+      <button id="catClose" aria-label="بستن">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+      </button>
+    </div>
+    <div class="cat-main">
+      <details id="catBrowse" open>
+        <summary>
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <h3>دسته‌ها</h3>
+        </summary>
+        <div id="catNav" role="group" aria-label="دسته‌ها و زیرگروه‌ها"></div>
+      </details>
+      <section class="cat-results" aria-labelledby="catHeading">
+        <div class="cat-jumps">
+          <button id="catJumpApply">پرش به اعمال</button>
+          <button id="catJumpPicked">پرش به انتخاب‌ها</button>
+        </div>
+        <div class="cat-list-head">
+          <div class="cat-context">
+            <h3 id="catHeading"></h3>
+            <span id="catCount" aria-live="polite"></span>
+          </div>
+          <div class="cat-actions">
+            <button id="catParent">انتخاب گروه</button>
+            <button id="catAll">انتخاب همه</button>
+          </div>
+          <div id="catPreview" role="group" aria-label="انتخاب‌های فعلی"></div>
+        </div>
+        <div id="catList" tabindex="0" role="region" aria-labelledby="catHeading"></div>
+      </section>
+      <details id="catBasket" open>
+        <summary>
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m7 12 3 3 7-7"/></svg>
+          <h3>انتخاب‌ها</h3>
+          <span id="catSelectedCount" aria-live="polite"></span>
+        </summary>
+        <div class="cat-basket-body">
+          <div class="cat-actions">
+            <button id="catNew">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg>
+              دستهٔ جدید
+            </button>
+            <button id="catClear">پاک کردن</button>
+          </div>
+          <div id="catPicked" role="group" aria-label="اقلام انتخاب‌شده"></div>
+          <div class="cat-save-area">
+            <label for="catName">نام دسته</label>
+            <input id="catName" type="text" maxlength="60" autocomplete="off" placeholder="مثلاً خوراک روزانه">
+            <button id="catSave">ذخیرهٔ دسته</button>
+            <span id="catSavedStatus" role="status"></span>
+          </div>
+        </div>
+      </details>
+    </div>
+    <div class="cat-footer">
+      <p id="catMessage" role="status"></p>
+      <label for="catSplit">نمایش در نمودار
+        <select id="catSplit"></select>
+      </label>
+      <div class="cat-actions">
+        <button id="catCancel">انصراف</button>
+        <button id="catApply" class="primary" aria-keyshortcuts="Control+Enter">اعمال روی نمودار <kbd dir="ltr" aria-hidden="true">Ctrl + Enter</kbd></button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="definition" aria-labelledby="itemTitle">
+    <div class="between">
+      <h2 id="itemTitle"></h2>
+      <button aria-label="بستن" id="hideDefinition">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+      </button>
+    </div>
+    <div id="itemDetails"></div>
+    <div id="components">
+      <div class="field-title">
+        <label for="childSearch">انتخاب اجزا</label>
+        <button id="allChildren" class="clear">انتخاب همه</button>
+        <button id="noChildren" class="clear">پاک کردن</button>
+      </div>
+      <div class="searchbox"><input type="search" id="childSearch" placeholder="جست‌وجو در اجزا"></div>
+      <div id="childList"></div>
+      <div class="child-actions">
+        <div id="chosen" role="status"></div>
+        <button id="replaceSum">جمع اجزا</button>
+        <button id="replaceItems" class="primary">رسم جداگانه</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="method" aria-labelledby="methodTitle">
+    <div class="between">
+      <h2 id="methodTitle">منبع و روش محاسبه</h2>
+      <button aria-label="بستن" id="close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+      </button>
+    </div>
+    <div id="notes"></div>
+  </dialog>
+</body>
+</html>

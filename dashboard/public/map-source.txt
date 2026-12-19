@@ -1,0 +1,12 @@
+مرز استان‌ها بر پایهٔ داده‌های مشارکت‌کنندگان OpenStreetMap است.
+© OpenStreetMap contributors, ODbL 1.0
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Source geometry from https://github.com/hosseinhabibi2004/iran-geojson
+data/provinces/provinces.geojson (see map-license.txt for the repository license).
+The local map has simplified shared edges and uses SCI province codes.
+It is a visual aid for provincial comparisons.
+
+Vazirmatn by the Vazirmatn Project Authors, SIL OFL 1.1 (see OFL.txt).
+https://github.com/rastikerdar/vazirmatn

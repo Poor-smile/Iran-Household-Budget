@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="/appearance.js?v=motion1"></script>
+  <title>گزارش‌ساز | بودجهٔ خانوار ایران</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/report-wizard.css?v=pdf1">
+<link rel="stylesheet" href="/categories.css">
+<link rel="stylesheet" href="/wizard-controls.css">
+<script defer src="/category-data.js"></script>
+<script defer src="/categories.js"></script>
+<script defer src="/wizard-controls.js"></script>
+<script defer src="/report-wizard.js?v=pdf1"></script>
+  <link rel="stylesheet" href="/guide.css?v=about1">
+  <script defer src="/guide.js?v=about1"></script>
+  <link rel="stylesheet" href="/theme.css?v=theme1">
+  <link rel="stylesheet" href="/loading.css?v=theme1">
+  <script defer src="/theme.js?v=theme1"></script>
+  <script defer blocking="render" src="/loading.js?v=motion1"></script>
+</head>
+<body>
+<header id="mast"><div class="wrap bar">
+ <a href="/" class="home" aria-label="بازگشت به خانه" title="بازگشت به خانه"><svg class="sym" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#arrow_forward"/></svg></a>
+ <button type="button" class="dashboard-brand" id="appIdentity" aria-haspopup="dialog" aria-label="دربارهٔ نرم‌افزار بودجهٔ خانوار ایران" title="دربارهٔ نرم‌افزار">بودجهٔ خانوار ایران</button>
+</div></header>
+<main class="wrap" id="app">
+<div id="reportHead">
+ <h1 id="reportTitle" tabindex="-1">گزارش‌ها<span>ی مدیریتی</span></h1>
+ <nav aria-label="بخش‌های گزارش‌ساز">
+  <button id="library" aria-label="کتابخانهٔ گزارش‌ها" title="کتابخانهٔ گزارش‌ها"><svg class="sym" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#grid_view"/></svg><span>کتابخانه</span></button>
+  <button id="downloads" aria-label="دانلودهای من" title="دانلودهای من"><svg class="sym" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#download"/></svg><span>دانلودهای من</span> <small id="badge" hidden></small></button>
+ </nav>
+ <button class="report-filter-toggle" id="familyToggle" aria-expanded="false" aria-controls="reportFilters" aria-label="فیلترهای گزارش‌ها" title="فیلترهای گزارش‌ها"><svg class="sym" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#tune"/></svg><span>فیلترها</span></button>
+</div>
+<div role="status" id="loading">در حال دریافت فهرست گزارش‌ها…</div>
+<section id="catalog" hidden>
+ <p data-info id="subtitle"></p>
+ <div class="catalog-grid">
+ <aside id="reportFilters" aria-label="فیلترهای گزارش‌ها">
+  <label class="lookup"><svg class="sym" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#search"/></svg>
+   <input id="find" type="search" autocomplete="off" aria-label="جست‌وجوی گزارش" enterkeyhint="search" placeholder="نام، موضوع یا شمارهٔ گزارش"></label>
+  <label class="available"><input type="checkbox" id="available" checked>فقط گزارش‌های قابل ساخت</label>
+  <div id="families" role="group" aria-label="دسته‌بندی گزارش‌ها"></div>
+  <button class="solid" id="seeReports">نمایش گزارش‌ها</button>
+ </aside>
+ <section class="results"><div class="line"><h2 id="heading" tabindex="-1" aria-live="polite"></h2></div>
+ <div id="cards"></div></section>
+ </div>
+</section>
+<section id="formPage" hidden>
+ <div class="stepbar">
+  <button class="link back" id="choose"></button>
+  <ol id="progress" aria-label="مراحل گزارش"></ol>
+ </div>
+ <div class="titlebar"><div id="rIcon"></div><div><h2 tabindex="-1" id="rTitle"></h2><p id="question"></p></div></div>
+ <div class="builder">
+  <div class="work"><div id="fields"></div><div id="feedback" aria-live="polite"></div>
+  <div class="actions"><button id="previous" class="outline"></button><button id="next" class="solid"></button></div></div>
+  <aside class="snapshot"><h2>مشخصات گزارش</h2><div id="details"></div>
+  <details data-info id="requires"><summary>داده‌ها و شرایط لازم</summary><ul id="rules"></ul></details></aside>
+ </div>
+</section>
+<section id="queue" hidden>
+ <div class="hero"><div><h2 tabindex="-1">دانلودهای من</h2><p data-info>می‌توانید صفحه را ببندید. هر گزارش تا ۲۴ ساعت پس از آماده شدن در همین مرورگر قابل دانلود است.</p></div>
+ <button id="more" class="solid">ساخت گزارش دیگر</button></div>
+ <p class="notice" id="notice" role="status"></p><div id="jobs"></div>
+</section>
+</main>
+  <dialog id="categoryDialog" aria-labelledby="catTitle" aria-describedby="catIntro">
+    <div class="cat-header">
+      <div class="cat-intro">
+        <h2 id="catTitle" tabindex="-1" autofocus>انتخاب شاخص و کالا</h2>
+        <p id="catIntro">تیک برای افزودن، «فقط این» برای جایگزینی.</p>
+      </div>
+      <div class="cat-search-tools">
+        <label class="cat-search">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input type="search" id="catSearch" autocomplete="off" placeholder="جست‌وجو در همهٔ دسته‌ها" aria-label="جست‌وجوی نام یا کد در همهٔ دسته‌ها" aria-controls="catList">
+        </label>
+        <select id="catFilter" aria-label="فیلتر فهرست" aria-controls="catList">
+          <option value="all">همه</option>
+          <option value="kg">دارای وزن</option>
+          <option value="period">در بازهٔ انتخابی</option>
+        </select>
+      </div>
+      <button id="catClose" aria-label="بستن">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+      </button>
+    </div>
+    <div class="cat-main">
+      <details id="catBrowse" open>
+        <summary>
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <h3>دسته‌ها</h3>
+        </summary>
+        <div id="catNav" role="group" aria-label="دسته‌ها و زیرگروه‌ها"></div>
+      </details>
+      <section class="cat-results" aria-labelledby="catHeading">
+        <div class="cat-jumps">
+          <button id="catJumpApply">پرش به اعمال</button>
+          <button id="catJumpPicked">پرش به انتخاب‌ها</button>
+        </div>
+        <div class="cat-list-head">
+          <div class="cat-context">
+            <h3 id="catHeading"></h3>
+            <span id="catCount" aria-live="polite"></span>
+          </div>
+          <div class="cat-actions">
+            <button id="catParent">انتخاب گروه</button>
+            <button id="catAll">انتخاب همه</button>
+          </div>
+          <div id="catPreview" role="group" aria-label="انتخاب‌های فعلی"></div>
+        </div>
+        <div id="catList" tabindex="0" role="region" aria-labelledby="catHeading"></div>
+      </section>
+      <details id="catBasket" open>
+        <summary>
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m7 12 3 3 7-7"/></svg>
+          <h3>انتخاب‌ها</h3>
+          <span id="catSelectedCount" aria-live="polite"></span>
+        </summary>
+        <div class="cat-basket-body">
+          <div class="cat-actions">
+            <button id="catNew">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg>
+              دستهٔ جدید
+            </button>
+            <button id="catClear">پاک کردن</button>
+          </div>
+          <div id="catPicked" role="group" aria-label="اقلام انتخاب‌شده"></div>
+          <div class="cat-save-area">
+            <label for="catName">نام دسته</label>
+            <input id="catName" type="text" maxlength="60" autocomplete="off" placeholder="مثلاً خوراک روزانه">
+            <button id="catSave">ذخیرهٔ دسته</button>
+            <span id="catSavedStatus" role="status"></span>
+          </div>
+        </div>
+      </details>
+    </div>
+    <div class="cat-footer">
+      <p id="catMessage" role="status"></p>
+      <label for="catSplit">نمایش در نمودار
+        <select id="catSplit"></select>
+      </label>
+      <div class="cat-actions">
+        <button id="catCancel">انصراف</button>
+        <button id="catApply" class="primary" aria-keyshortcuts="Control+Enter">اعمال روی نمودار <kbd dir="ltr" aria-hidden="true">Ctrl + Enter</kbd></button>
+      </div>
+    </div>
+  </dialog>
+
+</body></html>

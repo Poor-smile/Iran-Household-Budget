@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6f3">
+  <script src="/appearance.js?v=motion1"></script>
+  <title>تحلیل ترکیبی | بودجهٔ خانوار ایران</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Cpath fill='%2300675e' d='M3 17 21 3l18 14v7L21 10 3 24ZM5 26h8v12H5zM17 17h8v21h-8z'/%3E%3Cpath fill='%23cd6b40' d='M29 26h8v12h-8z'/%3E%3C/svg%3E">
+  <link rel="preload" href="/api/catalog" as="fetch" crossorigin>
+  <link rel="preload" href="/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/trends.css?v=combo1">
+  <link rel="stylesheet" href="/categories.css?v=combo1">
+  <link rel="stylesheet" href="/navigation.css?v=guide1">
+  <link rel="stylesheet" href="/combined.css?v=guide1">
+  <link rel="stylesheet" href="/cross-results.css?v=cross1">
+  <link rel="stylesheet" href="/combo-visual.css?v=combo1">
+  <link rel="stylesheet" href="/guide.css?v=about1">
+  <script defer src="/inflation.js?v=combo1"></script>
+  <script defer src="/category-data.js?v=combo1"></script>
+  <script defer src="/categories.js?v=shifts1"></script>
+  <script defer src="/analysis-nav.js?v=guide1"></script>
+  <script defer src="/combo-reading.js?v=combo1"></script>
+  <script defer src="/combo-visual.js?v=combo1"></script>
+  <script defer src="/cross-model.js?v=cross1"></script>
+  <script defer src="/cross-results.js?v=cross1"></script>
+  <script defer src="/basket-subset.js?v=shifts1"></script>
+  <script defer src="/combined.js?v=guide1"></script>
+  <script defer src="/guide.js?v=about1"></script>
+  <link rel="stylesheet" href="/theme.css?v=theme1">
+  <link rel="stylesheet" href="/loading.css?v=theme1">
+  <script defer src="/theme.js?v=theme1"></script>
+  <script defer blocking="render" src="/loading.js?v=motion1"></script>
+</head>
+<body data-page="combined">
+  <a class="skip" href="#comboTitle">رفتن به تحلیل</a>
+  <header class="dashboard-header">
+    <div class="dashboard-head">
+      <button id="navToggle" type="button" aria-controls="dashboardNav" aria-label="فهرست بخش‌ها" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#menu"/></svg>
+      </button>
+      <button type="button" class="dashboard-brand" id="appIdentity" aria-haspopup="dialog" aria-label="دربارهٔ نرم‌افزار بودجهٔ خانوار ایران" title="دربارهٔ نرم‌افزار">
+        <svg viewBox="0 0 42 42" width="38" height="38" fill="currentColor" aria-hidden="true">
+          <path d="M3 17 21 3l18 14v7L21 10 3 24Z"/>
+          <path d="M5 26h8v12H5zM17 17h8v21h-8z"/><path fill="#cd6b40" d="M29 26h8v12h-8z"/>
+        </svg>بودجهٔ خانوار ایران
+      </button>
+      <nav id="dashboardNav" aria-label="بخش‌های داشبورد">
+        <a data-destination="landing" href="/">خانه</a>
+        <a data-destination="trends" href="/trends.html">کاوش روندها</a>
+        <a data-destination="combined" href="/combined.html" aria-current="page">تحلیل ترکیبی</a>
+        <a data-destination="home" href="/overview">بودجه به تفکیک</a>
+        <a data-destination="inflation" href="/inflation.html">تورم</a>
+      </nav>
+      <div class="dashboard-tools">
+        <button id="about" aria-label="روش محاسبه" title="روش محاسبه">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v-.2"/></svg><span>روش محاسبه</span>
+        </button>
+        <button id="copy" aria-label="کپی پیوند" disabled title="کپی نشانی با همین تنظیمات">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 15 6-6m-2-3 2-2a4.25 4.25 0 0 1 6 6l-4 4a4.25 4.25 0 0 1-6 0m0 4-2 2a4.25 4.25 0 0 1-6-6l4-4a4.25 4.25 0 0 1 6 0"/></svg><span>کپی پیوند</span>
+        </button>
+        <a class="dashboard-report" href="/reports.html"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#description"/></svg>ساخت گزارش</a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap ca">
+    <div class="ca-row ca-lead">
+      <h1 id="comboTitle" tabindex="-1">تحلیل ترکیبی</h1>
+      <div class="result-tabs" id="comboPanes" role="group" aria-label="بخش‌های نتیجهٔ تحلیل" hidden></div>
+    </div>
+    <div id="boot" role="status">دریافت فهرست شاخص‌ها…</div>
+    <div id="comboApp" hidden>
+      <aside id="comboFilters" aria-labelledby="comboFilterTitle">
+        <div class="ca-row ca-between ca-filter-head">
+          <h2 id="comboFilterTitle">فیلترها</h2>
+          <button id="patternJump" aria-controls="patterns" hidden>الگوی تغییر ↓</button>
+          <button id="resetAll" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><use href="/report-icons.svg?v=sidebar1#refresh"/></svg>بازنشانی</button>
+        </div>
+        <section class="ca-filter" aria-label="انتخاب داده‌ها">
+          <div class="ca-row ca-section">
+            <div class="ca-row" role="group" aria-label="نوع بررسی" id="modes">
+              <button data-mode="none">روند و تفسیر</button>
+              <button data-mode="cross">جست‌وجوی سراسری</button>
+              <button data-mode="province">استان‌ها و نقشه</button>
+              <button data-mode="decile">دهک‌ها</button>
+              <button data-mode="area">شهر و روستا</button>
+              <button data-mode="item">اقلام انتخابی</button>
+              <button data-mode="all">کاوش همهٔ اقلام</button>
+              <button data-mode="theory">حالت‌های ممکن</button>
+            </div>
+          </div>
+          <div class="ca-fields" id="comboFields">
+            <div class="ca-target"><span id="itemTitle">شاخص، کالا یا سبد</span><button aria-haspopup="dialog" id="caItems" aria-controls="categoryDialog"></button></div>
+            <label>از سال<select id="from"></select></label>
+            <label>تا سال<select id="to"></select></label>
+            <div><span>استان</span><button id="provincesBtn" aria-haspopup="dialog" aria-controls="subset"></button></div>
+            <div><span>دهک هزینه</span><button id="decilesBtn" aria-haspopup="dialog" aria-controls="subset"></button></div>
+            <label>محل سکونت<select id="areas"><option value="all">شهر و روستا</option><option value="Urban">شهری</option><option value="Rural">روستایی</option></select></label>
+            <label>مبنای محاسبه<select id="basis"><option value="household">هر خانوار</option><option value="person">هر نفر</option></select></label>
+            <label>قیمت‌ها<select id="prices"></select></label>
+          </div>
+        </section>
+        <section id="patterns" class="ca-panel" hidden aria-label="جست‌وجو بر پایهٔ جهت تغییر">
+          <div class="ca-row ca-between"><h2 id="dirTitle" tabindex="-1">جهت تغییر را مشخص کنید</h2><div class="ca-row"><button id="crossGo" class="primary">همین الگو در همهٔ کالاها، استان‌ها و دهک‌ها</button><button id="applyPressure">سهم بیشتر، مقدار کمتر در همین انتخاب</button><button id="clearSigns">پاک کردن جهت‌ها</button></div></div>
+          <div id="signs" class="ca-fields"></div>
+          <div class="ca-row ca-options" id="rankOptions">
+            <label>مقایسه بر اساس <select id="sortMetric"></select></label>
+            <label id="orderBox" hidden>ترتیب <select id="crossOrder"><option value="magnitude">بیشترین شدت تغییر</option><option value="desc">از بیشترین افزایش</option><option value="asc">از بیشترین کاهش</option></select></label>
+            <label id="kindBox">نوع شاخص <select id="kind"><option value="expense">هزینه و کالا</option><option value="income">درآمد</option><option value="kg">فقط اقلام کیلویی</option></select></label>
+            <label id="wordBox">فیلتر نام یا کد <input type="search" id="word" maxlength="90" placeholder="مانند گوشت"></label>
+            <label><input id="reliable" type="checkbox"> حذف نمونه‌های کوچک</label>
+            <button id="wholeScope" hidden>همهٔ کالاها، استان‌ها و دهک‌ها</button>
+          </div>
+          <div class="ca-row ca-options" id="theoryOptions" hidden>
+            <label><input id="equal" type="checkbox"> با ثبات دقیق</label>
+            <label>وضعیت <select id="validity"><option value="possible">حالت‌های ممکن</option><option value="impossible">حالت‌های ناسازگار</option><option value="both">همهٔ حالت‌ها</option></select></label>
+            <button id="searchMatches" class="primary">جست‌وجوی این الگو در کالاها</button>
+          </div>
+        </section>
+        <button class="primary" id="showComboResult">مشاهدهٔ نتیجه</button>
+      </aside>
+      <div class="ca-output">
+        <p class="ca-alert" id="info" role="status" hidden></p>
+        <p id="filterMessage" role="status"></p>
+        <p data-info>برای دیدن روند و تفسیر هر نتیجه، آن را انتخاب کنید.</p>
+        <div id="loading" role="status" hidden></div>
+        <section id="comboResult" class="ca-panel" aria-label="نتیجهٔ تحلیل" hidden>
+          <div class="ca-row ca-between">
+            <div><h2 id="resultTitle" tabindex="-1"></h2><p id="context"></p></div>
+            <div class="ca-row ca-export">
+              <button id="backList" hidden>بازگشت به مقایسه</button>
+              <button id="imageExport">تصویر</button><button id="dataExport">دریافت CSV</button>
+            </div>
+          </div>
+          <div id="notice"></div>
+          <div id="visual"></div>
+          <article id="reading" hidden></article>
+          <details id="definitions" data-info><summary>تعریف و پوشش انتخاب فعلی</summary><div id="definitionsBody"></div></details>
+        </section>
+        <p class="ca-note" data-info>منبع داده، طرح هزینه و درآمد خانوار · دهک‌ها بر اساس هزینهٔ خالص کشوری، جدا برای شهر و روستا · سال ۱۴۰۴ فقط خلاصه دارد.</p>
+      </div>
+    </div>
+  </main>
+  <dialog id="subset" aria-labelledby="subsetTitle">
+    <div class="ca-row ca-between"><h2 id="subsetTitle"></h2><button id="cancelSubset">انصراف</button></div>
+    <div class="ca-row"><button id="allSubset">همه</button><button id="clearSubset">پاک کردن</button><button id="lower">دهک‌های ۱ تا ۷</button><input id="geoSearch" type="search" aria-label="جست‌وجوی استان" placeholder="جست‌وجوی استان"></div>
+    <div id="subsetList"></div>
+    <div class="ca-row ca-between"><span id="subsetCount"></span><button class="primary" id="saveSubset">اعمال انتخاب</button></div>
+  </dialog>
+  <dialog id="helpCombo" aria-labelledby="helpTitle">
+    <div class="ca-between ca-row"><h2 id="helpTitle">روش محاسبه</h2><button id="closeHelp">بستن</button></div>
+    <p>درآمد و کل هزینهٔ خالص میانگین‌های وزنی سالانه‌اند. درآمد غیرنقدی و اجارهٔ احتسابی در درآمد لحاظ می‌شوند. مخرج درآمد فقط خانوارهای دارای رکورد درآمد است و درآمد منفی معتبر است. در حالت سرانه، مخرج جمع وزنی اعضای همان گروه است.</p>
+    <p>سهم برابر نسبت جمع وزنی مبلغ انتخابی به کل هزینهٔ خالص یا کل درآمد است. اختلاف سهم با واحد درصد نمایش داده می‌شود. در قیمت ثابت، مقدارهای پولی هر سال در نسبت شاخص قیمت سال انتخابی به شاخص همان سال ضرب می‌شوند. شاخص میانگین سالانهٔ کل کشور است و اختلاف سطح قیمت استان‌ها را حذف نمی‌کند.</p>
+    <p>مقدار تأمین از همهٔ روش‌ها شامل مقادیر برآوردی است. خانوارهای بدون خرید هم در مخرج هستند. ارزش هر کیلو، مبلغ تقسیم بر مقدار معتبر است و از ترکیب و کیفیت کالا اثر می‌گیرد. برای سبد، اقلام باید واحد یکسان و پوشش کافی داشته باشند. ارزش هر کیلو معادل قیمت بازار نیست.</p>
+    <p>کمتر از ۵ خانوار پنهان می‌شود و برای ۵ تا ۲۹ هشدار می‌دهیم. در سبد چندقلمی شمار گزارش‌دهندگان اقلام جمع نمی‌شود. در گروه‌های آماده ممکن است پوشش کدها در سال‌های مختلف یکسان نباشد. سال ۱۴۰۴ برای اقلام تفصیلی فاقد پوشش است.</p>
+    <p>جست‌وجوی سراسری هر کد تفصیلی را در هر استان و دهک جداگانه بررسی می‌کند. در گزینهٔ «شهر و روستا» داده‌های دو محل سکونت با وزن خانوار تجمیع می‌شوند. فقط برش‌های دارای مبلغ قابل نمایش در هر دو سال وارد جست‌وجو می‌شوند. برای جهت‌های انتخابی، وجود مقدار در هر دو سال لازم است. هشدار نمونهٔ کوچک به همین دو سال مربوط است.</p>
+    <p>شدت تغییر بر اساس قدر مطلق اختلاف سهم به واحد درصد یا نرخ تغییر شاخص انتخابی به درصد است. نرخ با مقدار شروع نامثبت یا پایان منفی محاسبه نمی‌شود. شمار نتایج، تعداد ترکیب‌های کالا و استان و دهک است و فراوانی خانوارها را نشان نمی‌دهد.</p>
+    <p>علامت تغییر با مقایسهٔ مقدارهای گردنشدهٔ ابتدا و انتهای بازه تعیین می‌شود. نقش مسیر میانی را در نمای روند ببینید. مقاطع سالانه الزاماً همان خانوارها را دنبال نمی‌کنند. این تحلیل توصیفی است و علّت تغییر را اثبات نمی‌کند.</p>
+  </dialog>
+  <dialog id="categoryDialog" aria-labelledby="catTitle" aria-describedby="catIntro">
+    <div class="cat-header">
+      <div class="cat-intro">
+        <h2 id="catTitle" tabindex="-1" autofocus>انتخاب شاخص و کالا</h2>
+        <p id="catIntro">تیک برای افزودن، «فقط این» برای جایگزینی.</p>
+      </div>
+      <div class="cat-search-tools">
+        <label class="cat-search">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input type="search" id="catSearch" autocomplete="off" placeholder="جست‌وجو در همهٔ دسته‌ها" aria-label="جست‌وجوی نام یا کد در همهٔ دسته‌ها" aria-controls="catList">
+        </label>
+        <select id="catFilter" aria-label="فیلتر فهرست" aria-controls="catList">
+          <option value="all">همه</option>
+          <option value="kg">دارای وزن</option>
+          <option value="period">در بازهٔ انتخابی</option>
+        </select>
+      </div>
+      <button id="catClose" aria-label="بستن">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+      </button>
+    </div>
+    <div class="cat-main">
+      <details id="catBrowse" open>
+        <summary>
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <h3>دسته‌ها</h3>
+        </summary>
+        <div id="catNav" role="group" aria-label="دسته‌ها و زیرگروه‌ها"></div>
+      </details>
+      <section class="cat-results" aria-labelledby="catHeading">
+        <div class="cat-jumps">
+          <button id="catJumpApply">پرش به اعمال</button>
+          <button id="catJumpPicked">پرش به انتخاب‌ها</button>
+        </div>
+        <div class="cat-list-head">
+          <div class="cat-context">
+            <h3 id="catHeading"></h3>
+            <span id="catCount" aria-live="polite"></span>
+          </div>
+          <div class="cat-actions">
+            <button id="catParent">انتخاب گروه</button>
+            <button id="catAll">انتخاب همه</button>
+          </div>
+          <div id="catPreview" role="group" aria-label="انتخاب‌های فعلی"></div>
+        </div>
+        <div id="catList" tabindex="0" role="region" aria-labelledby="catHeading"></div>
+      </section>
+      <details id="catBasket" open>
+        <summary>
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m7 12 3 3 7-7"/></svg>
+          <h3>انتخاب‌ها</h3>
+          <span id="catSelectedCount" aria-live="polite"></span>
+        </summary>
+        <div class="cat-basket-body">
+          <div class="cat-actions">
+            <button id="catNew">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg>
+              دستهٔ جدید
+            </button>
+            <button id="catClear">پاک کردن</button>
+          </div>
+          <div id="catPicked" role="group" aria-label="اقلام انتخاب‌شده"></div>
+          <div class="cat-save-area">
+            <label for="catName">نام دسته</label>
+            <input id="catName" type="text" maxlength="60" autocomplete="off" placeholder="مثلاً خوراک روزانه">
+            <button id="catSave">ذخیرهٔ دسته</button>
+            <span id="catSavedStatus" role="status"></span>
+          </div>
+        </div>
+      </details>
+    </div>
+    <div class="cat-footer">
+      <p id="catMessage" role="status"></p>
+      <label for="catSplit">نوع بررسی
+        <select id="catSplit"></select>
+      </label>
+      <div class="cat-actions">
+        <button id="catCancel">انصراف</button>
+        <button id="catApply" class="primary" aria-keyshortcuts="Control+Enter">اعمال روی تحلیل <kbd dir="ltr" aria-hidden="true">Ctrl + Enter</kbd></button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

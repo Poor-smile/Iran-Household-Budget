@@ -1,0 +1,110 @@
+/* Shared appearance tokens. The light palettes in each component are the fallback. */
+:root{color-scheme:light;scrollbar-gutter:stable}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --night-bg:#10191e;
+  --night-surface:#19272e;
+  --night-raised:#23353d;
+  --night-text:#eff7f5;
+  --night-muted:#b5cbc9;
+  --night-line:#40565f;
+  --night-control:#728e95;
+  --night-accent:#64dcc9;
+  --night-soft:#193e3e;
+  --night-hover:#245151;
+  --night-action:#106b63;
+  --night-action-hover:#08776c;
+  --night-warm:#ffb282;
+  --night-caution:#423123;
+  --night-danger:#ff9eac;
+  --night-tooltip:#263e49;
+  --night-previous:#91a9b5;
+  --night-focus:#ffbd79;
+  --night-warning-ink:#ffcf95;
+  scrollbar-color:#67828d #152229;
+  background:var(--night-bg);color:var(--night-text);
+}
+#dashboardNav #themeToggle,#mast #themeToggle{
+  display:flex;align-items:center;justify-content:flex-start;gap:10px;
+  min-height:46px;min-width:44px;padding:8px 11px;flex-shrink:0;
+  color:var(--nav-ink,var(--ink));border:0;border-radius:9px;
+  font:inherit;font-weight:580;cursor:pointer;background:transparent;
+}
+#dashboardNav #themeToggle{margin-block-start:auto}
+#mast #themeToggle{padding:4px 8px;min-height:44px;gap:6px;font-size:.84rem}
+@media(min-width:781px){#mast #themeToggle{width:148px}}
+#mast #appIdentity{width:145px;justify-content:flex-start}
+@media(max-width:400px){#mast #appIdentity{width:126px}}
+#themeToggle i{display:flex;align-items:center;flex:none;width:33px;height:20px;border-radius:12px;padding:3px;background:#627b7b;margin-inline-start:auto}
+#themeToggle i::before{content:"";width:14px;height:14px;background:white;border-radius:50%}
+#themeToggle[aria-checked=true] i{background:var(--night-accent)}
+#themeToggle[aria-checked=true] i::before{background:#102e2d;transform:translateX(-13px)}
+#themeToggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;flex:none}
+#dashboardNav #themeToggle[aria-checked=true] svg,#mast #themeToggle[aria-checked=true] svg{color:var(--night-accent);fill:currentColor}
+#dashboardNav #themeToggle:hover,#mast #themeToggle:hover{background:var(--night-raised,#e9f4f1)}
+#themeToggle:focus-visible{outline:3px solid var(--night-focus,#ad491f);outline-offset:-2px}
+[data-rail=compact] #dashboardNav #themeToggle{justify-content:center;padding:0}
+[data-rail=compact] #themeToggle :is(span,i){display:none}
+@media(max-width:780px){
+ #mast #themeToggle span{display:none}
+}
+@media(max-width:370px){
+ #mast #themeToggle{padding-inline:2px;min-width:32px}
+ #mast #themeToggle i{display:none}
+}
+#dashboardNav #themeToggle svg,#mast #themeToggle svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round}
+#themeToggle .day,#themeToggle .night{transform-origin:12px 12px}
+#themeToggle[aria-checked=true] .day,#themeToggle[aria-checked=false] .night{opacity:0;transform:rotate(-55deg) scale(.5)}
+@view-transition{navigation:auto}
+@media screen and (prefers-reduced-motion:no-preference){
+  #themeToggle i::before{transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+  #themeToggle .day,#themeToggle .night{transition:transform .24s cubic-bezier(.2,.8,.2,1),opacity .16s ease-out}
+  /* Keep the rail registered at its original pixels between documents. */
+  ::view-transition-group(root){animation:none}
+  ::view-transition-old(root){animation:none;mix-blend-mode:normal}
+  ::view-transition-new(root){animation:page-in .19s cubic-bezier(.25,.65,.3,1) both;mix-blend-mode:normal}
+  @keyframes page-in{from{opacity:0}to{opacity:1}}
+  :root[data-switching] :not(#themeToggle *){transition-duration:0s!important}
+  :root[data-switching]::view-transition-new(root){animation:palette-in .32s cubic-bezier(.3,.55,.3,1) both}
+  @keyframes palette-in{
+    from{clip-path:circle(0 at var(--switch-x) var(--switch-y))}
+    to{clip-path:circle(var(--switch-radius) at var(--switch-x) var(--switch-y))}
+  }
+  ::view-transition{pointer-events:none}
+  #dashboardNav a,#budgetTabs a,#budgetViews a,#aboutApp [role=tab],#mast nav button{
+    transition:background-color .14s ease-out,color .14s ease-out,border-color .14s ease-out;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;scroll-behavior:auto!important}
+}
+@media screen {
+  :root[data-theme=dark] :focus-visible{outline-color:var(--night-focus)!important}
+  :root[data-theme=dark] :is(button,input,select):disabled{opacity:1;color:#a6bbc0}
+  :root[data-theme=dark] :is(input,textarea)::placeholder{opacity:1;color:var(--night-muted)}
+  :root[data-theme=dark] option{color:var(--night-text);background:var(--night-surface)}
+  :root[data-theme=dark] select{background-image:none;appearance:auto}
+  :root[data-theme=dark] :is(button,input,select,a){transition-duration:0s}
+  :root[data-theme=dark] ::selection{background:#317069;color:#fff}
+  :root[data-theme=dark] dialog::backdrop{background:#030b10b8}
+  :root[data-theme=dark] dialog{border-color:var(--night-line)}
+  :root[data-theme=dark] .dashboard-report:hover{color:white}
+  :root[data-theme=dark] #mapExpand::before{filter:brightness(0) invert(1)}
+  :root[data-theme=dark] #map path:is([aria-pressed=true],:hover,:focus-visible){stroke:#ffb46b}
+  :root[data-theme=dark] #spark path[stroke-dasharray]{stroke:#425962}
+  :root[data-theme=dark] #spark circle{stroke:var(--night-surface)}
+  :root[data-theme=dark] .print{background:linear-gradient(125deg,#194340,#183331)}
+  :root[data-theme=dark] .print #myFiles{color:var(--night-accent)}
+  :root[data-theme=dark] .area-switch button[aria-pressed=false]:hover{background:#3a525c}
+  :root[data-theme=dark] #tourSteps button::before{background:#758e97}
+  :root[data-theme=dark] #tourSteps button[aria-current=step]::before{background:var(--night-accent)}
+  :root[data-theme=dark] :is(.wc-controls,.wc-controls fieldset) legend{color:var(--night-text)}
+  :root[data-theme=dark] .wc-map path{fill:#344953;stroke:#8da5ac}
+  :root[data-theme=dark] .wc-map path:hover{fill:#41616a}
+  :root[data-theme=dark] .wc-map path.wc-on{fill:#0a7065;stroke:#87ede1}
+  :root[data-theme=dark] .wc-map text{fill:white}
+  :root[data-theme=dark] #plot button[aria-pressed=false]{opacity:.85!important}
+}
+:root[data-theme=dark] #aboutApp .app-art{background-image:url('/tour-1-dark.webp');background-color:#122127}
+:root[data-theme=dark] #tourArt{background-color:#122127}
+:root[data-theme=dark] .print img{left:-3%;width:58%;bottom:-10%;mask-image:linear-gradient(to bottom,transparent,black 17%),linear-gradient(to left,transparent,black 21%);mask-composite:intersect}

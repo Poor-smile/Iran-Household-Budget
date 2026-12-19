@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/appearance.js?v=motion1"></script>
+  <title>شاخص قیمت و تورم | بودجهٔ خانوار ایران</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css?v=20261217-ux1">
+  <link rel="stylesheet" href="/inflation.css?v=nav1">
+  <link rel="stylesheet" href="/navigation.css?v=sidebar1">
+  <script defer src="/inflation.js?v=perf1"></script>
+  <script defer src="/analysis-nav.js?v=sidebar1"></script>
+  <script defer src="/inflation-table.js?v=nav1"></script>
+  <link rel="stylesheet" href="/guide.css?v=about1">
+  <script defer src="/guide.js?v=about1"></script>
+  <link rel="stylesheet" href="/theme.css?v=theme1">
+  <link rel="stylesheet" href="/loading.css?v=theme1">
+  <script defer src="/theme.js?v=theme1"></script>
+  <script defer blocking="render" src="/loading.js?v=motion1"></script>
+</head>
+<body>
+  <a class="skip" href="#inflationTitle">رفتن به شاخص قیمت</a>
+  <header class="dashboard-header">
+    <div class="dashboard-head">
+      <button id="navToggle" type="button" aria-controls="dashboardNav" aria-label="فهرست بخش‌ها" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#menu"/></svg>
+      </button>
+      <button type="button" class="dashboard-brand" id="appIdentity" aria-haspopup="dialog" aria-label="دربارهٔ نرم‌افزار بودجهٔ خانوار ایران" title="دربارهٔ نرم‌افزار">
+        <svg viewBox="0 0 42 42" width="38" height="38" fill="currentColor" aria-hidden="true">
+          <path d="M3 17 21 3l18 14v7L21 10 3 24Z"/>
+          <path d="M5 26h8v12H5zM17 17h8v21h-8z"/><path fill="#cd6b40" d="M29 26h8v12h-8z"/>
+        </svg>بودجهٔ خانوار ایران
+      </button>
+      <nav id="dashboardNav" aria-label="بخش‌های داشبورد">
+        <a data-destination="trends" href="/">کاوش روندها</a>
+        <a data-destination="home" href="/overview">تصویر بودجه</a>
+        <a data-destination="inflation" href="/inflation.html" aria-current="page">تورم</a>
+      </nav>
+      <div class="dashboard-tools">
+        <a class="dashboard-report" href="/reports.html"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#description"/></svg>ساخت گزارش</a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap desk">
+    <div class="desk-head">
+      <h1 id="inflationTitle" tabindex="-1"><span>شاخص قیمت مصرف‌کننده و </span>تورم</h1>
+    <div id="periodTabs" role="group" aria-label="دورهٔ تورم">
+      <button id="annualTab" aria-pressed="true" aria-controls="annualPanel" title="سالانه" aria-label="سالانه"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#date_range"/></svg><span>سالانه</span></button>
+      <button id="monthlyTab" aria-pressed="false" aria-controls="detail" title="ماهانه" aria-label="ماهانه"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#calendar_month"/></svg><span>ماهانه</span></button>
+    </div>
+<button type="button" class="desk-tune" id="rateFiltersToggle" aria-expanded="false" aria-label="فیلترها" title="فیلترها" aria-controls="rateFilters"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#tune"/></svg><span>فیلترها</span></button>
+    </div>
+    <div class="desk-layout">
+    <aside class="desk-panel" id="rateFilters" aria-label="فیلترهای تورم">
+      <h2>فیلترها</h2>
+      <label>سال جدول ماهانه<select id="year" disabled></select></label>
+      <p>کل کالاها و خدمات خانوارهای کشور · سال پایهٔ شاخص ۱۴۰۰ برابر ۱۰۰</p>
+      <a class="action" id="compare" href="/?items=income,net&amp;years=all&amp;split=item&amp;price=1404">درآمد و هزینهٔ کل کشور در همهٔ سال‌ها به قیمت ۱۴۰۴ ←</a>
+      <a id="returnSource" href="/" hidden></a>
+      <button type="button" class="desk-done">نمایش نتیجه</button>
+    </aside>
+    <div class="desk-main">
+    <div id="loading" role="status">در حال دریافت جدول تورم…</div>
+    <div class="tables" id="tables" hidden>
+      <section class="panel" id="annualPanel">
+        <div class="bar"><h2>تورم سالانه</h2><a href="/cpi-annual.csv" download>دریافت CSV سالانه</a></div>
+        <p data-info>برای دیدن ماه‌های هر سال، روی سال بزنید.</p>
+        <table aria-label="تورم سالانه"><thead><tr><th>سال</th><th>میانگین شاخص</th><th>تورم سالانه</th></tr></thead><tbody id="annual"></tbody></table>
+      </section>
+      <section class="panel" id="detail" hidden>
+        <div class="bar"><h2>تورم ماهانه</h2><a href="/cpi-monthly.csv" download>دریافت CSV همهٔ ماه‌ها</a></div>
+        <p id="coverage" role="status"></p>
+        <table aria-label="شاخص و نرخ‌های تورم به تفکیک ماه">
+          <thead><tr><th>ماه</th><th>شاخص کل</th><th>ماهانه</th><th>نقطه‌به‌نقطه</th><th>دوازده‌ماهه</th></tr></thead>
+          <tbody id="monthly"></tbody>
+        </table>
+        <div data-info class="definitions">
+          <p><b>ماهانه</b> تغییر شاخص نسبت به ماه قبل است. <b>نقطه‌به‌نقطه</b> تغییر نسبت به ماه مشابه سال قبل است.</p>
+          <p><b>دوازده‌ماهه</b> تغییر میانگین شاخص ۱۲ ماه اخیر نسبت به ۱۲ ماه پیش از آن است. نرخ اسفند برابر تورم سالانه است.</p>
+          <p>خط تیره یعنی دورهٔ مقایسه در این سری موجود نیست.</p>
+        </div>
+      </section>
+    </div>
+    </div>
+    </div>
+    <section data-info class="method">
+      <h2>تعدیل تورم در نمودارهای بودجهٔ خانوار</h2>
+      <p>بودجهٔ خانوار سالانه است. برای تبدیل به قیمت ثابت، مبلغ جاری هر سال را در میانگین شاخص سال انتخابی ضرب می‌کنیم و بر میانگین شاخص سال مشاهده تقسیم می‌کنیم. هر میانگین از ۱۲ ماه کامل به دست می‌آید.</p>
+      <p>برای همهٔ استان‌ها، شهر و روستا، دهک‌ها و اقلام از شاخص کل کشور استفاده می‌کنیم. این کار تغییر قدرت خرید عمومی را می‌سنجد. برای سنجش مقدار مصرف یک کالا، در صورت وجود داده، واحد وزنی را انتخاب کنید.</p>
+      <p>منبع داده‌ها تا تیر ۱۴۰۵ داشبورد شاخص قیمت مرکز آمار ایران است. از <a href="https://irdatahub.com/cpi/groups/">بازنشر ایران‌دیتاهاب</a> و <a href="https://files.irdatahub.com/CPI/CPI-groups-total.xlsx">جدول کل کشور</a> استفاده شده است. تورم سال ۱۳۹۰ به شاخص سال ۱۳۸۹ نیاز دارد که در این سری موجود نیست.</p>
+      <p>برای چهار ماه بعد، ارقام اعلامی مرکز آمار با یک رقم اعشار از گزارش‌های <a href="https://nournews.ir/fa/news/341860/تورم-مرداد-اعلام-شد">مرداد</a>، <a href="https://www.tasnimnews.ir/fa/news/1405/07/08/3710197/">شهریور</a>، <a href="https://www.tasnimnews.ir/fa/news/1405/08/06/3733225/">مهر</a> و <a href="https://www.tasnimnews.ir/fa/news/1405/09/13/3764855/">آبان ۱۴۰۵</a> گرفته شده‌اند. گرد کردن شاخص ممکن است اختلاف کوچکی در بازحساب نرخ‌ها ایجاد کند.</p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,82 @@
+.re-sheet .score{flex-wrap:wrap}
+.re-sheet .score div{min-width:0}
+.re-sheet .score strong{font-size:15pt}
+.re-sheet .intro{margin-top:3mm}
+.re-sheet figure{margin-block:5mm}
+.re-sheet .re-pair{display:grid;grid-template-columns:32% auto 25%;gap:12px;padding:7px 0;align-items:center;font-size:10.8pt;border-bottom:1px solid var(--rule)}
+.re-sheet .re-pair bdi{text-align:left}
+.re-sheet .re-range{display:block;position:relative;direction:ltr;height:6px;margin-top:3px;background:#eff3f5}
+.re-sheet .re-range i,.re-sheet .re-range em{display:block;position:absolute;top:0;height:100%}
+.re-sheet .re-range i{height:calc(100% + 4px);top:-2px;border-left:1px solid #384e57}
+.re-sheet .re-pair .re-range{height:13px;margin:0}
+.re-sheet .re-grid{overflow:auto}
+.re-sheet .re-grid table{font-variant-numeric:tabular-nums;font-size:10pt;width:var(--re-table);table-layout:fixed}
+.re-sheet .re-grid thead th:first-child{width:var(--re-first)}
+.re-sheet .re-grid small{font-size:9pt;line-height:1.55;font-weight:450}
+.re-sheet .re-grid tbody th{line-height:1.55}
+.re-sheet .re-grid .re-rowid{font-weight:480;color:var(--muted)}
+.re-sheet .re-grid td,.re-sheet .re-grid thead th:not(:first-child){text-align:center;vertical-align:middle;white-space:nowrap}
+.re-sheet .re-grid td{padding-inline:1.6mm}
+.re-sheet .re-grid td bdi{display:block}
+.re-sheet .re-double{--re-table:100%;--re-first:45%}
+.re-sheet .re-map{width:min(100%,560px);margin:4mm auto}
+.re-sheet.tight .re-map{max-height:135mm}
+.re-sheet .re-key{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:10pt;margin:5px 0}
+.re-sheet .re-key i{display:inline-block;width:15px;height:15px;border:1px solid #79918e;margin-left:5px;vertical-align:middle}
+@media screen and (max-width:760px){
+ .re-sheet .content{min-width:0}
+ .re-sheet .re-grid tbody th{min-width:106px;position:sticky;right:0;z-index:1}
+ .re-sheet .re-grid td{min-width:72px}
+ .re-sheet .re-grid table,.re-sheet .re-pair{font-size:9.75pt}
+ .re-sheet .re-grid table{table-layout:auto;width:100%}
+ .re-sheet .re-pair{grid-template-columns:32% auto 32%;gap:6px}
+}
+@media print{
+ .re-sheet .re-grid{overflow:visible}
+}
+/* Use installed Nazanin faces. The offline copy embeds only the open fallback. */
+@font-face{font-family:Management;src:local("IRNazanin"),local("IR Nazanin");font-weight:100 549}
+@font-face{font-family:Management;src:local("IRNazanin-Bold"),local("IRNazanin Bold"),local("IRNazaninBold"),local("IR Nazanin Bold");font-weight:550 900}
+:root{--ink:#000;--teal:#000;--pale:white;--muted:#222;--rule:#999}
+body,svg text{font-family:Management,Vazirmatn,serif}
+body{background:#eee}
+.sheet,.screen{box-shadow:none}
+.sheet :is(.warning,b,h3,small,figcaption){color:black}
+.sheet :is(.note,.score){border:solid black;border-width:1px 0;padding-inline:0}
+.sheet th{background:white;border-bottom-color:black}
+.sheet .re-grid tbody th{background:white}
+.sheet .re-range{background:#eee}
+.sheet p{text-align:justify}
+.sheet:not(.tight) p{font-size:13pt;line-height:1.75}
+.sheet:not(.tight) .intro{font-size:14pt}
+.sheet:not(.tight) h3{font-size:14pt}
+.sheet:not(.tight) small,.ruler,.foot{font-size:11pt}
+.cover{padding:16mm}
+.cover .content{display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:18mm 12mm;flex:1;border:4px double #000}
+.cover-series{font-size:19pt;font-weight:bold}
+.cover-core{font-size:16pt;width:100%}
+.cover-core h1{font-size:28pt;line-height:1.65;font-weight:800;margin:4mm auto 7mm}
+.cover-core strong{display:block;width:fit-content;margin:6mm auto 4mm;border-top:1px solid;padding:4mm 9mm 0;font-size:19pt}
+.cover .cover-core p{text-align:center}
+.cover-source{font-size:12pt}
+.rank-table table{table-layout:fixed;border-block:1.5px solid black}
+.rank-table :is(td,th){text-align:center;vertical-align:middle;line-height:1.5}
+.rank-table tr>:first-child{width:9%}
+.rank-table tr>:last-child{width:15%;font-weight:bold}
+.rank-table strong{display:block;font-size:12pt}
+.rank-table small,.sheet:not(.tight) .rank-table small{font-size:9pt}
+.rank-table bdi{white-space:nowrap}
+@media screen and (max-width:760px){
+ .cover{padding:10px}
+ .cover .content{padding:32px 14px;min-height:75vh}
+ .cover-core h1{font-size:21pt}
+ .rank-table table,.rank-table tbody{display:block}
+ .rank-table thead{position:absolute;clip-path:inset(100%);width:1px;overflow:hidden}
+ .rank-table tr{display:block;padding:8px 0;border-bottom:1px solid}
+ .rank-table tbody tr>:is(td,th){display:flow-root;width:100%;text-align:right}
+ .rank-table tbody tr>:is(:first-child,:last-child){white-space:nowrap;font-size:12pt}
+ .rank-table tbody tr>:first-child:before{content:"سال "}
+ .rank-table tr>:last-child:before{content:"جمع سهم‌ها　"}
+ .rank-table strong{float:left}
+}
+@media print{body{background:white}}

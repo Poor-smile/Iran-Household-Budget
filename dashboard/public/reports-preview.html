@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>گزارش مدیریتی | بودجهٔ خانوار ایران</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="reports.css">
+<link rel="stylesheet" href="report-extra.css">
+<script defer src="report-book.js"></script>
+<script defer src="report-source.js"></script>
+<script defer src="report-pages.js"></script>
+<script defer src="report-extra.js"></script>
+<script defer src="reports.js"></script>
+</head>
+<body>
+<header class="screen"><div><a id="back" href="/">بازگشت به داشبورد</a><h1>گزارش‌های مدیریتی</h1></div>
+<button id="print" disabled>چاپ یا ذخیرهٔ PDF</button></header>
+<main>
+<form id="config" class="screen">
+<label id="numericOnly"><input id="filter" type="checkbox"> فقط عنوان‌های دارای محاسبهٔ خودکار</label>
+<details id="gaps" hidden><summary></summary></details>
+<div class="choices"><label>عنوان گزارش<select id="report"></select></label>
+<label>نوع خروجی<select id="view"><option value="live">گزارش با داده‌های سامانه</option><option value="guide">راهنمای تحلیل و چاپ</option></select></label></div>
+<div id="settings" hidden>
+<div id="coverage" class="small"></div>
+<div class="choices"><label>سال آغاز<select id="start"></select></label><label>سال پایان<select id="end"></select></label>
+<label>محل سکونت<select id="area"><option value="">شهر و روستا</option><option value="Urban">شهر</option><option value="Rural">روستا</option></select></label>
+<label>مبنای محاسبه<select id="basis"><option value="person">هر نفر</option><option value="household">هر خانوار</option></select></label>
+<label>قیمت ثابت سال<select id="price"></select></label></div>
+<div class="choices" id="params" hidden>
+<label hidden>ماه مرجع<select id="month"></select></label>
+<label hidden>گروه شاخص قیمت<select id="group"></select></label>
+<label hidden>استان<select id="province"></select></label>
+<label hidden>دهک<select id="decile"></select></label>
+<label hidden>آستانهٔ سهم از هزینه (درصد)<input id="threshold" type="number" step="any" min="0" max="100" value="10"></label>
+<label hidden>تغییر فرضی قیمت (درصد)<input id="shock" type="number" step="any" min="-100" max="10000" value="10"></label>
+<label hidden>مبلغ هر پرداخت (تومان)<input id="payment" type="number" min="1" max="100000000000" value="300000"></label>
+<label hidden>نوبت پرداخت<input id="rounds" type="number" min="1" max="365" value="12"></label>
+</div>
+<div id="pattern" class="choices" hidden></div>
+<details id="goods"><summary>سبد کالا <span></span></summary>
+<input id="search" type="search" placeholder="جست‌وجو در اقلام کیلویی" aria-label="جست‌وجو در اقلام کیلویی">
+<button type="button" data-clear="items">پاک کردن سبد</button><div class="checks" id="items"></div></details>
+<details id="goods2"><summary>سبد دوم <span></span></summary>
+<input id="search2" type="search" placeholder="جست‌وجو در اقلام کیلویی" aria-label="جست‌وجو در سبد دوم">
+<button type="button" data-clear="items2">پاک کردن سبد دوم</button><div class="checks" id="items2"></div></details>
+<details id="geo"><summary>محدودهٔ گزارش <span></span></summary>
+<button type="button" data-clear="provinces">کل کشور</button><div class="checks" id="provinces"></div>
+<div id="decs"><button type="button" data-clear="deciles">همهٔ دهک‌ها</button><div class="checks" id="deciles"></div></div></details>
+<button type="submit">ساخت گزارش</button>
+</div>
+<details id="modes" hidden><summary>قواعد انتخاب نمودار در حالت‌های مختلف داده</summary></details>
+<div id="message" role="status"></div>
+</form>
+<div id="pages"></div>
+</main></body></html>

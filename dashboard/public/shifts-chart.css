@@ -1,0 +1,173 @@
+.sc-panel{
+  --sc-first:#00675e;
+  --sc-second:#ae4b22;
+  --sc-ink:#172e31;
+  --sc-muted:#4a625e;
+  --sc-rule:1px solid #dce5e1;
+  width:100%;
+  min-width:0;
+  container-type:inline-size;
+  color:var(--sc-ink);
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+  font-size:.91rem;
+  line-height:1.75;
+}
+.sc-panel :is(h3,h4,p){margin:0}
+.sc-panel h3{font-size:1.08rem;line-height:1.6;font-weight:720}
+.sc-panel h4{font-size:.96rem;font-weight:690}
+.sc-panel p,.sc-panel small{color:var(--sc-muted);font-size:.82rem}
+.sc-panel .sc-0{color:var(--sc-first)}
+.sc-panel .sc-1{color:var(--sc-second)}
+.sc-panel .sc-mark{font-family:Tahoma,sans-serif;font-size:.95rem;line-height:1}
+.sc-panel .sc-head,.sc-panel .sc-read,.sc-panel .sc-choose,.sc-panel .sc-dir,
+.sc-panel .sc-averages,.sc-panel .sc-changes,.sc-panel .sc-arrows,.sc-panel .sc-year-change{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px 12px;
+}
+.sc-panel .sc-head{justify-content:space-between}
+.sc-panel .sc-png{
+  color:var(--sc-first);
+  background:white;
+  border:1px solid #bad2ca;
+  padding:6px 11px;
+  gap:6px;
+  min-height:40px;
+  font-size:.84rem
+}
+.sc-panel .sc-png:hover{background:#e8f4ef}
+.sc-panel .sc-png svg{
+  width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round
+}
+.sc-panel .sc-keys{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  padding-block:14px 11px
+}
+.sc-panel .sc-key{
+  display:grid;
+  grid-template-rows:1fr auto auto;
+  border-inline-start:3px solid currentColor;
+  padding-inline-start:11px
+}
+.sc-panel .sc-key>strong{font-size:.94rem;font-weight:710;line-height:1.65}
+.sc-panel .sc-key b{font-size:1.09rem;font-weight:770}
+.sc-panel .sc-key small{color:var(--sc-ink)}
+.sc-panel .sc-level{color:var(--sc-ink);font-size:.85rem;padding-block:4px 1px}
+.sc-panel .sc-canvas{
+  display:block;
+  width:100%;
+  height:clamp(210px,40cqi,305px);
+  margin-block:7px;
+  cursor:crosshair;
+  touch-action:pan-y;
+  border-radius:4px
+}
+.sc-panel .sc-read{
+  justify-content:center;
+  background:#f3f7f5;
+  padding:7px 8px;
+  border-radius:8px;
+  column-gap:18px;
+  font-size:.89rem;
+  font-weight:620
+}
+.sc-panel .sc-read span{white-space:nowrap}
+.sc-panel .sc-quality{margin-top:7px}
+.sc-panel .sc-quality p,.sc-panel .sc-error,.sc-panel .sc-table td small{color:#8b4517}
+.sc-panel .sc-annual,.sc-panel .sc-sensitivity,.sc-panel .sc-table{
+  border-top:var(--sc-rule);
+  padding-top:13px;
+  margin-top:14px
+}
+.sc-panel .sc-choose{gap:7px 24px;margin-block:8px}
+.sc-panel .sc-dir{gap:6px;font-size:.86rem;font-weight:570}
+.sc-panel .sc-dir select{
+  height:42px;
+  padding-inline:10px 24px;
+  min-width:94px;
+  border:1px solid #bfcec8;
+  background-color:white;
+  color:var(--sc-ink);
+  border-radius:7px;
+  font-size:.88rem;
+  font-weight:600
+}
+.sc-panel .sc-count{font-size:.93rem;font-weight:700}
+.sc-panel .sc-changes{gap:5px;margin:9px 0;direction:ltr}
+.sc-panel .sc-changes button{
+  display:grid;
+  gap:1px;
+  min-width:48px;
+  min-height:52px;
+  padding:4px 6px;
+  background:white;
+  border:1px solid #d2ded9;
+  border-radius:7px;
+  font-size:.79rem;
+  line-height:1.4;
+  color:var(--sc-muted)
+}
+.sc-panel .sc-changes .sc-match{background:#dff1e9;color:#084e48;border-color:#76aa9d;font-weight:760}
+.sc-panel .sc-changes button[aria-pressed=true]{box-shadow:inset 0 -3px var(--sc-ink)}
+.sc-panel .sc-changes button:hover{border-color:var(--sc-first)}
+.sc-panel .sc-arrows{justify-content:center;direction:rtl;font-size:1.04rem;gap:8px}
+.sc-panel .sc-averages{gap:4px 24px;padding:4px 0}
+.sc-panel .sc-averages strong{font-size:.94rem}
+.sc-panel .sc-year-change{font-weight:620;font-size:.86rem;gap:4px 16px;margin-block:6px}
+.sc-panel .sc-table summary{cursor:pointer;color:var(--sc-first);font-size:.91rem;font-weight:680;min-height:40px}
+.sc-panel .sc-table table{
+  width:100%;
+  table-layout:fixed;
+  border-collapse:collapse;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  font-size:.845rem;
+  margin-top:7px
+}
+.sc-panel .sc-table :is(td,th){border-bottom:var(--sc-rule);vertical-align:top;text-align:start;padding:9px 8px}
+.sc-panel .sc-table tr>th:first-child{width:63px}
+.sc-panel .sc-table thead th{background:#f3f7f5}
+.sc-panel .sc-table td small{display:block;font-size:.79rem}
+@container (max-width:530px){
+  .sc-panel .sc-keys{gap:7px;padding-block:6px;line-height:1.55}
+  .sc-panel .sc-key{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:1fr auto auto;
+    padding-inline-start:5px
+  }
+  .sc-panel .sc-key>strong{font-size:.81rem}
+  .sc-panel .sc-key small{display:block;font-size:.73rem}
+  .sc-panel .sc-key b{font-size:.97rem}
+  .sc-panel .sc-canvas{height:185px}
+  .sc-panel .sc-head h3{font-size:.94rem}
+  .sc-panel .sc-level,.sc-panel p{font-size:.76rem}
+  .sc-panel .sc-level{padding-block:1px}
+  .sc-panel .sc-choose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .sc-panel .sc-dir select{width:100%;height:44px}
+  .sc-panel .sc-read{gap:4px 11px;font-size:.84rem}
+  .sc-panel .sc-table :is(td,th){padding:6px 3px;font-size:.8rem}
+  .sc-panel .sc-table tr>th:first-child{width:42px}
+}
+@container (max-width:350px){
+  .sc-panel h3{font-size:.95rem}
+  .sc-panel .sc-head{gap:5px}
+  .sc-panel .sc-png{padding-inline:7px}
+  .sc-panel .sc-key b{font-size:.97rem}
+  .sc-panel .sc-level{font-size:.8rem}
+}
+
+:root[data-theme="dark"] .sc-panel{
+  --sc-first:var(--night-accent);--sc-second:var(--pair-warm);
+  --sc-ink:var(--night-text);--sc-muted:var(--night-muted);--sc-rule:1px solid var(--night-line)
+}
+:root[data-theme="dark"] .sc-panel :is(.sc-png,.sc-dir select,.sc-changes button,.sc-table thead th,.sc-read){
+  background-color:var(--night-raised);border-color:var(--night-line)
+}
+:root[data-theme="dark"] .sc-panel :is(.sc-png:hover,.sc-changes button.sc-match){background:var(--night-soft);color:var(--sc-first);border-color:#468f82}
+:root[data-theme="dark"] .sc-panel .sc-changes button:hover{border-color:var(--sc-first)}
+:root[data-theme="dark"] .sc-panel :is(.sc-quality p,.sc-error,.sc-table td small){color:var(--pair-warning)}

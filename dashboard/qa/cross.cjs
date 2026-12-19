@@ -1,0 +1,76 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {chromium}=require('playwright');
+const {AxeBuilder}=require('@axe-core/playwright');
+const base=process.argv[2]==='public'?'https://hbsir.khordad.site':'http://127.0.0.1:'+Number(process.argv[2]||8741);
+async function run(b,width){
+  const c=await b.newContext({locale:'fa-IR',hasTouch:width<600,viewport:{width,height:860},serviceWorkers:'block'});
+  await c.addInitScript(()=>localStorage.setItem('hbsir.welcome.v1','1'));
+  const p=await c.newPage(),errors=[];
+  p.setDefaultTimeout(20000);
+  p.on('pageerror',e=>errors.push(String(e)));
+  let calls=0;
+  p.on('request',r=>{if(new URL(r.url()).pathname==='/api/cross')calls++});
+  const ready=async()=>{
+    await p.waitForSelector('.cr-entry');
+    if(!await p.isVisible('#comboFields'))await p.click('#comboPanes .edit-view');
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+  };
+  await p.goto(base+'/combined.html?years=1394,1403&areas=Urban&basis=household&price=1404');
+  await p.waitForSelector('.cv-row');
+  if(!await p.isVisible('#comboFields'))await p.click('#comboPanes .edit-view');
+  const t=Date.now();
+  await p.click('[data-mode=cross]');await ready();
+  const first=await p.innerText('.cr-entry');
+  console.log(width,Date.now()-t,'ms',await p.innerText('#filterMessage'),await p.innerText('#resultTitle'),first.replaceAll('\n',' '));
+  assert.match(first,/اردبیل/);assert.match(first,/۵٫۴۳۹/);assert.match(first,/۹٫۳۷/);
+  assert.match(await p.innerText('#filterMessage'),/۱۸٬۰۱۹/);
+  assert.match(await p.innerText('#resultTitle'),/۵٬۰۴۵/);
+  assert.equal(await p.locator('.cr-entry').count(),20);
+  if(process.argv[2]!=='public'){
+    const a=await new AxeBuilder({page:p}).analyze();
+    assert.deepEqual(a.violations.map(v=>[v.id,v.nodes[0].target]),[]);
+    if(width===1366)await p.screenshot({path:'temp/cross-qa.png'});
+  }
+  await p.check('#reliable');
+  assert.match(await p.innerText('#resultTitle'),/۱٬۶۰۹/);
+  assert.equal(await p.locator('.cr-entry .cr-star').count(),0);
+  const [file]=await Promise.all([p.waitForEvent('download'),p.click('#dataExport')]);
+  const csv=fs.readFileSync(await file.path(),'utf8').split('\r\n');
+  assert.equal(csv.length,1610);assert.match(csv[1],/c11231/);assert.match(csv[1],/5\.43858/);
+  await p.click('.cr-top [data-step="1"]');await p.waitForSelector('[data-cr-row="20"]');
+  const url=p.url();
+  await p.click('.cr-entry');await p.waitForSelector('.cv-row');
+  await p.click('#backList');await p.waitForURL(url);await p.waitForSelector('[data-cr-row="20"]');
+  assert.equal(await p.evaluate(()=>document.activeElement.dataset.crRow),'20');
+  await p.click('[data-result=facets]');
+  assert(!await p.isVisible('.cr-main'));
+  await p.click('[data-cr-filter=deciles]');await ready();
+  assert.match(p.url(),/deciles=\d+/);
+  await p.click('#wholeScope');
+  await p.fill('#word','۱۱۲۱۱');
+  assert.match(await p.innerText('.cr-entry'),/گوسفند/);
+  await p.click('#clearSigns');
+  assert.equal(await p.inputValue('#word'),'۱۱۲۱۱');
+  assert.ok(await p.isChecked('#reliable'));
+  await p.uncheck('#reliable');await p.fill('#word','');await p.selectOption('#sortMetric','3');await p.selectOption('#crossOrder','asc');
+  assert.match(await p.innerText('#resultTitle'),/۳۹٬۰۳۲/);
+  await p.selectOption('#prices','0');await ready();
+  await p.selectOption('#direction0','+');await p.selectOption('#direction1','-');
+  assert.equal(calls,1);
+  await p.click('[data-mode=theory]');await p.click('.ca-matrix tbody button');await p.click('#reading button.primary');
+  await p.waitForSelector('[data-mode=cross][aria-pressed=true]');
+  await p.waitForSelector('#comboPanes:not([hidden])');
+  if(!await p.isVisible('#comboFields'))await p.click('#comboPanes .edit-view');
+  assert.match(new URL(p.url()).searchParams.get('sign'),/^[+\-=]{6}$/);
+  await p.selectOption('#to','1404');await p.waitForSelector('#notice:not(:empty)');
+  assert.match(await p.innerText('#notice'),/۱۴۰۴ فقط خلاصه/);
+  assert.equal(await p.locator('.cr-entry').count(),0);
+  assert.deepEqual(errors,[]);
+  console.log('PASS cross',width);
+  await c.close();
+}
+(async()=>{const b=await chromium.launch({channel:'chrome',headless:true});try{
+  for(const w of process.argv[2]==='public'?[1366,390]:[1366,390,320])await run(b,w);
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

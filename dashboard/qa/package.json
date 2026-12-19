@@ -1,0 +1,12 @@
+{
+  "name": "bodje-local-qa",
+  "private": true,
+  "scripts": {
+    "check": "node check.cjs",
+    "browser": "playwright install chromium --only-shell"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "playwright": "1.66.0"
+  }
+}

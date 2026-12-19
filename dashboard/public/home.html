@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6f3">
+  <script src="/appearance.js?v=motion1"></script>
+  <title>خانه | بودجهٔ خانوار ایران</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Cpath fill='%2300675e' d='M3 17 21 3l18 14v7L21 10 3 24ZM5 26h8v12H5zM17 17h8v21h-8z'/%3E%3Cpath fill='%23cd6b40' d='M29 26h8v12h-8z'/%3E%3C/svg%3E">
+  <link rel="preload" href="/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/home.css">
+  <link rel="stylesheet" href="/navigation.css?v=home1">
+  <link rel="stylesheet" href="/guide.css?v=about1">
+  <script defer src="/analysis-nav.js?v=home1"></script>
+  <script defer src="/home.js"></script>
+  <script defer src="/guide.js?v=about1"></script>
+  <link rel="stylesheet" href="/theme.css?v=theme1">
+  <link rel="stylesheet" href="/loading.css?v=theme1">
+  <script defer src="/theme.js?v=theme1"></script>
+  <script defer blocking="render" src="/loading.js?v=motion1"></script>
+</head>
+<body data-page="landing">
+  <a class="skip" href="#heading">رفتن به خانه</a>
+  <header class="dashboard-header">
+    <div class="dashboard-head">
+      <button id="navToggle" type="button" aria-controls="dashboardNav" aria-label="فهرست بخش‌ها" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#menu"/></svg>
+      </button>
+      <button type="button" class="dashboard-brand" id="appIdentity" aria-haspopup="dialog" aria-label="دربارهٔ نرم‌افزار بودجهٔ خانوار ایران" title="دربارهٔ نرم‌افزار">
+        <svg viewBox="0 0 42 42" width="38" height="38" fill="currentColor" aria-hidden="true">
+          <path d="M3 17 21 3l18 14v7L21 10 3 24Z"/>
+          <path d="M5 26h8v12H5zM17 17h8v21h-8z"/><path fill="#cd6b40" d="M29 26h8v12h-8z"/>
+        </svg>بودجهٔ خانوار ایران
+      </button>
+      <nav id="dashboardNav" aria-label="بخش‌های داشبورد">
+        <a data-destination="landing" href="/" aria-current="page">خانه</a>
+      </nav>
+      <div class="dashboard-tools">
+        <a class="dashboard-report" href="/reports.html"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#description"/></svg>ساخت گزارش</a>
+      </div>
+    </div>
+  </header>
+  <main class="start">
+    <div class="home-heading"><h1 id="heading" tabindex="-1">بودجهٔ خانوار در یک نگاه</h1><span id="period">کل کشور</span></div>
+    <p role="status" id="homeError" hidden></p>
+    <div class="tiles">
+      <section class="tile history">
+        <div class="tile-top">
+          <h2><a href="/trends.html" id="historyLink" data-icon="show_chart">کاوش روندها</a></h2>
+          <div class="area-switch" role="group" aria-label="محل سکونت در نمودار روند">
+            <button data-area="all" aria-pressed="true">همه</button>
+            <button data-area="Urban" aria-pressed="false">شهر</button>
+            <button data-area="Rural" aria-pressed="false">روستا</button>
+          </div>
+        </div>
+        <div id="historyLegend" aria-live="polite"></div>
+        <div id="spark"></div>
+      </section>
+      <section class="tile six">
+        <h2><a href="/combined.html" id="sixLink" data-icon="analytics">تحلیل ترکیبی</a></h2>
+        <p id="sample"></p>
+        <div id="changes"></div>
+        <p data-info id="incomeNote"></p>
+      </section>
+      <section class="tile annual">
+        <h2><a href="/overview" data-icon="dashboard">بودجه به تفکیک</a></h2>
+        <p id="costYear"></p>
+        <div id="shares"></div>
+        <nav class="mini" aria-label="بخش‌های بودجه">
+          <a data-icon="donut_large" href="/overview?tab=mix">ترکیب</a>
+          <a data-icon="map" href="/overview?tab=geo">استان‌ها</a>
+          <a data-icon="timeline" href="/overview?tab=trend">سال و دهک</a>
+          <a data-icon="table_chart" href="/overview?tab=table">جدول</a>
+        </nav>
+      </section>
+      <section class="tile print">
+        <h2><a href="/reports.html" data-icon="description">گزارش‌های مدیریتی</a></h2>
+        <div id="reportCount"></div>
+        <img data-illustration="3" alt="" width="160" height="200">
+        <a href="/reports.html?downloads" id="myFiles" data-icon="download">دانلودهای من</a>
+      </section>
+      <section class="tile rates">
+        <h2><a href="/inflation.html" data-icon="trending_up">تورم</a></h2>
+        <div id="rate"></div>
+      </section>
+      <section class="tile shift">
+        <h2><a href="/shifts.html" data-icon="compare_arrows">تغییر سبد</a></h2>
+        <div>مقایسهٔ دو سبد در کشور</div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
