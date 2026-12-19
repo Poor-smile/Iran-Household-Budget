@@ -94,3 +94,10 @@
 #categoryDialog #catClose{display:flex;align-items:center;justify-content:center}
 #categoryDialog #catNav :is([data-section=totals],[data-section=expenses],[data-section=income],[data-section=sources],[data-section=raw],[data-section=original],[data-section=baskets]),#categoryDialog #catParent{display:none}
 @media(min-width:900px){#categoryDialog{border-radius:14px}}
+
+.wc-controls .wc-pattern{grid-template-columns:repeat(auto-fit,minmax(min(100%,264px),1fr))}
+.wc-controls .filter-segments>button{padding-inline:3px;white-space:nowrap;min-width:0;flex:1 0 auto}
+.wc-controls .wc-rounds{align-self:center}
+.wc-controls .wc-baskets legend[data-count]:after{content:attr(data-count);font-size:.82rem;margin-inline-start:8px;color:var(--fr-accent)}
+.wc-controls .wc-field[hidden]{display:none}
+.wc-controls .wc-help:not([data-info]){color:var(--night-muted,#496461);line-height:1.75;font-size:.85rem}

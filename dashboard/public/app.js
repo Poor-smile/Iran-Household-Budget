@@ -181,10 +181,20 @@ function provincePanel() {
   const rankedView=!paths||state.geoView==='rank';
   return `<section class="panel map-panel expanded">
     <div class="head"><h3>مقایسهٔ استان‌ها</h3>
-      <span class="description">${metrics[state.metric]}</span>
+      <div class="geo-selection">
+        <label for="metric">شاخص مقایسه
+          <select aria-label="شاخص مقایسهٔ استان‌ها" id="metric">
+          ${['مبلغ سالانه','سهم از هزینهٔ خالص'].map((name,i)=>`<optgroup label="${name}">${Object.entries(metrics)
+            .filter(([k])=>shareKeys.includes(k)===Boolean(i))
+            .map(([k,label])=>`<option value="${k}" ${noDetail()&&['energy','housing'].includes(k)?'disabled':''}>${label}${noDetail()&&['energy','housing'].includes(k)?' (بدون تفکیک)':''}</option>`).join('')}</optgroup>`).join('')}
+          </select>
+        </label>
+        <div id="geoPlace"></div>
+      </div>
     </div>
     <div class="description">${shareView()?'درصد از هزینهٔ خالص':'میانگین سالانهٔ هر خانوار به میلیون تومان'}، با فیلتر محل سکونت و دهک</div>
     ${noDetail() && ['housing','energy'].includes(state.metric)?'<p class="caution">در ۱۴۰۴ فاقد تفکیک است. <button data-year="1403">نمایش ۱۴۰۳</button></p>':''}
+    ${noDetail()&&!['housing','energy'].includes(state.metric)?'<p class="description">مسکن و انرژی در ۱۴۰۴ تفکیک نشده‌اند. <button data-year="1403">مشاهدهٔ تفکیک ۱۴۰۳</button></p>':''}
     <p class="province-readout" id="provinceReadout">${state.province===all?'انتخاب استان آن را در مقایسه با کل استان‌ها برجسته می‌کند.':label(data[state.province])}</p>
     <div class="map-body">${!rankedView?`<div class="map-drawing">${chart}</div>`:''}
       ${rankedView?`<div class="rank-list">${!paths?'<p>نقشه در دسترس نیست. از فهرست استان‌ها استفاده کنید.</p>':''}${list}
@@ -209,6 +219,9 @@ function timeline() {
     return `<section class="panel series">
       <h3 id="${yearly?'annualYears':'annualDeciles'}" tabindex="-1">${yearly?'مقایسهٔ سال‌ها':'مقایسهٔ دهک‌های هزینهٔ خالص'}</h3>
       <p class="description">${units} ${priceText()}${yearly?(state.price?' با شاخص کل کشور':' همان سال'):' · سال '+yearText(state.year)}</p>
+      <div class="series-tools">${yearly||state.decile!==all?
+        `<button data-cross-axis="${yearly?'decile':'year'}">${yearly?'دهک‌های سال '+yearText(state.year):'سال‌های دهک '+fmt(state.decile)} ←</button>`:
+        '<span>برای دیدن روند یک دهک، ردیف آن را انتخاب کنید.</span>'}</div>
       <div class="legend compare"><span>درآمد</span><span>هزینهٔ خالص</span></div>
       ${rows.map(([v,r])=>`<button class="series-row" data-${key}="${v}" aria-pressed="${state[key]===v}">
         <span class="series-label"><strong>${yearly?yearText(v):'دهک '+fmt(v)}${r?.n<30?' *':''}</strong>
@@ -364,6 +377,7 @@ function restoreVisit(event) {
   rememberPosition();
   visit=event.state.overviewEntry;
   if ($('method').open) $('method').close();
+  undoSelection=null;
   readLocation();
   render('restore');
   const pos=positions.get(visit);
@@ -375,18 +389,77 @@ function restoreVisit(event) {
   const box=target?.getBoundingClientRect();
   (box && box.bottom>0 && box.top<innerHeight ? target : $('content')).focus({preventScroll:true});
 }
+let undoSelection, lastFixed;
+const scopeKeys=['province','area','year','decile','base','price'];
+const byAxis=k=>state.tab==='trend'&&state.trendView===k;
+const showMoney=()=>!(state.tab==='geo'&&shareView());
+const byProvince=()=>state.tab==='geo';
+function closePlaces(){
+  $('provinceSearch').hidden=true;
+  $('searchPlace').setAttribute('aria-expanded','false');
+  $('placeQuery').value='';
+}
+function findPlaces(){
+  const normalize=s=>s.replace(/[أآإ]/g,'ا').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c]/g,'');
+  const q=normalize($('placeQuery').value);
+  const hits=[...$('province').options].filter(o=>normalize(o.text).includes(q));
+  $('placeList').innerHTML=hits.map(o=>`<button type="button" data-place="${o.value}" aria-pressed="${String(state.province)===o.value}">${o.text}</button>`).join('')||
+    '<p role="status">استانی با این نام پیدا نشد.</p>';
+}
+function budgetRecap(){
+  const parts=[];
+  const item=(k,label,target,clear)=>{
+    const active=state[k]!==defaults[k];
+    parts.push({label,target,active,clear:active&&clear?()=>set(k,defaults[k]):undefined});
+  };
+  if(!byAxis('year'))item('year','سال '+yearText(state.year),'#year');
+  if($('base'))parts.push({label:'مقایسه با '+yearText(state.base),target:'#base',active:customBase});
+  if(!byProvince())item('province',title(state.province),'#province',true);
+  item('area',areas[state.area],'#areas [aria-pressed=true]',true);
+  if(!byAxis('decile'))item('decile',state.decile===all?'همهٔ دهک‌ها':'دهک '+fmt(state.decile),'#decileField [aria-pressed=true]',true);
+  if(showMoney())item('price',priceText(),'#moneyMode [aria-pressed=true]',true);
+  window.filterRecap?.('#budgetFiltersToggle',parts);
+}
+function budgetFields(){
+  $('observationYear').hidden=byAxis('year');
+  $('decileField').hidden=byAxis('decile');
+  $('moneyField').hidden=!showMoney();
+  $('basePrice').hidden=!state.price;
+  if(state.price)lastFixed=state.price;
+  $('budgetPlace').hidden=byProvince();
+  $('provinceLabel').textContent=byProvince()?'یافتن استان':'استان';
+  if(byProvince())$('geoPlace').append($('provinceField'));
+  for(const btn of document.querySelectorAll('[data-step-year]'))
+    btn.disabled=!years.includes(state.year+Number(btn.dataset.stepYear));
+  for(const btn of document.querySelectorAll('[data-pick-decile]'))
+    btn.setAttribute('aria-pressed',String(state.decile)===btn.dataset.pickDecile);
+  for(const btn of document.querySelectorAll('[data-money]')){
+    btn.disabled=$('price').disabled&&btn.dataset.money==='fixed';
+    btn.setAttribute('aria-pressed',(btn.dataset.money==='fixed')===Boolean(state.price));
+  }
+  $('undoBudget').hidden=!undoSelection;
+  budgetRecap();
+}
 function render(mode='replace') {
+  closePlaces();
+  // Keep the search and its keyboard handlers intact while rebuilding the map.
+  if(!$('budgetPlace').contains($('provinceField')))$('budgetPlace').append($('provinceField'));
+
   $('tip').hidden=true;
   $('notice').hidden=true;
   const row=getRow();
   const old=state.base?getRow({year:state.base}):null;
-  const scope=[title(state.province),areas[state.area],state.decile===all?'همهٔ دهک‌ها':'دهک '+fmt(state.decile)].join('، ');
+  const selected=[title(state.province),areas[state.area],state.decile===all?'همهٔ دهک‌ها':'دهک '+fmt(state.decile)];
+  const scope=selected.join('، ');
+  if(byProvince())selected[0]='همهٔ استان‌ها';
+  if(byAxis('decile'))selected[2]='مقایسهٔ همهٔ دهک‌ها';
   const context=state.tab==='trend'
-    ? (state.trendView==='year'?'سال انتخابی '+yearText(state.year):'دهک‌های هزینهٔ خالص در '+yearText(state.year))
-    : yearText(state.year)+'، '+sample(row)+' · '+units+' '+priceText();
+    ? (byAxis('year')?'سال برجسته '+yearText(state.year):'سال '+yearText(state.year)+(state.decile===all?'':' · دهک برجسته '+fmt(state.decile)))
+    : yearText(state.year)+' · '+(byProvince()?(state.province===all?'کل کشور':'استان برجسته '+title(state.province))+'، ':'')+sample(row)+' · '+
+      (showMoney()?units+' '+priceText():'درصد از هزینهٔ خالص');
   const compareBase=state.base&&['home','mix'].includes(state.tab)
     ? '<span class="sample-base">مقایسه با '+yearText(state.base)+' · '+sample(old)+'</span>' : '';
-  const heading=`<div class="scope"><div><h2>${scope}</h2><p><span>${context}${compareBase}</span><a class="cpi-link" href="/inflation.html?year=${state.price||state.year}">جدول تورم</a></p></div></div>`;
+  const heading=`<div class="scope"><div><h2>${selected.join("، ")}</h2><p><span>${context}${compareBase}</span><a class="cpi-link" href="/inflation.html?year=${state.price||state.year}">جدول تورم</a></p></div></div>`;
   let body='';
   const warnings=[];
   if(row?.n<30) warnings.push(`نمونهٔ این گروه در سال ${yearText(state.year)} فقط ${fmt(row.n)} خانوار است. نتیجه را با احتیاط تفسیر کنید.`);
@@ -396,28 +469,32 @@ function render(mode='replace') {
     if(masked) warnings.push(`اعداد ${fmt(masked)} استان به‌دلیل نمونهٔ ناکافی در جدول و فایل استان‌ها پنهان‌اند. جمع نمونه‌های قابل‌مشاهده می‌تواند با کل کشور متفاوت باشد. برای رقم کشوری، در «دریافت داده» خلاصهٔ وزنی انتخاب را بگیرید.`);
   }
   const warn=warnings.length?'<div class="caution" role="note">'+warnings.map(w=>'<p>'+w+'</p>').join('')+'</div>':'';
-  if (!row) body='<div class="empty">تعداد نمونه برای این ترکیب کافی نیست. یکی از فیلترها را بردارید یا <button data-reset>همه را بازنشانی کنید</button>.</div>';
+  if (!row) {
+    const relax=['decile','area','province'].find(k=>state[k]!==all&&getRow({[k]:all}));
+    const clear=relax?`<button data-relax="${relax}">${{decile:'همهٔ دهک‌ها',area:'شهر و روستا',province:'کل کشور'}[relax]}</button>`:
+      '<button data-reset>بازنشانی این نما</button>';
+    body=`<div class="empty">نمونهٔ کافی برای این انتخاب نداریم. ${clear}</div>`;
+  }
   if (state.tab==='geo') body+=provincePanel();
   else if (state.tab==='trend') body+=timeline();
   else if (state.tab==='table') body+=table();
   else if (row && state.tab==='mix') body+=composition(row,old,true);
   else if (row) body+=summary(row,old);
   $('selectionScope').innerHTML=heading;
-  $('contextChoice').innerHTML=state.tab==='geo'?
-    `<label>شاخص مقایسهٔ استان‌ها<select aria-label="شاخص مقایسهٔ استان‌ها" id="metric">${Object.entries(metrics).map(([v,label])=>
-        `<option value="${v}" ${state.metric===v?'selected':''}>${label}</option>`).join('')}</select></label>`:
-    `${(state.base&&['home','mix'].includes(state.tab))?`<label class="basis">مقایسه با
-    <select id="base">${selectOptions(years.filter(y=>y<state.year))}</select></label>`:''}`;
+  $('contextChoice').innerHTML=state.base&&['home','mix'].includes(state.tab)?
+    `<label class="basis">مقایسه با<select id="base">${selectOptions(years.filter(y=>y<state.year))}</select></label>`:'';
   $('contextChoice').hidden=!$('contextChoice').childElementCount;
   const brief=noDetail()&&['home','table'].includes(state.tab)
     ? '<p class="detail-note">در ۱۴۰۴ فقط جمع مسکن، آب و خدمات، انرژی و اقلام مرتبط در دسترس است. <button data-year="1403">نمایش ۱۴۰۳</button></p>':'';
   $('content').innerHTML=warn+brief+body;
   for (const id of ['year','province','decile','metric','base','price']) if ($(id)) $(id).value=state[id];
   document.querySelectorAll('[data-area]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.area===state.area));
-  $('reset').disabled=['province','area','year','decile','base','price'].every(k=>state[k]===defaults[k]);
+  $('reset').disabled=scopeKeys.every(k=>state[k]===defaults[k]);
+  budgetFields();
   $('export').disabled=!row;
   document.querySelectorAll('.exports button').forEach(button=>button.disabled=!row);
-  $('status').textContent=[tabs[state.tab],scope,yearText(state.year),sample(row),priceText()].join('، ');
+  $('status').textContent=[tabs[state.tab],selected.join('، '),context,
+    $('base')?'مقایسه با '+yearText(state.base):'',byProvince()?metrics[state.metric]:''].filter(Boolean).join('، ');
   document.title=tabs[state.tab]+' | بودجه به تفکیک | بودجهٔ خانوار ایران';
   if (mode!=='restore') {
     const url=new URL(location.href);
@@ -440,8 +517,17 @@ function set(key,value,focus) {
   const pane=focus && document.querySelector(focus)?.closest('.ranking,.scroll');
   const offset=pane && {left:pane.scrollLeft,top:pane.scrollTop};
   if(key==='reset') {
-    state={...defaults,tab:state.tab};
+    undoSelection={values:Object.fromEntries(scopeKeys.map(k=>[k,state[k]])),customBase};
+    for(const k of scopeKeys)state[k]=defaults[k];
     customBase=false;
+    $('budgetMore').open=true;
+    focus='#undoBudget';
+  }
+  else if(key==='undo'&&undoSelection){
+    Object.assign(state,undoSelection.values);
+    customBase=undoSelection.customBase;
+    undoSelection=null;
+    focus='#reset';
   }
   else if(key==='sort'){
     const ascending=state.sort===value?state.order==='desc':value==='province';
@@ -449,6 +535,7 @@ function set(key,value,focus) {
     state.order=ascending?'asc':'desc';
   }
   else {
+    if(scopeKeys.includes(key))undoSelection=null;
     state[key]=['year','base','province','decile','price'].includes(key)&&value!==all?Number(value):value;
     if (key==='base') customBase=true;
     if (key==='year' && (!customBase || state.base>=state.year)) {
@@ -499,6 +586,23 @@ function bind() {
   history.scrollRestoration='manual';
   window.addEventListener('popstate',restoreVisit);
   $('filters').addEventListener('submit',e=>e.preventDefault());
+  $('placeQuery').oninput=findPlaces;
+  $('provinceField').onkeydown=e=>{
+    if($('provinceSearch').hidden)return;
+    const items=[...$('placeList').querySelectorAll('button')];
+    if(e.key==='Escape'){
+      e.stopPropagation();
+      e.preventDefault();
+      closePlaces();
+      $('searchPlace').focus();
+    }else if(e.key==='Enter'&&e.target===$('placeQuery')){
+      e.preventDefault();
+      items[0]?.click();
+    }else if(['ArrowDown','ArrowUp'].includes(e.key)&&items.length){
+      e.preventDefault();
+      (items[items.indexOf(e.target)+(e.key==='ArrowDown'?1:-1)]||$('placeQuery')).focus();
+    }
+  };
   document.addEventListener('change',e=>{
     if(e.target.id==='budgetSubview'){
       const {group}=e.target.dataset;
@@ -522,7 +626,21 @@ function bind() {
     }
     const el=e.target.closest('button,path[data-province]');
     if (!el) return;
-    if(el.id==='reset'||el.hasAttribute('data-reset')) return set('reset');
+    if(el.id==='reset'||el.hasAttribute('data-reset'))return set('reset');
+    if(el.id==='undoBudget')return set('undo');
+    if(el.dataset.stepYear)return set('year',state.year+Number(el.dataset.stepYear),'#year');
+    if(el.dataset.pickDecile)return set('decile',String(state.decile)===el.dataset.pickDecile?all:el.dataset.pickDecile);
+    if(el.dataset.relax)return set(el.dataset.relax,all,'#content');
+    if(el.dataset.crossAxis)return set('trendView',el.dataset.crossAxis,'#content');
+    if(el.dataset.money)return set('price',el.dataset.money==='fixed'?(lastFixed||choices.price[1]):0);
+    if(el.id==='searchPlace'){
+      if(!$('provinceSearch').hidden)return closePlaces();
+      $('provinceSearch').hidden=false;
+      el.setAttribute('aria-expanded','true');
+      findPlaces();
+      return $('placeQuery').focus();
+    }
+    if(el.dataset.place)return set('province',el.dataset.place,'#province');
     if(el.id==='export'){
       const rows=provincialRows(),hidden=rows.filter(r=>!r.n).length;
       $('exportMeaning').open=false;
@@ -635,7 +753,8 @@ async function start() {
   readLocation();
   $('year').innerHTML=selectOptions(years);
   $('province').innerHTML=selectOptions([all,...provinces.slice().sort((a,b)=>rawNames[a].localeCompare(rawNames[b],'fa'))],title);
-  $('decile').innerHTML=selectOptions([all,...deciles],v=>v===all?'همهٔ دهک‌ها':'دهک '+fmt(v));
+  $('decileButtons').innerHTML=deciles.map(v=>`<button type="button" data-pick-decile="${v}" aria-label="دهک ${fmt(v)}">${fmt(v)}</button>`).join('');
+  $('price').options[0].hidden=true;
   $('notes').innerHTML=payload.notes.map(t=>`<p>${escapeHTML(t.replace('ارقام، میانگین','ارقام اولیه، میانگین'))}</p>`).join('')+
     '<p>در حالت قیمت ثابت، مبلغ هر سال در نسبت میانگین شاخص سال انتخابی به میانگین شاخص همان سال ضرب می‌شود. از شاخص کل قیمت مصرف‌کنندهٔ کشور برای همهٔ مناطق و اقلام استفاده می‌شود. سهم‌ها، دهک‌بندی و وزن نمونه تغییر نمی‌کنند. <a href="/inflation.html">جدول شاخص‌ها و نرخ‌های تورم</a></p>'+
     '<p>نمایش مبلغ‌ها به میلیون تومان است. هر میلیون تومان معادل ده میلیون ریال است. در CSV چهار جزء H04 جداگانه هم آمده‌اند و نباید با جمع اصلی دوباره جمع شوند. در هر جزء، اگر هیچ کدی دست‌کم پنج خانوار گزارش‌دهنده نداشته باشد، رقم پنهان است.</p>'+
@@ -656,4 +775,3 @@ start().catch(e=>{
   $('content').innerHTML='<div class="empty">داده‌ها بارگذاری نشدند. اتصال به سرویس را بررسی کنید. <button id="retry">تلاش دوباره</button></div>';
   $('retry').onclick=()=>location.reload();
 });
-

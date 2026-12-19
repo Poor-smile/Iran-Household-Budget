@@ -255,3 +255,20 @@ html:has(#formPage:not([hidden])){
  #formPage .titlebar{margin-block:10px}
  #queue .hero{flex-wrap:wrap}
 }
+
+#reportFilters #removeCategory,.results #searchEverywhere{color:var(--fr-accent);flex-shrink:0;min-height:38px;font-size:.84rem}
+#reportFilters #removeCategory[hidden],.results #searchEverywhere[hidden]{display:none}
+.results:has(.filter-recap:not([hidden])) #cards{max-height:max(220px,calc(100dvh - 258px))}
+.results:has(.filter-recap:not([hidden])) #heading{font-size:.91rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#reviewChoices{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#formPage .snapshot{min-width:0}
+.edit-review{display:flex;flex-wrap:wrap;gap:6px 20px;margin-block:10px}
+.edit-review .link{color:var(--fr-accent);min-height:42px}
+#cards .empty button{margin:4px}
+#reportFilters .available{min-height:38px;cursor:pointer}
+#reportFilters .available input{appearance:none;display:inline-block;width:38px;height:23px;border:1px solid var(--fr-line);background:#65767a;position:relative;cursor:pointer;border-radius:20px;flex-shrink:0;margin:0}
+#reportFilters .available input:before{content:"";width:15px;height:15px;position:absolute;inset-block-start:3px;inset-inline-start:3px;background:white;border-radius:50%}
+#reportFilters .available input:checked{background:var(--night-action,#00685e)}
+#reportFilters .available input:checked:before{inset-inline-start:18px}
+@media (max-width:870px){.results:has(.filter-recap:not([hidden])) #cards{max-height:max(230px,calc(100dvh - 237px))}}
+@media(prefers-reduced-motion:no-preference){#reportFilters .available input:before{transition:inset-inline-start .16s ease}}

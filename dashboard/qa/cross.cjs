@@ -22,6 +22,9 @@ async function run(b,width){
   if(!await p.isVisible('#comboFields'))await p.click('#comboPanes .edit-view');
   const t=Date.now();
   await p.click('[data-mode=cross]');await ready();
+  assert.equal(new URL(p.url()).searchParams.get('sign'),null);
+  await p.click('[data-field=direction2] [data-value="+"]');
+  await p.click('[data-field=direction3] [data-value="-"]');
   const first=await p.innerText('.cr-entry');
   console.log(width,Date.now()-t,'ms',await p.innerText('#filterMessage'),await p.innerText('#resultTitle'),first.replaceAll('\n',' '));
   assert.match(first,/اردبیل/);assert.match(first,/۵٫۴۳۹/);assert.match(first,/۹٫۳۷/);
@@ -33,7 +36,7 @@ async function run(b,width){
     assert.deepEqual(a.violations.map(v=>[v.id,v.nodes[0].target]),[]);
     if(width===1366)await p.screenshot({path:'temp/cross-qa.png'});
   }
-  await p.check('#reliable');
+  await p.click('#analysisMore summary'); await p.check('#reliable');
   assert.match(await p.innerText('#resultTitle'),/۱٬۶۰۹/);
   assert.equal(await p.locator('.cr-entry .cr-star').count(),0);
   assert(!await p.isVisible('#caItems'));
@@ -56,17 +59,17 @@ async function run(b,width){
   await p.click('#clearSigns');
   assert.equal(await p.inputValue('#word'),'۱۱۲۱۱');
   assert.ok(await p.isChecked('#reliable'));
-  await p.uncheck('#reliable');await p.fill('#word','');await p.selectOption('#sortMetric','3');await p.selectOption('#crossOrder','asc');
+  if(!await p.isVisible('#reliable'))await p.click('#analysisMore summary');await p.uncheck('#reliable');await p.fill('#word','');await p.selectOption('#sortMetric','3');await p.click('[data-field=crossOrder] [data-value="asc"]');
   assert.match(await p.innerText('#resultTitle'),/۳۹٬۰۳۲/);
-  await p.selectOption('#prices','0');await ready();
-  await p.selectOption('#direction0','+');await p.selectOption('#direction1','-');
+  await p.click('[data-field=prices] [data-value="0"]');await ready();
+  await p.click('[data-field=direction0] [data-value="+"]');await p.click('[data-field=direction1] [data-value="-"]');
   assert.equal(calls,1);
   await p.click('[data-mode=theory]');await p.click('.ca-matrix tbody button');await p.click('#reading button.primary');
   await p.waitForSelector('[data-mode=cross][aria-pressed=true]');
   await p.waitForSelector('#comboPanes:not([hidden])');
   if(!await p.isVisible('#comboFields'))await p.click('#comboPanes .edit-view');
   assert.match(new URL(p.url()).searchParams.get('sign'),/^[+\-=]{6}$/);
-  await p.selectOption('#to','1404');await p.waitForSelector('#notice:not(:empty)');
+  await p.selectOption('#to','1404');await p.click('#showComboResult');await p.waitForSelector('#notice:not(:empty)');
   assert.match(await p.innerText('#notice'),/۱۴۰۴ فقط خلاصه/);
   assert.equal(await p.locator('.cr-entry').count(),0);
   assert.deepEqual(errors,[]);

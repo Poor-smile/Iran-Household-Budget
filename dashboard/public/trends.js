@@ -180,6 +180,13 @@
     }).join('');
     if (!isItem) root.querySelector('input').placeholder = list.length ? 'افزودن استان' : 'همهٔ استان‌ها';
     const category=isItem && chooser.nameFor(list);
+    if(isItem){
+      $('itemCaption').textContent=itemCaption();
+      $('itemsInput').title=$('itemCaption').textContent;
+      $('itemsInput').setAttribute('aria-label',itemCaption()+(list.length?'، انتخاب شاخص و کالا':''));
+      $('itemDetailsPanel').hidden=!list.length;
+      $('itemDetailsPanel').querySelector('summary').textContent=list.length>1 ? 'تعریف و ویرایش '+count(list.length)+' قلم' : 'تعریف و اجزا';
+    }
     root.querySelector('.hint').textContent = isItem
       ? (category?'دستهٔ «'+category+'» · ':'')+(list.length>1 ? count(list.length)+(isMap()?' شاخص انتخابی':state.split==='item'?' شاخص جداگانه':' شاخص در یک سبد') : category?'یک شاخص':'')
       : list.length ? count(list.length)+' استان انتخاب شده' : '';
@@ -187,28 +194,26 @@
   function buildIndicators() {
     const root=$('indicators');
     root.innerHTML=`<div class="item-picker-head">
-      <button id="itemsInput" class="searchbox" aria-haspopup="dialog" aria-controls="categoryDialog">
+      <button id="itemsInput" class="searchbox" aria-label="انتخاب شاخص و کالا" aria-haspopup="dialog" aria-controls="categoryDialog">
         ${icon('M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z')}
-        انتخاب شاخص و کالا ${icon('M15 5l-7 7 7 7')}</button>
-      <button class="clear" aria-label="پاک کردن همهٔ شاخص‌ها و کالاها">پاک کردن</button></div>
-      <div class="chips"></div><div data-info class="hint"></div>`;
+        <span id="itemCaption">انتخاب شاخص و کالا</span> ${icon('M15 5l-7 7 7 7')}</button>
+      </div>
+      <details id="itemDetailsPanel"><summary>تعریف و ویرایش اقلام</summary>
+        <div class="chips"></div><button class="clear" aria-label="پاک کردن همهٔ شاخص‌ها و کالاها">پاک کردن همه</button>
+      </details><div data-info class="hint"></div>`;
     chooser=window.CategoryPicker({catalog,byId,search,normalize,metadata,esc,count,options,
       splits:labels.split,apply:selection=>{
         mapView.item=null;
         Object.assign(state,selection);
-        if (matchMedia('(max-width: 870px)').matches) {
-          filters(false);
-          $('showFilters').focus({preventScroll:true});
-        }
         change(0);
       }});
     root.querySelectorAll('[aria-haspopup]').forEach(button=>button.onclick=()=>chooser.open(state));
-    root.querySelector('.clear').onclick=()=>{state.items=[];change();};
+    root.querySelector('.clear').onclick=()=>{remember('اقلام پاک شدند.');state.items=[];change();$('itemsInput').focus();};
     root.querySelector('.chips').onclick=e=>{
       const button=e.target.closest('button');
       if (!button) return;
       if (button.dataset.define) definition(button.dataset.define);
-      else {state.items=state.items.filter(x=>x!==button.dataset.remove);change();}
+      else {remember('قلم حذف شد.');state.items=state.items.filter(x=>x!==button.dataset.remove);change();(root.querySelector('[data-remove]')||$('itemsInput')).focus();}
     };
   }
   function buildProvincePicker() {
@@ -219,7 +224,7 @@
         <input id="${key}Input" autocomplete="off" type="search" role="combobox" aria-controls="${key}List" aria-expanded="false" aria-autocomplete="list">
         <button aria-label="فهرست ${title}">${icon('M6 9l6 6 6-6')}</button>
       </div>
-      <div class="menu" id="${key}List" role="listbox" aria-label="${title}" aria-multiselectable="true" hidden></div>
+      <div class="menu" tabindex="-1" id="${key}List" role="listbox" aria-label="${title}" aria-multiselectable="true" hidden></div>
       <div class="chips"></div><div data-info class="hint"></div>`;
     const input=root.querySelector('input'), menu=root.querySelector('.menu'), box=root.querySelector('.searchbox');
     let index=-1;
@@ -251,7 +256,8 @@
           <span><strong>${esc(x.label)}</strong></span></button>`).join(''));
         start+=batch.length;
       }
-      menu.innerHTML=result.length?'':'<p>نتیجه‌ای پیدا نشد.</p>';
+      menu.innerHTML=input.value.trim() ? (result.length?'':'<p>نتیجه‌ای پیدا نشد.</p>') :
+        '<button role="option" aria-selected="'+(!state[key].length)+'" tabindex="-1" data-id="all" id="provinceAll">کل کشور</button>';
       more();
       menu.onscroll=()=>{
         if (start<result.length && menu.scrollHeight-menu.scrollTop-menu.clientHeight<140) more();
@@ -267,10 +273,22 @@
       const id=Number(raw);
       const list=state[key];
       const added=!list.includes(id);
-      state[key]=added ? [...list,id] : list.filter(x=>x!==id);
+      const keep=!menu.hidden, prior=menu.scrollTop;
+      state[key]=raw==='all'?[]:added ? [...list,id] : list.filter(x=>x!==id);
       input.value='';
       close();
       change();
+      if(keep && raw!=='all') {
+        open();
+        menu.scrollTop=prior;
+        const chosen=menu.querySelector('[data-id="'+id+'"]');
+        if(chosen){
+          index=[...menu.children].indexOf(chosen);
+          input.setAttribute('aria-activedescendant',chosen.id);
+          chosen.classList.add('active');
+          chosen.scrollIntoView({block:'nearest'});
+        }
+      }
       if (added) {
         const c = root.querySelector('.chips');
         c.scrollTop=c.scrollHeight;
@@ -280,7 +298,8 @@
     input.onclick=()=>{ if (menu.hidden) open(); };
     input.oninput=open;
     input.onkeydown=e=>{
-      if (e.key==='Escape') { e.preventDefault(); close(); return; }
+      if (e.key==='Tab')close();
+      if (e.key==='Escape' && !menu.hidden) { e.preventDefault(); close(); return; }
       if (!['ArrowDown','ArrowUp','Enter'].includes(e.key)) return;
       e.preventDefault();
       if (menu.hidden) open();
@@ -323,7 +342,7 @@
   }
   function renderChildren() {
     const result=search(activeItem.children.map(id=>byId.get(id)),$('childSearch').value);
-    $('allChildren').textContent=$('childSearch').value ? 'انتخاب نتایج' : 'انتخاب همه';
+    $('allChildren').textContent=($('childSearch').value ? 'انتخاب نتایج' : 'انتخاب همه')+' ('+count(result.length)+')';
     $('allChildren').disabled=!result.length;
     $('childList').innerHTML=result.map(x=>`<label>
       <input type="checkbox" value="${esc(x.id)}" ${chosen.has(x.id)?'checked':''}>
@@ -335,7 +354,14 @@
   function updateChildren() {
     const total=state.items.filter(x=>x!==activeItem.id && !chosen.has(x)).length+chosen.size;
     $('chosen').textContent=(chosen.size?count(chosen.size)+' جزء جایگزین این شاخص می‌شود.':'اجزای دلخواه را انتخاب کنید.')+(total>100?' مقایسه تا ۱۰۰ شاخص ممکن است.':'');
-    $('replaceSum').disabled=!chosen.size || total>1200;
+    const ids=[...new Set(state.items.flatMap(x=>x===activeItem.id?[...chosen]:[x]))];
+    const canWeigh=ids.every(id=>byId.get(id).unit==='kg');
+    const metric=state.metric==='quantity'&&!canWeigh?'cost':state.metric;
+    const message=chosen.size?validateSelection(ids,'none',metric):'';
+    $('replaceSum').textContent='جمع · '+({quantity:'کیلوگرم',cost:'تومان',share:'درصد'})[metric];
+    $('replaceItems').textContent='جداگانه ('+count(total)+' سری)';
+    $('replaceSum').disabled=!chosen.size || total>1200 || Boolean(message);
+    if(message)$('chosen').textContent+=' '+message;
     $('replaceItems').disabled=!chosen.size || total>100;
   }
   function replaceChildren(split) {
@@ -358,10 +384,11 @@
       priceWarning='سال قیمت ثابت در دسترس نیست. مبالغ به قیمت جاری نمایش داده می‌شوند.';
       save();
     }
-    renderPrice();
+    renderPrice();recap();
   }
   function renderPrice() {
     const cost=state.metric==='cost';
+    $('priceMode').parentElement.hidden=!cost;
     const year=activePrice();
     $('currentPrice').disabled=$('fixedPrice').disabled=$('price').disabled=!cost || !priceYears?.length;
     $('currentPrice').setAttribute('aria-pressed',cost && !year);
@@ -383,6 +410,7 @@
     priceWarning='';
     save();
     renderPrice();
+    recap();
     if (rawResponse) showResult(true);
   }
   function buildControls() {
@@ -426,20 +454,13 @@
       mapView.decile=null;
       change();
     };
-    for (const [container,key,title] of [['provinces','province','مقایسهٔ استان‌ها'],['deciles','decile','مقایسهٔ دهک‌ها']]) {
-      const button=document.createElement('button');
-      button.className='split-suggestion';
-      button.id='split-'+key;
-      button.textContent=title;
-      button.onclick=event=>{event.stopPropagation();chooseSplit(key);};
-      $(container).append(button);
-    }
     const yearOptions=options(Object.fromEntries(catalog.years.map(y=>[y,fa(y)])));
     $('years').innerHTML=`<div><div class="field-title">بازهٔ زمانی <small id="length"></small></div>
         <div class="range"><label>از <select id="start">${yearOptions}</select></label><label>تا <select id="end">${yearOptions}</select></label></div>
         <div class="presets"><button data-last="5">۵ سال آخر</button><button data-last="10">۱۰ سال آخر</button><button data-last="all">همه</button></div></div>
-        <details><summary>انتخاب تک‌تک سال‌ها</summary>
-        <div class="years-grid">${catalog.years.map(y=>`<button data-year="${y}">${fa(y)}</button>`).join('')}</div></details>`;
+        <details id="yearPicks"><summary>سال‌های ناپیوسته</summary>
+        <div class="years-grid">${catalog.years.map(y=>`<button data-year="${y}">${fa(y)}</button>`).join('')}</div>
+        <button data-last="fill" class="clear">پر کردن فاصلهٔ بین سال‌ها</button></details>`;
     $('years').onchange=e=>{
       let a=Number($('start').value), b=Number($('end').value);
       if (a>b) { if (e.target.id==='start') b=a; else a=b; }
@@ -451,8 +472,7 @@
       if (!button) return;
       const {year,last}=button.dataset;
       if (last) {
-        const end=Math.min(...shownItems().map(x=>x.last));
-        state.years=last==='all' ? [...catalog.years] : catalog.years.filter(y=>y<=end).slice(-Number(last));
+        state.years=period(last);
         $('years').querySelector('details').open=false;
       } else {
         const y=Number(year);
@@ -485,6 +505,7 @@
       const years=catalog.years.filter(y=>y>=start && y<=end).slice(-10);
       if (!years.length) return toast('این اقلام سال مشترک ندارند. یک قلم را انتخاب کنید.');
       if (years.length<10) toast('برای این انتخاب فقط '+count(years.length)+' سال مشترک وجود دارد.');
+      remember('بازهٔ نقشه تغییر کرد.');
       mapView.year=null;
       mapView.restart=true;
       state.years=years;
@@ -495,7 +516,7 @@
     if (state.deciles.length<2 || !state.deciles.includes(mapView.decile)) mapView.decile=null;
     $('chartCompare').hidden=isMap();
     $('mapChoice').hidden=!isMap() || state.items.length<2;
-    $('seeResult').textContent=isMap()?'نمایش نقشه':'نمایش نمودار';
+    $('seeResult').textContent='نمایش نتیجه';
     if (!isMap()) return;
     if (state.provinces.length && !state.provinces.includes(mapView.focus)) mapView.focus=state.provinces[0];
     if (!state.years.includes(mapView.year)) mapView.year=null;
@@ -543,13 +564,9 @@
   function renderControls() {
     renderPrice();
     quickPick?.render(state);
-    for (const [name,selection] of [['province',state.provinces],['decile',state.deciles]]) {
-      $('split-'+name).hidden=isMap() || selection.length<2 || state.split===name;
-      $('split-'+name).textContent=(name==='province'?'مقایسهٔ استان‌ها':'مقایسهٔ دهک‌ها')+
-        (state.items.length>1 && canCombine(state.items,state.metric)?' با جمع اقلام':'');
-    }
     const groupLabel=state.items.length>1 && state.items.length<=100 && canCombine(state.items,state.metric);
     for (const option of $('compare').options) {
+      option.disabled=Boolean(validateSelection(state.items,option.value,state.metric)) && option.value!==state.split;
       option.textContent=labels.split[option.value]+(groupLabel && !['item','none'].includes(option.value)?' · جمع اقلام':'');
     }
     $('basketCoverage').hidden=!isItemBasket();
@@ -558,7 +575,7 @@
     coverage();
     $('compare').value=state.split;
     press('decile',state.deciles);
-    $('deciles').querySelector('.clear').disabled=!state.deciles.length;
+    $('deciles').querySelector('.clear').setAttribute('aria-pressed',!state.deciles.length);
     press('areas',state.areas.length===2?'all':state.areas[0]);
     press('metric',state.metric);
     press('basis',state.basis);
@@ -573,8 +590,82 @@
     $('changingBasket').hidden=state.coverage!=='available'||shownIds().length<2||(!isMap()&&state.split==='item');
     $('basis').hidden=state.metric==='share';
     $('start').value=state.years[0];$('end').value=state.years.at(-1);
-    $('length').textContent=count(state.years.length)+' سال';
     press('year',state.years);
+    updatePeriod();
+    recap();
+  }
+  function itemCaption(){
+    const n=state.items.length;
+    return n ? (chooser.nameFor(state.items)||byId.get(state.items[0]).label)+(n>1?' · '+count(n)+' قلم':'') : 'انتخاب شاخص و کالا';
+  }
+  function period(last){
+    if(last==='fill') return catalog.years.filter(y=>y>=state.years[0]&&y<=state.years.at(-1));
+    if(last==='all') return [...catalog.years];
+    const items=shownItems();
+    return catalog.years.filter(y=>items.every(x=>x.first<=y&&x.last>=y)).slice(-Number(last));
+  }
+  function updatePeriod(){
+    const chosen=shownItems();
+    const gaps=catalog.years.filter(y=>chosen.some(x=>x.first>y||x.last<y));
+    for(const id of ['start','end']){
+      for(const o of $(id).options){
+        o.textContent=fa(o.value)+(gaps.includes(+o.value)?' *':'');
+        o.title=gaps.includes(+o.value)?'پوشش بعضی اقلام ناقص است':'';
+      }
+    }
+    $('length').textContent=count(state.years.length)+' سال'+(gaps.length?' · * پوشش ناقص':'');
+    for(const b of document.querySelectorAll('#years [data-last]')){
+      const key=b.dataset.last, ys=period(key);
+      if(key==='fill'){
+        b.hidden=ys.length===state.years.length;
+        continue;
+      }
+      b.disabled=!ys.length;
+      b.textContent=key==='all'?'همه':count(+key)+' سال آخر';
+      b.hidden=key!=='all'&&ys.length<+key;
+      b.title=ys.length?ranges(ys):'سال مشترک وجود ندارد';
+      b.setAttribute('aria-label',b.textContent+'، '+b.title);
+      b.setAttribute('aria-pressed',String(ys.join()===state.years.join()));
+    }
+    const affected=state.years.filter(y=>gaps.includes(y));
+    $('affectedYears').textContent=affected.length?'پوشش ناقص در '+ranges(affected)+'، ترکیب سبد ممکن است تغییر کند.':'همهٔ اقلام دورهٔ انتخابی را پوشش می‌دهند.';
+    $('moreCount').textContent=state.coverage==='available'?' · ۱ شرط فعال':'';
+    const recent=period(10);
+    $('mapDecade').title=recent.length?ranges(recent):'بدون سال مشترک';
+    $('mapDecade').textContent=recent.length ? ranges(recent) : '۱۰ سال اخیر';
+    $('mapDecade').setAttribute('aria-label','سال‌های اخیر نقشه، '+$('mapDecade').title);
+  }
+  function recap(){
+    if(!chooser||!window.filterRecap)return;
+    const def=preset(), [ys,area,geo,dec]=scope();
+    const clear=(key,extra)=>()=>{state[key]=def[key];extra?.();change(0);};
+    const lines=[
+      {label:itemCaption(),target:'#itemsInput',active:state.items.join()!==def.items.join()},
+      {label:labels.metric[state.metric],target:'#measure [aria-pressed=true]',active:state.metric!==def.metric},
+      {label:ys,target:'#start',active:state.years.join()!==def.years.join()},
+      {label:state.provinces.length>2?count(state.provinces.length)+' استان':geo,target:'#provincesInput',
+        active:!!state.provinces.length,clear:state.provinces.length?clear('provinces'):undefined},
+      {label:area,target:'#areas [aria-pressed=true]',active:state.areas.length===1,clear:state.areas.length===1?clear('areas'):undefined},
+      {label:dec,target:'#deciles .dec-grid button',active:!!state.deciles.length,clear:state.deciles.length?clear('deciles',()=>mapView.decile=null):undefined}
+    ];
+    if(state.metric!=='share')lines.push({label:labels.basis[state.basis],target:'#basis [aria-pressed=true]',active:state.basis!==def.basis});
+    if(state.metric==='cost')lines.push({label:activePrice()?'ثابت '+fa(state.price):'قیمت جاری',target:'#priceMode [aria-pressed=true]',active:!!activePrice()});
+    if(state.coverage==='available')lines.push({label:'کدهای موجود',target:()=>{$('trendMore').open=true;$('availableCodes').focus();},active:true,clear:()=>{delete state.coverage;change(0)}});
+    window.filterRecap('#showFilters',lines);
+  }
+  let undoTimer;
+  function remember(message){
+    const previous=structuredClone(state), map={...mapView}, priorOrigin=origin;
+    const undo=$('trendUndo');
+    clearTimeout(undoTimer);
+    undo.querySelector('span').textContent=message;
+    undo.querySelector('button').onclick=()=>{
+      state=previous;Object.assign(mapView,map);origin=priorOrigin;
+      undo.hidden=true;change(0);
+      ($('controls').classList.contains('open')?$('itemsInput'):$('showFilters')).focus({preventScroll:true});
+    };
+    undo.hidden=false;
+    undoTimer=setTimeout(()=>{undo.hidden=true},10000);
   }
   function scope() {
     return [
@@ -596,6 +687,7 @@
   function selectOnly(id) {
     if (!byId.has(id)) return;
     if (state.items.length===1 && state.items[0]===id && response) return;
+    remember('انتخاب قبلی جایگزین شد.');
     state.items=[id];
     mapView.item=null;
     if (validateSelection([id],state.split,state.metric)) {
@@ -740,7 +832,7 @@
         state.price=0;
         priceWarning='تعدیل تورم انجام نشد. مبالغ به قیمت جاری نمایش داده می‌شوند.';
         save();
-        renderPrice();
+        renderPrice();recap();
       }
     }
     if (shownIds().length===2 && shownIds().includes('c11211') && shownIds().includes('c11212'))
@@ -887,15 +979,17 @@
     setTimeout(()=>URL.revokeObjectURL(url),5000);
   }
   function reset() {
-    origin=null;
-    state=preset();
+    remember('دامنه بازنشانی شد.');
+    const {style,split}=state;
+    state={...preset(),style,split};
     mapView.item=mapView.year=mapView.resume=mapView.decile=mapView.focus=null;
     mapView.restart=false;
     mapView.mode='level';
     priceWarning='';
     $('price').selectedIndex=0;
     document.querySelectorAll('.picker input').forEach(input=>{input.value='';});
-    document.querySelector('#years details').open=false;
+    $('yearPicks').open=false;
+    $('itemDetailsPanel').open=false;
     change(0);
   }
   const narrowFilters=matchMedia('(max-width:870px)');
@@ -908,6 +1002,7 @@
   function events() {
     window.addEventListener('scroll',()=>{if(scrollY<=0)releaseViewport()},{passive:true});
     window.addEventListener('resize',releaseViewport);
+    window.addEventListener('DOMContentLoaded',recap,{once:true});
     $('availableCodes').onchange=e=>{
       if (e.target.checked) state.coverage='available';
       else delete state.coverage;
@@ -986,27 +1081,17 @@
     };
     $('csv').onclick=csv;
     $('reset').onclick=reset;
-    $('filterSections').onclick=event=>{
-      const active=event.target.closest('button');
-      if(!active || active.getAttribute('aria-pressed')==='true')return;
-      holdViewport();
-      for(const button of $('filterSections').children){
-        button.setAttribute('aria-pressed',String(button===active));
-        $(button.getAttribute('aria-controls')).hidden=button!==active;
-      }
-    };
     filters(!narrowFilters.matches);
     narrowFilters.addEventListener('change',()=>filters(!narrowFilters.matches));
     $('controls').addEventListener('keydown',e=>{
-      if(e.key==='Escape'&&narrowFilters.matches&&!e.defaultPrevented){
+      if(e.key==='Escape'&&!e.defaultPrevented){
         filters(false);$('showFilters').focus({preventScroll:true});
       }
     });
     $('showFilters').onclick=()=>filters(!$('controls').classList.contains('open'));
     $('seeResult').onclick=()=>{
       filters(false);
-      $('chartTitle').focus({preventScroll:true});
-      $('chartTitle').scrollIntoView({block:'start'});
+      $('showFilters').focus({preventScroll:true});
     };
   }
   async function start() {

@@ -73,20 +73,23 @@
       <aside id="comboFilters" aria-labelledby="comboFilterTitle">
         <div class="ca-row ca-between ca-filter-head">
           <h2 id="comboFilterTitle">فیلترها</h2>
-          <button id="patternJump" aria-controls="patterns" hidden>الگوی تغییر ↓</button>
-          <button id="resetAll" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><use href="/report-icons.svg?v=sidebar1#refresh"/></svg>بازنشانی</button>
+
+          <button id="undoScope" hidden>برگردان</button>
         </div>
         <section class="ca-filter" aria-label="انتخاب داده‌ها">
           <div class="ca-row ca-section">
             <div class="ca-row" role="group" aria-label="نوع بررسی" id="modes">
               <button data-mode="none">روند و تفسیر</button>
               <button data-mode="cross">جست‌وجوی سراسری</button>
+              <button id="modeCompare" aria-controls="comparisonModes">مقایسه</button>
+              <button data-mode="theory">حالت‌های ممکن</button>
+            </div>
+            <div class="ca-row" role="group" id="comparisonModes" aria-label="روش مقایسه" hidden>
               <button data-mode="province">استان‌ها و نقشه</button>
               <button data-mode="decile">دهک‌ها</button>
               <button data-mode="area">شهر و روستا</button>
               <button data-mode="item">اقلام انتخابی</button>
               <button data-mode="all">کاوش همهٔ اقلام</button>
-              <button data-mode="theory">حالت‌های ممکن</button>
             </div>
           </div>
           <div class="ca-fields" id="comboFields">
@@ -100,8 +103,9 @@
             <label>قیمت‌ها<select id="prices"></select></label>
           </div>
         </section>
+        <p id="fieldAdvice" role="status" hidden></p>
         <section id="patterns" class="ca-panel" hidden aria-label="جست‌وجو بر پایهٔ جهت تغییر">
-          <div class="ca-row ca-between"><h2 id="dirTitle" tabindex="-1">جهت تغییر را مشخص کنید</h2><div class="ca-row"><button id="crossGo" class="primary">همین الگو در همهٔ کالاها، استان‌ها و دهک‌ها</button><button id="clearSigns">پاک کردن جهت‌ها</button></div></div>
+          <div class="ca-row ca-between"><h2 id="dirTitle" tabindex="-1">جهت تغییر را مشخص کنید</h2><div class="ca-row"><button id="crossGo" class="primary">همین الگو در جست‌وجوی سراسری</button><button id="clearSigns">پاک کردن شرط‌ها</button></div></div>
           <div id="signs" class="ca-fields"></div>
           <div class="ca-row ca-options" id="rankOptions">
             <label>مقایسه بر اساس <select id="sortMetric"></select></label>
@@ -112,14 +116,20 @@
             <button id="wholeScope" hidden>همهٔ کالاها، استان‌ها و دهک‌ها</button>
           </div>
           <div class="ca-row ca-options" id="theoryOptions" hidden>
-            <label><input id="equal" type="checkbox"> با ثبات دقیق</label>
+            <label><input id="equal" type="checkbox"> شامل برابری دقیق</label>
             <label>وضعیت <select id="validity"><option value="possible">حالت‌های ممکن</option><option value="impossible">حالت‌های ناسازگار</option><option value="both">همهٔ حالت‌ها</option></select></label>
-            <button id="searchMatches" class="primary">جست‌وجوی این الگو در کالاها</button>
+            <button id="searchMatches" class="primary">یافتن این الگو در اقلام کیلویی</button>
           </div>
         </section>
-        <button class="primary" id="showComboResult">مشاهدهٔ نتیجه</button>
+        <details class="filter-more" id="analysisMore"><summary>بیشتر</summary>
+          <button id="resetAll" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><use href="/report-icons.svg?v=sidebar1#refresh"/></svg>بازنشانی این نما</button>
+        </details>
+        <button id="discardDraft" hidden>انصراف از تغییرات</button>
+        <button class="primary" id="showComboResult">نمایش نتیجه</button>
       </aside>
       <div class="ca-output">
+        <div class="filter-recap" hidden></div>
+        <p id="draftNotice" role="status" hidden>تغییرات هنوز اعمال نشده‌اند. نتیجهٔ قبلی را می‌بینید.</p>
         <p class="ca-alert" id="info" role="status" hidden></p>
         <p id="filterMessage" role="status"></p>
         <p data-info>برای دیدن روند و تفسیر هر نتیجه، آن را انتخاب کنید.</p>
@@ -146,7 +156,7 @@
   </main>
   <dialog id="subset" aria-labelledby="subsetTitle">
     <div class="ca-row ca-between"><h2 id="subsetTitle"></h2><button id="cancelSubset">انصراف</button></div>
-    <div class="ca-row"><button id="allSubset">همه</button><button id="clearSubset">پاک کردن</button><button id="lower">دهک‌های ۱ تا ۷</button><input id="geoSearch" type="search" aria-label="جست‌وجوی استان" placeholder="جست‌وجوی استان"></div>
+    <div class="ca-row"><button id="allSubset">همه</button><button id="clearSubset">پاک کردن انتخاب</button><input id="geoSearch" type="search" aria-label="جست‌وجوی استان" placeholder="جست‌وجوی استان"></div>
     <div id="subsetList"></div>
     <div class="ca-row ca-between"><span id="subsetCount"></span><button class="primary" id="saveSubset">اعمال انتخاب</button></div>
   </dialog>

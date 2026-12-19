@@ -63,9 +63,34 @@ td[colspan]{color:var(--muted);font-size:.8rem}
 #tables [data-rate]{padding:0;min-height:30px;display:inline;white-space:normal;text-align:end}
 #rateMeaning{font-size:13px;align-self:start;padding:0 3px;min-height:32px}
 #rateNote{padding:8px 12px;border-inline-start:3px solid var(--green);background:var(--pale);color:var(--ink)}
-#rateFilters #compare{color:var(--green);background:transparent;text-decoration:underline;text-underline-offset:4px;padding:0}
 #tables #annual button{min-height:31px}
 #tables #annual td{padding-block:4px}
 .desk-main #tables .panel>.bar{position:static}
 #tables table{border-collapse:separate;border-spacing:0}
 #tables thead th:has(button[aria-expanded=true]){background:var(--pale)}
+
+#tables #compare{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px}
+#returnSource:not([hidden]){margin-inline-start:auto;line-height:1.55}
+#tables .month-heading #year{min-width:0;width:99px;height:42px}
+#annual button:after{content:"‹";margin-inline-start:6px}
+#annual button:hover{background:var(--pale)}
+#annual button[aria-pressed=true]:hover{background:var(--night-action,var(--green))}
+@media(max-width:720px){
+  .desk-head:has(#inflationTitle) #returnSource:not([hidden]){
+    max-width:32%;min-width:0;display:flex;align-items:center;line-height:1.55
+  }
+  #tables .month-heading #year{width:84px;font-size:14px}
+}
+@media(max-width:520px){
+  main .desk-head:has(#inflationTitle) #periodTabs button{width:44px}
+  main .desk-head:has(#inflationTitle) #periodTabs span{display:none}
+  .desk-head:has(#inflationTitle) #returnSource:not([hidden]){max-width:42%;font-size:13px}
+}
+@media(max-width:370px){
+  #tables .month-heading #year{width:76px;padding-inline:5px}
+  #tables .month-heading h2{font-size:.9rem}
+}
+@media(max-width:480px){
+  #tables .month-heading{column-gap:9px}
+  #tables .month-heading #year{width:78px;margin-inline-start:5px}
+}

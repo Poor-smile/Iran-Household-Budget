@@ -351,3 +351,24 @@ main .desk-tune[aria-expanded=true],.desk-head #showFilters[aria-expanded=true]{
 }
 .composition .head .options button{display:inline-flex;align-items:center;gap:5px}
 @media(max-width:540px){.composition .head .options button{padding-inline:6px;gap:3px}.composition .head .options svg.desk-icon{width:15px;height:15px}.composition .head h3{font-size:.82rem}}
+
+/* Editable selection strip. Keep the title button's geometry stable. */
+:root{--fr-ink:var(--night-text,#183c40);--fr-accent:var(--night-accent,#00645b);--fr-bg:var(--night-surface,#fff);--fr-soft:var(--night-raised,#eaf5f2);--fr-line:var(--night-line,#cddcda)}
+.filter-recap[hidden]{display:none!important}
+.filter-recap{display:flex;align-items:center;gap:6px;max-width:100%;min-width:0;box-sizing:border-box;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:2px 1px 5px;flex:none;min-height:40px}
+.filter-chip{display:inline-flex;flex:none;align-items:stretch;border:1px solid var(--fr-line);background:var(--fr-bg);border-radius:9px;overflow:hidden}
+.filter-chip.changed{background:var(--fr-soft);border-color:color-mix(in srgb,var(--fr-accent) 32%,var(--fr-bg))}
+.filter-recap .filter-chip button{font:inherit;font-weight:600;font-size:.81rem;line-height:1.55;min-width:32px;min-height:32px;padding:4px 10px;max-width:min(65vw,310px);display:block;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:none;border-radius:0;color:var(--fr-ink);background:transparent;cursor:pointer}
+.filter-recap .changed button{color:var(--fr-accent)}
+.filter-recap .filter-chip button+button{font-size:1.1rem;line-height:1;text-align:center;padding:1px;border-inline-start:1px solid var(--fr-line)}
+.filter-recap .filter-chip button:hover{background:color-mix(in srgb,var(--fr-accent) 12%,transparent)}
+.filter-recap .filter-chip button:focus-visible{outline:2px solid var(--fr-accent);outline-offset:-3px}
+button[data-filter-count]{position:relative;overflow:visible}
+button[data-filter-count]::after,#familyToggle.filtered[data-filter-count]::after{content:attr(data-filter-count);position:absolute;inset:auto;top:-3px;inset-inline-start:-3px;box-sizing:border-box;display:grid;place-items:center;min-width:18px;height:18px;width:auto;padding:0 3px;border-radius:10px;border:1px solid var(--fr-bg);background:var(--fr-accent);color:var(--fr-bg);font:700 11px/1 Vazirmatn,sans-serif;pointer-events:none}
+details.filter-more{border-block-start:1px solid var(--fr-line);padding-block:3px}
+details.filter-more>summary{cursor:pointer;color:var(--fr-accent);font-weight:650;font-size:.88rem;min-height:40px;line-height:40px}
+.filter-segments{display:flex;align-items:stretch;gap:4px;flex-wrap:wrap}
+.filter-segments>button{flex:1;min-width:0;min-height:39px;border:1px solid var(--fr-line);border-radius:8px;cursor:pointer;padding:4px;background:var(--fr-bg);color:var(--fr-ink);font:inherit;font-size:.86rem}
+.filter-segments>button[aria-pressed=true]{border-color:var(--fr-accent);background:var(--fr-soft);color:var(--fr-accent);font-weight:750;box-shadow:inset 0 0 0 1px var(--fr-accent)}
+@media(max-width:870px){.filter-recap .filter-chip button{min-height:38px;min-width:38px}.filter-segments>button{min-height:42px}}
+@media(prefers-reduced-motion:no-preference){.filter-recap:not([hidden]){animation:recap-show .16s ease-out}@keyframes recap-show{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}}

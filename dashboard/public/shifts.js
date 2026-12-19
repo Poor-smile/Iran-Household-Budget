@@ -27,6 +27,7 @@
   const places={all:'شهر و روستا',Urban:'شهری',Rural:'روستایی'};
   const finite=Number.isFinite;
   let cat,byId,model,subs,validate,picker,state,editing,active,request,visible=[],found=[],ready=false,grid;
+  let fields,draft,undo;
   const ids=x=>x.length?x.join(','):'all';
   const income=items=>byId.get(items[0]).kind==='income';
   const kg=items=>items.every(k=>byId.get(k).unit==='kg');
@@ -144,6 +145,38 @@
     if(/^-?[01],-?[01]$/.test(p.get('pattern')))s.pattern=p.get('pattern').split(',').map(Number);
     return s;
   }
+  function closeFilters(){
+    showFilters(false);$('shTune').focus({preventScroll:true});
+  }
+  function summary(){
+    const s=state,o=s.scan,d=defaults(),entries=[];
+    const add=(label,target,active=false,clear)=>entries.push({label,target,active,clear});
+    for(const k of ['a','b'])add((k==='a'?'اول، ':'دوم، ')+name(s[k])+(s[k].length>1?' · '+fmt(s[k].length)+' قلم':''),k==='a'?'#pickA':'#pickB',!same(s[k],d[k]));
+    add(metricName(),'#metrics [aria-pressed=true]',s.metric!==d.metric);
+    add(fa(s.from)+' تا '+fa(s.to),'#from',s.from!==d.from||s.to!==d.to);
+    if(!s.grid)for(const k of ['provinces','deciles']){
+      const active=!!s[k].length;
+      add(scope(k),'#'+k+'Btn',active,active?()=>{s[k]=[];refresh()}:null);
+    }
+    add(places[s.areas],'[data-field=areas] [aria-pressed=true]',s.areas!=='all');
+    if([3,4].includes(s.metric))add(s.basis==='person'?'هر نفر':'هر خانوار','[data-field=basis] [aria-pressed=true]',s.basis!==d.basis);
+    if(s.metric>=4)add(s.price?'ثابت '+fa(s.price):'قیمت جاری','[data-field=prices] [aria-pressed=true]',s.price!==d.price);
+    if(s.pane==='annual'){
+      add(s.pattern.map((v,i)=>(i?'دوم ':'اول ')+['کاهش','ثبات','افزایش'][v+1]).join('، '),'#shAnnual button[aria-pressed=true]',s.pattern.join()!==d.pattern.join());
+    }
+    if(s.grid){
+      add($('sgMatch').selectedOptions[0].text,'[data-field=sgMatch] [aria-pressed=true]',o.match!==d.scan.match);
+      add(o.decile==='all'?'همهٔ دهک‌ها':'دهک '+fa(o.decile),'[data-field=sgDecile] [aria-pressed=true]',o.decile!=='all',o.decile==='all'?null:()=>$('sgAll').click());
+      if(s.pane==='rank'&&o.province)add(subs.provinces.get(o.province),'#sgProvince',true,()=>{$('sgProvince').value='';$('sgProvince').dispatchEvent(new Event('change'))});
+      if(o.safe)add('بدون نمونه‌های کوچک','#sgSafe',true,()=>$('sgSafe').click());
+    }else if(s.pane==='discover'){
+      add($('direction').selectedOptions[0].text,'#direction',s.direction!==d.direction);
+      add($('group').selectedOptions[0].text,'#group',s.group!==d.group);
+      if(s.word)add(s.word,'#word',true,()=>{$('word').value='';$('word').dispatchEvent(new Event('input'))});
+      if(s.safe)add('بدون نمونه‌های کوچک','#safe',false,()=>$('safe').click());
+    }
+    window.filterRecap?.('#shTune',entries);
+  }
   function save(){
     const s=state;
     const area=s.grid?(s.pane==='rank'&&s.scan.province?subs.provinces.get(s.scan.province):'همهٔ استان‌ها'):scope('provinces');
@@ -162,8 +195,8 @@
     history.replaceState(history.state,'','?'+key);
     const annual={year:s.to,base:s.from,area:s.areas,price:s.price};
     if(s.grid){
-      base.provinces=s.scan.province||'all';base.deciles=s.scan.decile;
-      if(s.scan.province)annual.province=s.scan.province;
+      base.provinces=s.pane==='rank'&&s.scan.province?s.scan.province:'all';base.deciles=s.scan.decile;
+      if(s.pane==='rank'&&s.scan.province)annual.province=s.scan.province;
       if(s.scan.decile!=='all')annual.decile=s.scan.decile;
     }else{
       if(s.provinces.length===1)annual.province=s.provinces[0];
@@ -172,9 +205,15 @@
     window.AnalysisNav.syncShifts({query:key,combined:query({...base,mode:'none'}),annualQuery:query(annual),year:s.price||s.to,
       trendQuery:query({...base,split:'none',metric:s.metric===3?'quantity':s.metric===2?'share':'cost',style:'line'})});
     $('copy').disabled=false;
+    $('sgSafe').parentElement.hidden=!s.grid;
+    $('safe').parentElement.hidden=s.grid||s.pane!=='discover';
+    $('sgMode').parentElement.hidden=s.pane!=='map';
+    $('sgAxis').parentElement.hidden=s.pane!=='rank'&&!(s.pane==='map'&&s.scan.mode==='intensity');
+    draft.paint();summary();
   }
   function controls(){
     const s=state;
+    $('discardDraft').textContent='انصراف از تغییرات';$('discardDraft').onclick=()=>{draft.clear();controls()};
     if(s.price&&!window.Inflation.years.includes(s.price)){s.price=0;message('شاخص قیمت دریافت نشد. قیمت‌ها جاری‌اند.')}
     for(const k of ['from','to','areas','basis','word','direction','group'])$(k).value=s[k];
     for(const opt of $('from').options)opt.disabled=+opt.value>=s.to;
@@ -202,7 +241,9 @@
     else if(!share)issues.push('سهم مبلغ ناخالص از جمع خالص تعریف نشده است.');
     $('coverageAlert').textContent=s.to===1404&&[...s.a,...s.b].some(k=>byId.get(k).last<1404)?
       '۱۴۰۴ فقط خلاصه دارد. برای ریزاقلام سال پایان را به ۱۴۰۳ تغییر دهید.':'';
-    if(!physical&&[3,5].includes(s.metric)||!share&&s.metric===2)s.metric=4;
+    if(!physical&&[3,5].includes(s.metric)||!share&&s.metric===2){
+      s.metric=4;message('سنجهٔ پیشین با ترکیب این دو سبد سازگار نیست. مبلغ نمایش داده شد.');
+    }
     if(s.metric===3)issues.push('مقدار به کیلوگرم است و با تورم تعدیل نمی‌شود.');
     if(s.metric===2)issues.push('سهم از نسبت جمع‌ها به دست می‌آید و تعدیل نمی‌شود.');
     $('prices').disabled=s.metric<4;
@@ -219,10 +260,16 @@
       const m=+bt.dataset.m;
       bt.disabled=m===2?!share:m!==4&&!physical;
       bt.setAttribute('aria-pressed',String(m===s.metric));
-      if(m===2)bt.textContent=income(s.a)&&!different?'سهم درآمد':'سهم';
+      if(m===2)bt.textContent=income(s.a)&&!different?'سهم درآمد':'سهم هزینه';
+      bt.title=bt.disabled?(m===2?'مخرج سهم دو سبد باید سازگار باشد.':'هر دو سبد باید کیلویی باشند.'):m===5?'مبلغ سبد تقسیم بر مقدار به کیلوگرم':bt.textContent;
     }
     $('order').querySelector('[value=rate]').disabled=s.metric===2;
     if(s.metric===2&&s.order==='rate')s.order='size';
+    for(const option of $('group').options){
+      option.disabled=[3,5].includes(s.metric)&&['income','group'].includes(option.value)
+        ||s.metric===2&&(income(s.a)?['item','group'].includes(option.value):option.value==='income');
+    }
+    if($('group').selectedOptions[0]?.disabled)s.group=$('group').value='all';
     $('order').value=s.order;
     save();
   }
@@ -334,7 +381,8 @@
     box.textContent='دریافت داده ممکن نشد. '+err.message+' ';
     const b=document.createElement('button');b.textContent='تلاش دوباره';b.onclick=()=>refresh();box.append(b);
   }
-  async function refresh(focus=false,retain=false){
+  async function refresh(focus=false,retain=false,submit=false){
+    fields.status(submit?'pending':draft.dirty()?'dirty':'');
     paneFade?.cancel();
     request?.abort();request=new AbortController();
     const {signal}=request,s=state;
@@ -352,9 +400,12 @@
       $('progress').textContent='بررسی هر دو سبد در همهٔ استان‌ها و دهک‌ها…';
       try{
         await grid.load(s,signal);
-        if(!signal.aborted){$('gridFilters').inert=false;$('progress').textContent=''}
+        if(!signal.aborted){
+          $('gridFilters').inert=false;$('progress').textContent='';
+          if(submit){fields.status('');closeFilters()}
+        }
       }catch(err){
-        if(!signal.aborted){$('sgArea').hidden=true;retry($('progress'),err)}
+        if(!signal.aborted){$('sgArea').hidden=true;fields.status('');retry($('progress'),err);if(submit){showFilters(true);$('discardDraft').hidden=false;$('discardDraft').textContent='تلاش دوباره';$('discardDraft').onclick=()=>refresh(false,false,true)}}
       }
       return;
     }
@@ -404,7 +455,7 @@
     grid=window.ShiftsGrid.create({model,subs,save,setPane,change,metricName,units,places,name,fmt,fa,esc,signed,magnitude,
       detail(row){
         history.pushState({fromGrid:true},'',location.href);
-        state.grid=false;state.provinces=[row.province];state.deciles=[row.decile];
+        draft.clear();state.grid=false;state.provinces=[row.province];state.deciles=[row.decile];
           state.pattern=[row.a,row.b].map(x=>Math.sign(x.d??0));
         message();refresh(true);
       }
@@ -413,10 +464,16 @@
       const on=id==='sgGo';
       if(on===state.grid)return;
       if(on&&history.state?.fromGrid){if(mobile.matches)showFilters(false);history.back();return}
-      history.pushState(null,'',location.href);state.grid=on;message();refresh(false,true);
+      draft.clear();history.pushState(null,'',location.href);state.grid=on;message();refresh(false,true);
     };
     const splits={none:'یک سبد',item:'هر قلم',province:'استان',decile:'دهک',area:'شهر و روستا'};
     picker=window.CategoryPicker({catalog:cat,byId,search,normalize:norm,metadata,esc,count:fmt,options,splits,apply({items}){
+      if(state.grid){
+        const id=editing==='a'?'pickA':'pickB';
+        draft.stage(editing,items,same(items,state[editing])?items:null);
+        $(id).querySelector('strong').textContent=name(items);
+        return;
+      }
       state[editing]=items;
       if(editing==='a'){state.group=income(items)?'income':kg(items)?'item':'all';state.word=''}
       message();refresh();
@@ -424,21 +481,32 @@
     for(const k of ['a','b'])$(k==='a'?'pickA':'pickB').onclick=()=>{
       editing=k;
       $('catTitle').textContent=k==='a'?'انتخاب سبد اول':'انتخاب سبد دوم';
-      picker.open({items:state[k],years:years(),metric:'cost',split:'none',aggregateOnly:true,
-        extraCheck:selected=>model.overlap(selected,state[k==='a'?'b':'a'])?'این سبد با سبد دیگر قلم مشترک دارد. مورد مشترک را بردارید.':''});
+      picker.open({items:draft.get(k)||state[k],years:years(),metric:'cost',split:'none',aggregateOnly:true,
+        extraCheck:selected=>model.overlap(selected,draft.get(k==='a'?'b':'a')||state[k==='a'?'b':'a'])?'این سبد با سبد دیگر قلم مشترک دارد. مورد مشترک را بردارید.':''});
     };
     for(const y of cat.years){
-      $('from').add(new Option(fa(y),y));$('to').add(new Option(fa(y),y));
+      $('from').add(new Option(fa(y),y));$('to').add(new Option(fa(y)+(+y===1404?' · خلاصه':''),y));
     }
     for(const y of [...window.Inflation.years].sort((a,b)=>b-a))$('prices').add(new Option('ثابت '+fa(y),y));
     $('prices').add(new Option('جاری','0'));
-    for(const k of ['areas','basis','from','to','prices'])$(k).onchange=e=>{
-      state[k==='prices'?'price':k]=['areas','basis'].includes(k)?e.target.value:+e.target.value;
-      message();refresh();
-    };
+    fields=window.basketFields('shPanel','shDone');
+    fields.segment('sgMatch',['هر دو حالت','اول ↑ دوم ↓','اول ↓ دوم ↑']);
+    fields.segment('sgDecile',['همه',...Array.from({length:10},(_,i)=>fmt(i+1))]);
+    fields.segment('sgAxis');fields.segment('sgMode');
+    const more=$('analysisMore');
+    more.prepend($('safe').parentElement,$('sgSafe').parentElement);more.prepend(more.querySelector('summary'));
+    draft=fields.watch(()=>state.grid?state:null,(changes,submit)=>{
+      Object.assign(state,changes);
+      message();refresh(false,false,submit);
+    });
+    $('discardDraft').onclick=()=>{draft.clear();controls()};
+    $('undoScope').onclick=()=>{draft.clear();state=undo;undo=null;$('undoScope').hidden=true;refresh(false,true)};
+    const checkpoint=()=>{undo=structuredClone(state);$('undoScope').hidden=false;draft.clear()};
     for(const k of Object.keys(subs))$(k+'Btn').onclick=()=>window.openBasketSubset(k,{state,subs,fmt,norm,esc,refresh});
     $('cancelSubset').onclick=()=>$('subset').close();
     $('swap').onclick=()=>{
+      if(draft.dirty()){ $('discardDraft').focus();return }
+      checkpoint();
       [state.a,state.b]=[state.b,state.a];state.pattern.reverse();
       if(state.grid){
         state.scan.match=({rise:'fall',fall:'rise',opposite:'opposite'})[state.scan.match];
@@ -446,9 +514,16 @@
       }
       state.group=income(state.a)?'income':kg(state.a)?'item':'all';state.word='';message();refresh();
     };
-    $('reset').onclick=()=>{state={...defaults(),grid:state.grid,provinces:[]};message();refresh()};
+    $('reset').onclick=()=>{
+      checkpoint();state={...defaults(),grid:state.grid,pane:state.pane,order:state.order};message();refresh();$('undoScope').focus();
+    };
     $('metrics').onclick=e=>{
       if(!e.target.dataset.m)return;
+      if(state.grid){
+        draft.stage('metric',+e.target.dataset.m,state.metric);
+        for(const b of $('metrics').children)b.setAttribute('aria-pressed',String(b===e.target));
+        return;
+      }
       state.metric=+e.target.dataset.m;message();refresh();
     };
     $('shAnnual').addEventListener('change',()=>{
@@ -496,12 +571,10 @@
     document.addEventListener('click',e=>{if(!output.contains(e.target))output.open=false});
     output.onfocusout=e=>{if(e.relatedTarget&&!output.contains(e.relatedTarget))output.open=false};
     $('shTune').onclick=()=>showFilters($('shPanel').hidden);
-    $('shDone').onclick=()=>{
-      showFilters(false);
-      $('shTune').focus({preventScroll:true});
-    };
+    $('shDone').onclick=()=>draft.dirty()?draft.apply():closeFilters();
+
     $('shPanel').addEventListener('keydown',e=>{
-      if(e.key==='Escape')$('shDone').click();
+      if(e.key==='Escape'&&!(e.target.type==='search'&&e.target.value))closeFilters();
     });
     for(const k of ['group','direction','order','word','safe']){
       $(k).addEventListener(k==='word'?'input':'change',()=>{
@@ -519,7 +592,7 @@
     const layout=()=>showFilters(!mobile.matches);
     mobile.addEventListener('change',layout);layout();
     function reload(){
-      message();
+      draft.clear();$('undoScope').hidden=true;message();
       try{state=restore()}catch(err){state=defaults();message(err.message+' وضعیت اولیه نمایش داده شد.')}
       refresh(false,true);
     }

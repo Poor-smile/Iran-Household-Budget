@@ -337,3 +337,47 @@ dialog p{margin-top:14px}
  #plot:has(.pair-endpoints)>div:last-child{padding-block:3px!important;gap:3px!important}
  #plot .period-comparison:has(.pair-endpoints){padding:3px 0!important;line-height:1.5!important}
 }
+
+/* One continuous scope. The chart owns its breakdown and map choice. */
+#trendPrimary,#trendPrimary section{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#trendPrimary section{border-bottom:1px solid var(--line);padding-bottom:10px}
+#trendPrimary :is(.field-title,.hint){line-height:1.55}
+#trendPrimary .dec-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#trendPrimary .dec-grid button,#trendPrimary .seg button{min-height:36px}
+#trendPrimary .presets{gap:4px;margin-top:5px}
+#trendPrimary .presets button{font-size:.77rem;padding-inline:3px}
+#trendPrimary [aria-pressed=true].clear,#trendPrimary .presets [aria-pressed=true]{background:var(--night-soft,#def2eb);color:var(--night-accent,#065e4f)}
+#trendPrimary #itemsInput{display:flex;gap:8px;min-width:0}
+#itemsInput svg{flex:none}
+#itemCaption{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#trendPrimary :is(#yearPicks,#itemDetailsPanel)>summary,#trendMore summary{font-size:.8rem;color:var(--green);padding-block:5px;cursor:pointer}
+#yearPicks .years-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#trendPrimary #indicators .chips{max-height:160px}
+#trendPrimary .selected button:first-child{min-width:0}
+#trendPrimary .chips button{overflow-wrap:anywhere}
+#trendMore{margin-block:8px}
+#trendMore #basketCoverage{display:block;cursor:pointer;line-height:1.8}
+#trendMore #affectedYears{display:block}
+#controls .price-row{margin-block:8px}
+#trendUndo:not([hidden]){position:fixed;inset:auto 50% 80px auto;transform:translateX(50%);z-index:60;
+ display:flex;gap:12px;align-items:center;width:max-content;max-width:92vw;padding:4px 12px;color:var(--ink);
+ background:var(--night-surface,#fff);border:1px solid var(--line);box-shadow:0 6px 20px #0002;border-radius:10px;font-size:.84rem}
+#trendUndo button{color:var(--green);font-weight:700}
+.trend-context{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;margin-top:7px}
+.trend-context .toolbar{min-width:0;max-width:100%;margin:0}
+.trend-context .toolbar:not(:has(label:not([hidden]))){display:none}
+.trend-context .toolbar label{font-size:.8rem}
+.trend-context .toolbar select{min-width:0;max-width:min(53vw,220px);min-height:36px;font-size:.8rem}
+.trend-context #scope{margin-top:0}
+.output:has(>.filter-recap:not([hidden])) .trend-context #scope{display:none}
+@media(max-width:870px){
+ #trendPrimary :is(.dec-grid button,.seg button,.presets button){min-height:40px}
+ #trendPrimary .range select{min-height:40px;padding-inline-start:6px}
+ .trend-context .toolbar{width:100%}
+ .trend-context .toolbar label{width:100%;justify-content:space-between}
+ #trendPrimary .seg button{padding-inline:3px}
+}
+
+#trendUndo:not([hidden]){pointer-events:none}
+#trendUndo button{pointer-events:auto}
+#trendPrimary .presets [aria-pressed=true]{border-color:var(--green)}

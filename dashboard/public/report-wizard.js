@@ -100,9 +100,18 @@ function drawCatalog(){
  const q=norm($('find').value);
  const matches=reports.filter(t=>!q||(/^\d+$/.test(q)?t.id===Number(q):q.split(' ').every(w=>t.search.includes(w))));
  const list=matches.filter(t=>!$('available').checked||!t.reason);
- const showUnavailable=!list.length&&matches.length;
+ const showUnavailable=matches.some(t=>t.reason&&(!selected||t.family===selected));
  const shown=selected?list.filter(t=>t.family===selected):list;
  const caption=selected||'همهٔ گزارش‌ها';
+ const outside=!!(selected&&q&&list.length>shown.length);
+ $('searchEverywhere').hidden=$('removeCategory').hidden=!outside;
+ const dropQuery=()=>{$('titleQuery').value=$('find').value='';drawCatalog()};
+ window.filterRecap?.('#familyToggle',[
+   selected&&{label:selected,active:true,target:'#families [aria-pressed=true]',clear:()=>{selected='';drawCatalog()}},
+   q&&{label:'«'+$('find').value.trim()+'»',active:true,target:'#find',clear:dropQuery},
+   !$('available').checked&&{label:'شامل گزارش‌های غیرفعال',active:true,target:'#available',clear:()=>{$('available').checked=true;drawCatalog()}}
+ ]);
+
  $('seeReports').textContent=shown.length?'نمایش '+fa(shown.length)+' گزارش':'نمایش نتیجه';
  $('familyToggle').classList.toggle('filtered',!!(selected||q||!$('available').checked));
  $('families').innerHTML='<h2>دسته‌بندی</h2>'+[['','grid_view'],...families].map(([name,icon],idx)=>{
@@ -115,9 +124,9 @@ function drawCatalog(){
  $('cards').innerHTML=shown.map(t=>{
   const label=t.first===t.last?fa(t.first):fa(t.first+' تا '+t.last);
   const title='<span class="ctop"><span class="glyph">'+sym(t.icon)+'</span>'+(selected?'':'<span>'+esc(t.family)+'</span>')+'<small>شمارهٔ '+fa(t.id)+'</small></span><strong>'+esc(t.title)+'</strong><span class="desc">'+esc(t.question)+'</span>';
-  return t.reason?'<article class="card gap">'+title+'<details><summary>دادهٔ مورد نیاز</summary>'+esc(t.reason)+'</details></article>':
+  return t.reason?'<article class="card gap">'+title+'<details><summary>دادهٔ ناکافی · چه چیزی لازم است؟</summary>'+esc(t.reason)+'</details></article>':
    '<button class="card" data-id="'+t.id+'">'+title+'<span class="bottom"><span>'+sym('date_range')+label+'</span><b>انتخاب '+sym('arrow_back')+'</b></span></button>';
- }).join('')||(showUnavailable?'<div class="empty"><h3>برای این عنوان‌ها هنوز دادهٔ کافی نداریم</h3><button id="explain" class="outline">نمایش علت و دادهٔ مورد نیاز</button></div>':'<div class="empty"><h3>گزارشی با این مشخصات پیدا نشد</h3><button class="outline" id="reset">نمایش همهٔ گزارش‌ها</button></div>');
+ }).join('')||(showUnavailable?'<div class="empty"><h3>برای این عنوان‌ها هنوز دادهٔ کافی نداریم</h3><button id="explain" class="outline">نمایش علت و دادهٔ مورد نیاز</button></div>':'<div class="empty"><h3>گزارشی با این مشخصات پیدا نشد</h3>'+(q?'<button class="outline" id="removeQuery">پاک‌کردن عبارت</button>':'')+'<button class="outline" id="reset">بازنشانی فهرست</button></div>');
 }
 function chooseFamily(name){
  selected=name;
@@ -146,7 +155,7 @@ function details(t,a){
    rows.push(['الگو',[...n].map((x,i)=>x==='*'?'':names[i]+' '+({'+':'افزایشی','-':'کاهشی','0':'ثابت'})[x]).filter(Boolean).join('، ')]);
   }else if(k==='group')rows.push(['گروه',info.groups[n]]);
   else if(k==='month')rows.push(['ماه مرجع','فروردین اردیبهشت خرداد تیر مرداد شهریور مهر آبان آذر دی بهمن اسفند'.split(' ')[n-1]]);
-  else rows.push([{threshold:'حد سهم',payment:'هر پرداخت',rounds:'نوبت در سال',shock:'تغییر قیمت'}[k],
+  else rows.push([{threshold:'حد سهم',payment:t.id===131?'مبلغ سال مبنا':'هر پرداخت',rounds:'نوبت در سال',shock:'تغییر قیمت'}[k],
    n===''?'وارد کنید':Number(n).toLocaleString('fa-IR',{maximumFractionDigits:12})+({payment:' تومان',rounds:''}[k]??' درصد')]);
  }
  return rows;
@@ -168,6 +177,11 @@ function update(){
  const problem=eligibility()||WizardControls.error(r,v,steps[step]==='review'?'general':steps[step])||
    (steps[step]==='review'&&steps.includes('special')?WizardControls.error(r,v,'special'):'');
  $('details').innerHTML=dl(details(r,v));
+ if($('reviewChoices').getAttribute('aria-expanded')==='false'){
+  const scope=details(r,v).slice(0,2).map(row=>row[1]).join(' · ');
+  $('reviewChoices').textContent='مرور انتخاب‌ها · '+scope;
+ }
+
  $('feedback').removeAttribute('data-checking');
  $('feedback').textContent=problem||'';
  if(r.id===95){
@@ -193,7 +207,8 @@ function mount(){
  $('requires').open=final;
  if(final){
   $('fields').innerHTML='<h2>پیش از ثبت</h2><p>محدوده و شرایط گزارش را مرور کنید.</p>'+
-    dl(details(r,v))+'<p data-info class="hint">پس از ساخت، فایل PDF را از «دانلودهای من» بگیرید. قلم فارسی در فایل تعبیه شده و نیازی به نصب ندارد.</p>';
+    dl(details(r,v))+'<div class="edit-review">'+steps.slice(0,-1).map((s,i)=>'<button type="button" class="link" data-revise="'+i+'">ویرایش '+captions[s]+'</button>').join('')+'</div><p data-info class="hint">پس از ساخت، فایل PDF را از «دانلودهای من» بگیرید. قلم فارسی در فایل تعبیه شده و نیازی به نصب ندارد.</p>';
+  $('fields').querySelectorAll('[data-revise]').forEach(b=>b.onclick=()=>{if(!busy)move(+b.dataset.revise)});
  }else WizardControls.mount($('fields'),r,cat,info,v,update,stage);
  window.revealPanel($('fields'));
  update();
@@ -330,7 +345,7 @@ function init(){
  $('reviewChoices').onclick=()=>{
    const btn=$('reviewChoices'),open=btn.getAttribute('aria-expanded')!=='true';
    btn.setAttribute('aria-expanded',String(open));
-   btn.textContent=open?'بستن خلاصه':'مرور انتخاب‌ها';
+   btn.textContent=open?'بستن خلاصه':'مرور انتخاب‌ها · '+details(r,v).slice(0,2).map(row=>row[1]).join(' · ');
  };
  reports=info.reports;byId=new Map(reports.map(t=>[t.id,t]));items=new Map(cat.items.map(t=>[t.id,t]));
  families=new Map(reports.map(t=>[t.family,t.familyIcon]));
@@ -339,9 +354,11 @@ function init(){
  }
  $('subtitle').textContent=fa(reports.length)+' عنوان در '+fa(families.size)+' دسته، '+fa(info.supported.length)+' گزارش قابل دریافت به‌صورت PDF';
  $('more').onclick=$('choose').onclick=()=>route('');
- $('find').oninput=()=>{selected='';drawCatalog()};
+ $('find').oninput=()=>{$('titleQuery').value=$('find').value;drawCatalog()};
+ $('removeCategory').onclick=()=>{selected='';drawCatalog();$('find').focus()};
+ $('searchEverywhere').onclick=()=>{selected='';drawCatalog();$('heading').focus()};
  $('quickSearch').onclick=()=>quickSearch($('titleSearch').hidden);
- $('titleQuery').oninput=e=>{$('find').value=e.target.value;selected='';drawCatalog()};
+ $('titleQuery').oninput=e=>{$('find').value=e.target.value;drawCatalog()};
  $('titleQuery').onkeydown=e=>{
   if(e.isComposing||!['Escape','Enter'].includes(e.key))return;
   e.preventDefault();quickSearch(false);
@@ -350,16 +367,16 @@ function init(){
  $('available').onchange=drawCatalog;
  $('seeReports').onclick=()=>{filters(false);$('heading').focus({preventScroll:true})};
  $('reportFilters').onkeydown=e=>{
-  if(!compact.matches)return;
   if(e.key==='Escape'){e.preventDefault();filters(false,true)}
-  else if(e.key==='Enter'&&e.target===$('find')&&!e.isComposing){e.preventDefault();$('seeReports').click()}
+  else if(compact.matches&&e.key==='Enter'&&e.target===$('find')&&!e.isComposing){e.preventDefault();$('seeReports').click()}
  };
  $('families').onclick=e=>{const b=e.target.closest('button');if(b)chooseFamily(b.dataset.family)};
  $('cards').onclick=e=>{
   const b=e.target.closest('button');
   if(!b)return;
   if(b.id==='explain'){$('available').checked=false;drawCatalog();$('cards').querySelectorAll('details').forEach(el=>el.open=true);return}
-  if(b.id==='reset'){$('find').value='';chooseFamily('');return}
+  if(b.id==='removeQuery'){$('find').value=$('titleQuery').value='';drawCatalog();$('heading').focus();return}
+  if(b.id==='reset'){$('find').value=$('titleQuery').value='';$('available').checked=true;chooseFamily('');return}
   lastReport=b.dataset.id;
   route('?id='+lastReport);
  };

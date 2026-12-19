@@ -22,6 +22,7 @@
   const apiCache=new Map();
   let catalog, byId, chooser, validate, geoPromise, request, timer, generation=0;
   let subs, state, raw, series=[], visible=[], theoryRows=[], geo=null,previousList='';
+  let fields,draft,undo,previousArea;
   const emptySigns='******';
   const opts=()=>({basis:state.basis,price:state.price,metric:state.sort,split:state.mode==='all'?'item':state.mode,geo,select:openRow});
   const areaText={Urban:'شهری',Rural:'روستایی',all:'شهر و روستا'};
@@ -119,6 +120,7 @@
     const trendQuery=queryString({...base(),price:s.price,split,metric:'cost',style:'line'});
     window.AnalysisNav.syncCombined({query,trendQuery,annualQuery:queryString(annualQuery),year:s.price||s.to});
     $('copy').disabled=false;
+    if(fields){draft.paint();summary()}
   }
   function scope(k){
     const ids=state[k];
@@ -132,6 +134,30 @@
     return [fa(s.from)+' تا '+fa(s.to),scope('provinces'),areaText[s.areas],scope('deciles'),
       s.basis==='person'?'سالانه برای هر نفر':'سالانه برای هر خانوار',prices()].join(' · ');
   }
+  function summary(){
+    const s=state;
+    const entries=[],d=defaults();
+    const add=(label,target,active=false,clear)=>entries.push({label,target,active,clear});
+    if(s.mode!=='theory'){
+      if(!cross()&&s.mode!=='all')add(s.items.length===1?title():fmt(s.items.length)+' قلم · '+title(),'#caItems',values(s.items)!==values(d.items));
+      add(fa(s.from)+' تا '+fa(s.to),'#from',s.from!==d.from||s.to!==d.to);
+      for(const k of Object.keys(subs)){
+        const active=!!s[k].length;
+        add(scope(k),'#'+k+'Btn',active,active?()=>{s[k]=[];refresh()}:null);
+      }
+      add(areaText[s.areas],s.mode==='area'?'#modeCompare':'[data-field=areas] [aria-pressed=true]',s.areas!=='all');
+      add(s.basis==='person'?'هر نفر':'هر خانوار','[data-field=basis] [aria-pressed=true]',s.basis!==d.basis);
+      add(prices(),'[data-field=prices] [aria-pressed=true]',s.price!==d.price);
+    }else add('الگوی نظری · '+$('validity').selectedOptions[0].text,'[data-field=validity] button');
+    if(!single()){
+      if(s.sign!==emptySigns)add([...s.sign].map((v,i)=>v==='*'?'':names[i]+' '+signs[v]).filter(Boolean).join('، '),'[data-field=direction0] [aria-pressed=true]',true,()=>$('clearSigns').click());
+      if(s.safe&&s.mode!=='theory')add('بدون نمونه‌های کوچک','#reliable',true,()=>$('reliable').click());
+      if((cross()||itemsMode())&&s.word)add(s.word,'#word',true,()=>{s.word='';controls();local()});
+      if(itemsMode())add($('kind').selectedOptions[0].text,'#kind',s.kind!==d.kind);
+      if(s.mode==='theory'&&s.stable)add('با ثبات دقیق','#equal',true);
+    }
+    window.filterRecap?.('#comboPanes .edit-view',entries);
+  }
   function controls(){
     const s=state, hypothetical=s.mode==='theory';
     for(const k of ['from','to','basis','areas'])$(k).value=s[k];
@@ -139,6 +165,7 @@
     for(const opt of $('to').options)opt.disabled=+opt.value<=s.from;
     $('prices').value=s.price;
     $('caItems').textContent=s.mode==='all'?'همهٔ شاخص‌ها و کالاها':s.items.length>2?fmt(s.items.length)+' شاخص انتخابی':title();
+    if(s.items.length>1&&s.mode!=='all')$('caItems').textContent=fmt(s.items.length)+' قلم · '+title();
     $('caItems').title=s.mode==='all'?'انتخاب از فهرست':title();
     const weightHint=$('caWeight');
     weightHint.hidden=!single()||s.items.some(k=>['net','income'].includes(k)||byId.get(k)?.kind==='income');
@@ -150,10 +177,27 @@
     }
     document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===s.mode)));
     $('patterns').hidden=single();$('rankOptions').hidden=hypothetical;$('theoryOptions').hidden=!hypothetical;
-    $('patternJump').hidden=$('patterns').hidden;
+    $('comboFields').hidden=hypothetical;
+    // In a nationwide search, the six conditions are the primary input.
+    if(cross()&&$('signs').parentNode!==$('comboFields')){
+      $('to').parentElement.after($('signs'));
+    }else if(!cross()&&$('signs').parentNode!==$('patterns')){
+      $('rankOptions').before($('signs'));
+    }
+    $('areas').parentElement.hidden=s.mode==='area';
+    const compare=!single()&&!cross()&&!hypothetical;
+    $('modeCompare').setAttribute('aria-pressed',String(compare));
+    $('modeCompare').setAttribute('aria-expanded',String(compare));
+    $('comparisonModes').hidden=!compare;
+    $('reliable').parentElement.hidden=single()||hypothetical;
+    $('equal').parentElement.hidden=!hypothetical;
+    const note=s.mode==='area'?'شهر و روستا جداگانه مقایسه می‌شوند.':s.mode==='province'&&s.provinces.length===1?'یک استان انتخاب شده است. برای مقایسه استان دیگری اضافه کنید.':
+      s.mode==='decile'&&s.deciles.length===1?'یک دهک انتخاب شده است. برای مقایسه دهک دیگری اضافه کنید.':
+      !hypothetical&&s.to===1404&&(cross()||s.items.some(k=>byId.get(k).last<1404))?'۱۴۰۴ فقط خلاصه دارد. برای ریزاقلام سال پایان را به ۱۴۰۳ تغییر دهید.':'';
+    $('fieldAdvice').textContent=note;$('fieldAdvice').hidden=!note;
     $('kindBox').hidden=!itemsMode();$('wordBox').hidden=!itemsMode()&&!cross();
     $('orderBox').hidden=!cross();$('crossOrder').value=s.order;
-    $('crossGo').hidden=cross();
+    $('crossGo').hidden=cross();$('clearSigns').textContent='پاک کردن شرط‌ها ('+fmt(s.sign.replaceAll('*','').length)+')';
     $('wholeScope').hidden=true;
     $('sortMetric').value=s.sort;$('kind').value=s.kind;$('word').value=s.word;
     $('reliable').checked=s.safe;$('equal').checked=s.stable;$('validity').value=s.validity;
@@ -162,6 +206,7 @@
     if(cross())$('dirTitle').textContent='جست‌وجوی الگو در کالا × استان × دهک';
     $('imageExport').hidden=!single();
     $('definitions').hidden=hypothetical;
+    draft.paint();
     $('definitionsBody').replaceChildren();
     if(s.mode!=='all'&&!cross())for(const id of s.items){
       const x=byId.get(id);
@@ -193,6 +238,7 @@
     const s=state;
     const all=theory.filter(x=>(s.stable||!x.key.includes('='))&&match(x.key));
     const valid=all.filter(x=>x.possible).length;
+    document.querySelectorAll('[data-field=validity] button').forEach((b,i)=>b.textContent=['ممکن','ناسازگار','همه'][i]+' '+fmt([valid,all.length-valid,all.length][i]));
     theoryRows=all.filter(x=>s.validity==='both'||x.possible===(s.validity==='possible'));
     $('resultTitle').textContent=fmt(valid)+' حالت سازگار از '+fmt(all.length)+' ترکیب';
     $('context').textContent='مبلغ قلم = کل هزینهٔ خالص × سهم اعشاری = مقدار × ارزش واحد. جهت‌ها فرضی‌اند و به فیلترهای جغرافیا و زمان وابسته نیستند.';
@@ -215,7 +261,7 @@
       showReading(x);
       view.querySelectorAll('[data-i]').forEach(row=>row.classList.toggle('picked',row.dataset.i===String(i)));
       if(x.possible){
-        const b=document.createElement('button');b.textContent='یافتن این شش جهت در همهٔ کالاها، استان‌ها و دهک‌ها';b.className='primary';
+        const b=document.createElement('button');b.textContent='جست‌وجوی همین شش جهت';b.className='primary';
         b.onclick=()=>{state.sign=x.key;mode('cross');showFilters(true);focusPattern()};$('reading').append(b);
       }
     };
@@ -257,7 +303,7 @@
       ...opts(),years:[s.from,s.to],page:s.page,order:s.order,
       changePage(page){s.page=page;save();render()},
       sort(i){s.sort=i;$('sortMetric').value=i;local()},
-      filter(k,value){s[k]=[String(value)];s.pane='';controls();local();$('resultTitle').scrollIntoView({block:'start'})}
+      filter(k,value){s[k]=s[k].length===1&&s[k][0]===String(value)?[]:[String(value)];s.pane='';controls();local();$('resultTitle').scrollIntoView({block:'start'})}
     });
   }
 
@@ -321,7 +367,7 @@
         return '<button '+attrs+' title="'+label+'" aria-label="'+label+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+
           '<use href="/report-icons.svg?v=sidebar1#'+icons[id]+'"/></svg><span>'+label+'</span></button>';
       }).join('');
-      showFilters(!$('comboApp').classList.contains('filters-closed'));
+      showFilters(!$('comboApp').classList.contains('filters-closed'));summary();
       tabs.onclick=e=>{
         const button=e.target.closest('button');
         if(!button)return;
@@ -424,7 +470,8 @@
     const b=document.createElement('button');b.textContent='تلاش دوباره';b.onclick=()=>refresh();
     $('loading').append(b);
   }
-  function refresh(delay=0,focus=false,retain=false){
+  function refresh(delay=0,focus=false,retain=false,submit=false){
+    fields.status(submit?'pending':draft.dirty()?'dirty':'');
     const n=++generation;
     clearTimeout(timer);
     request?.abort();request=null;
@@ -465,6 +512,7 @@
           series=crossCache.series;
           $('loading').hidden=true;
           render();
+          if(submit){fields.status('');closeFilters()}
           const index=history.state?.crossRow;
           if(retain&&Number.isInteger(index))$('visual').querySelector('[data-cr-row="'+index+'"]')?.focus();
           return;
@@ -484,13 +532,15 @@
         })}));
         $('loading').hidden=true;
         render();
+        if(submit){fields.status('');closeFilters()}
         if(focus){$('resultTitle').focus({preventScroll:true});$('comboResult').scrollIntoView({block:'start'})}
       }catch(err){
-        if(generation===n&&err.name!=='AbortError'){raw=null;displayError(err)}
+        if(generation===n&&err.name!=='AbortError'){raw=null;fields.status('');displayError(err);if(submit){showFilters(true);$('fieldAdvice').hidden=false;$('fieldAdvice').textContent='دریافت ناموفق بود. تنظیمات حفظ شدند.'}}
       }
     },delay);
   }
   function local(){
+    $('clearSigns').textContent='پاک کردن شرط‌ها ('+fmt(state.sign.replaceAll('*','').length)+')';
     state.page=1;
     save();
     if(raw||state.mode==='theory')render();
@@ -499,18 +549,12 @@
     const s=state;
     if(name===s.mode)return;
     let message='';
-    if(name==='province'&&s.provinces.length===1){s.provinces=[];message='برای مقایسه، همهٔ استان‌ها انتخاب شدند.'}
-    if(name==='decile'&&s.deciles.length===1){s.deciles=[];message='برای مقایسه، همهٔ دهک‌ها انتخاب شدند.'}
-    if(name==='area'&&s.areas!=='all'){s.areas='all';message='شهر و روستا برای مقایسه انتخاب شدند.'}
+    draft.clear();
+    if(s.mode==='area'&&previousArea){s.areas=previousArea;previousArea=null}
+    if(name==='area'){previousArea=s.areas;s.areas='all'}
     if(name==='item')s.kind=byId.get(s.items[0]).kind==='income'?'income':'expense';
-    if(name==='cross'){
-      s.provinces=[];s.deciles=[];s.word='';s.kind='expense';
-      if(s.sign===emptySigns&&single()){
-        s.sign='**+-**';s.sort=2;
-      }
-    }
     s.mode=name;s.pane='';
-    if(name==='none'){s.sign=emptySigns;s.word=''}
+    if(name==='none')s.word='';
     refresh();
     if(message)notice(message);
   }
@@ -589,10 +633,14 @@
   }
   function init(){
     showFilters(!compactScreen.matches);
-    $('showComboResult').onclick=closeFilters;
-    $('patternJump').onclick=focusPattern;
+    $('showComboResult').onclick=()=>draft.dirty()?draft.apply():closeFilters();
+    $('modeCompare').onclick=()=>{
+      const open=$('comparisonModes').hidden;
+      $('comparisonModes').hidden=!open;$('modeCompare').setAttribute('aria-expanded',String(open));
+    };
+    $('comparisonModes').onclick=e=>{if(e.target.dataset.mode)mode(e.target.dataset.mode)};
     $('comboFilters').addEventListener('keydown',e=>{
-      if(e.key==='Escape'&&e.target.type!=='search')closeFilters();
+      if(e.key==='Escape'&&!(e.target.type==='search'&&e.target.value))closeFilters();
     });
     compactScreen.addEventListener('change',()=>showFilters(!compactScreen.matches));
     byId=new Map(catalog.items.map(x=>[x.id,x]));
@@ -607,7 +655,7 @@
         refresh();
       }});
     for(const y of catalog.years){
-      $('from').add(new Option(fa(y),y));$('to').add(new Option(fa(y),y));
+      $('from').add(new Option(fa(y),y));$('to').add(new Option(fa(y)+(+y===1404?' · خلاصه':''),y));
     }
     for(const y of [...window.Inflation.years].sort((a,b)=>b-a))$('prices').add(new Option('ثابت '+fa(y),y));
     $('prices').add(new Option('جاری','0'));
@@ -639,16 +687,28 @@
     $('wholeScope').onclick=()=>{state.provinces=[];state.deciles=[];state.word='';controls();local()};
     for(const k of Object.keys(subs))$(k+'Btn').onclick=()=>window.openBasketSubset(k,{state,subs,fmt,norm,esc,refresh});
     $('cancelSubset').onclick=()=>$('subset').close();
-    for(const k of ['from','to','basis','areas','prices'])$(k).onchange=e=>{
-      state[k==='prices'?'price':k]=['basis','areas'].includes(k)?e.target.value:+e.target.value;
-      refresh(140);
-    };
+    fields=window.basketFields('comboFilters','showComboResult');
+    for(let i=0;i<6;i++)fields.segment('direction'+i,['آزاد','↑ افزایش','↓ کاهش','= برابر']);
+    fields.segment('validity',['ممکن','ناسازگار','همه']);
+    fields.segment('crossOrder',['شدت','افزایش','کاهش']);
+    const more=$('analysisMore');
+    more.prepend($('reliable').parentElement,$('equal').parentElement);
+    more.prepend(more.querySelector('summary'));
+    draft=fields.watch(()=>cross()||state.mode==='all'?state:null,(changes,submit)=>{
+      Object.assign(state,changes);
+      refresh(submit?0:140,false,false,submit);
+    });
+    $('discardDraft').onclick=()=>{draft.clear();controls()};
+    $('undoScope').onclick=()=>{draft.clear();state=undo;undo=null;$('undoScope').hidden=true;refresh(0,false,true)};
     $('modes').onclick=e=>{if(e.target.dataset.mode)mode(e.target.dataset.mode)};
 
     $('resetAll').disabled=false;
-    $('resetAll').onclick=()=>{history.pushState(null,'',location.href);state={...defaults(),provinces:[],deciles:[],areas:'all'};refresh()};
+    $('resetAll').onclick=()=>{
+      undo=structuredClone(state);draft.clear();$('undoScope').hidden=false;
+      state={...defaults(),mode:state.mode,sort:state.sort,order:state.order,pane:state.pane};refresh();$('undoScope').focus();
+    };
     $('clearSigns').onclick=()=>{state.sign=emptySigns;controls();local()};
-    $('searchMatches').onclick=()=>{state.kind='kg';state.word='';state.safe=false;mode('all')};
+    $('searchMatches').onclick=()=>{state.kind='kg';state.word='';mode('all')};
     $('word').oninput=e=>{state.word=e.target.value;local()};
     $('kind').onchange=e=>{state.kind=e.target.value;local()};
     $('sortMetric').onchange=e=>{state.sort=+e.target.value;local()};
@@ -670,7 +730,7 @@
       catch{notice('کپی خودکار ممکن نشد. نشانی را از نوار مرورگر کپی کنید.')}
     };
     function reload(){
-      notice();
+      draft.clear();$('undoScope').hidden=true;previousArea=null;notice();
       try{state=restore()}catch(err){state=defaults();notice(err.message+' وضعیت اولیه نمایش داده می‌شود.')}
       if(state.price&&!window.Inflation.years.includes(state.price)){state.price=0;notice('شاخص قیمت دریافت نشد. مبلغ‌ها به قیمت جاری نمایش داده می‌شوند.')}
       refresh(0,false,true);

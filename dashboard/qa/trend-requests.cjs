@@ -49,7 +49,7 @@ async function run(browser) {
   assert.equal(await page.locator('#rows tbody tr').count(),30);
   const before=await table();
   await page.click('[data-metric="share"]');
-  await page.click('[aria-controls="who"]');
+  assert(await page.isVisible('#who'));
   for (const i of [8,9,10,10,9,8]) {
     await page.click('[data-decile="'+i+'"]');
     await page.waitForTimeout(100);
@@ -69,7 +69,7 @@ async function run(browser) {
   await page.evaluate(()=>window.release());
   await page.waitForTimeout(150);
   assert.equal(await table(),after);
-  await page.click('[aria-controls="what"]');
+  assert(await page.isVisible('#what'));
   await page.click('[data-metric="cost"]');
   await ready();
   assert.match(await page.innerText('#subtitle'),/تومان ثابت ۱۴۰۴/);
@@ -77,10 +77,10 @@ async function run(browser) {
   await page.click('#fixedPrice');
   assert.deepEqual(await counters(),{catalog:1,trends:4,cpi:1});
   await page.evaluate(()=>{window.fail=true;});
-  await page.click('[aria-controls="who"]');
+  assert(await page.isVisible('#who'));
   await page.click('[data-decile="6"]');
   await page.waitForFunction(()=>document.querySelector('#chartStatus').textContent==='retry-test');
-  await page.click('[aria-controls="what"]');
+  assert(await page.isVisible('#what'));
   await page.click('[data-metric="cost"]');
   await ready();
   assert.equal((await counters()).trends,6);

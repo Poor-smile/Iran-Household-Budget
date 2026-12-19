@@ -66,7 +66,7 @@ async function check(browser,width,height,colorScheme){
       await page.focus('#showFilters');
       const focused=new Set();
       for(const key of ['Tab','Shift+Tab']){
-        for(let i=0;i<36;i++){
+        for(let i=0;i<64;i++){
           await page.keyboard.press(key);
           const f=await page.evaluate(()=>{
             const n=document.activeElement,box=n.getBoundingClientRect();
@@ -80,15 +80,16 @@ async function check(browser,width,height,colorScheme){
           focused.add(f.id);
         }
       }
-      for(const id of ['compare','currentPrice','fixedPrice','price'])assert(focused.has(id));
+      for(const id of ['start','end','provincesInput','currentPrice','fixedPrice','price'])assert(focused.has(id));
     }
-    await page.click('#filterSections [aria-controls=who]');
+    assert(await page.isVisible('#who'));
     await page.fill('#provincesInput','لرستان');
     await page.waitForSelector('#provincesList button');
     await page.keyboard.press('Enter');
     await page.waitForFunction(()=>new URL(location.href).searchParams.get('provinces')==='15');
     if(width<600)await page.click('#seeResult');
     await page.waitForSelector('#plot canvas');
+    assert(await page.isVisible('#compare'));
     await page.click('[data-style=map]');
     await page.waitForSelector('#mapColors span');
     await page.click('[data-style=bar]');

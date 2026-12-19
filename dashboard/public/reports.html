@@ -45,11 +45,11 @@
  <aside id="reportFilters" aria-label="فیلترهای گزارش‌ها">
   <label class="lookup"><svg class="sym" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#search"/></svg>
    <input id="find" type="search" autocomplete="off" aria-label="جست‌وجوی گزارش" enterkeyhint="search" placeholder="نام، موضوع یا شمارهٔ گزارش"></label>
-  <label class="available"><input type="checkbox" id="available" checked>فقط گزارش‌های قابل ساخت</label>
-  <div id="families" role="group" aria-label="دسته‌بندی گزارش‌ها"></div>
+  <label class="available"><input type="checkbox" id="available" role="switch" checked>فقط گزارش‌های قابل ساخت</label>
+  <button class="link" id="removeCategory" hidden>جست‌وجو در همهٔ دسته‌ها</button><div id="families" role="group" aria-label="دسته‌بندی گزارش‌ها"></div>
   <button class="solid" id="seeReports">نمایش گزارش‌ها</button>
  </aside>
- <section class="results"><div class="line"><h2 id="heading" tabindex="-1" aria-live="polite"></h2></div>
+ <section class="results"><div class="filter-recap" hidden></div><div class="line"><h2 id="heading" tabindex="-1" aria-live="polite"></h2><button class="link" id="searchEverywhere" hidden>جست‌وجو در همهٔ دسته‌ها</button></div>
  <div id="cards"></div></section>
  </div>
 </section>

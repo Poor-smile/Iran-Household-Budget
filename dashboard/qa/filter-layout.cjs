@@ -10,7 +10,6 @@ const pages=[
  ['combined.html','#comboResult','#comboPanes .edit-view','#comboFilters','#comboPanes [data-result]'],
  ['shifts.html','#shiftPanes','#shTune','#shPanel','#shiftPanes [data-pane]'],
  ['overview?tab=geo','#map','#budgetFiltersToggle','#budgetFilters','#budgetTabs a,#geoViews button'],
- ['inflation.html','#annual button','#rateFiltersToggle','#rateFilters','#periodTabs button'],
  ['reports.html','#catalog','#familyToggle','#reportFilters','#reportHead nav button']
 ];
 async function run(browser,width){
@@ -25,6 +24,15 @@ async function run(browser,width){
  await p.waitForSelector('#spark svg');
  assert(await p.isVisible('.history .area-switch'));
  assert.equal(await p.locator('.desk-tune').count(),0);
+ await go('inflation.html');
+ await p.waitForSelector('#annual button');
+ assert.equal(await p.locator('#rateFiltersToggle').count(),0);
+ assert(!(await p.isVisible('#year')));
+ await p.click('#monthlyTab');
+ await p.waitForSelector('#year:enabled');
+ await p.selectOption('#year','1398');
+ assert.equal(await p.inputValue('#year'),'1398');
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  for(const [path,ready,toggle,panel,tabs] of pages){
    await go(path);
    await p.waitForSelector(ready);await p.waitForSelector(toggle);

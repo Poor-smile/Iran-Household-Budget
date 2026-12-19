@@ -52,9 +52,9 @@ async function run(browser,width,height){
  await p.keyboard.press('Escape');
  if(width<870)await p.click('#showFilters');
  for(const id of ['who','years','what']){
-   await p.click('#filterSections [aria-controls='+id+']');
+   assert(!await p.isVisible('#filterSections'));
    assert(await p.isVisible('#'+id));
-   assert.equal(await p.locator('#controls .block:visible').count(),1);
+   assert.equal(await p.locator('#trendPrimary section:visible').count(),3);
  }
  await goto('/inflation.html');
  await p.click('#annual button[data-year="1403"]');

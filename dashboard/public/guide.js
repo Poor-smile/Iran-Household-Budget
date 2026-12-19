@@ -24,6 +24,96 @@
       if(mobile.matches&&event.target.closest('a,button')!==toggle&&panel.classList.contains('open'))show(false);
     });
   }
+  // Bind once per page. Reopening from a chip must follow the same path as the title button.
+  let recap;
+  window.filterRecap=(selector,groups)=>{
+    const toggle=document.querySelector(selector), rail=document.querySelector('.filter-recap');
+    if(!toggle||!rail)return;
+    const entries=groups.filter(g=>g&&g.label);
+    // Changed groups stay visible at the start of the scrollable mobile strip.
+    if(matchMedia('(max-width:870px)').matches)entries.sort((a,b)=>Number(!!b.active)-Number(!!a.active));
+    if(!recap || recap.toggle!==toggle || recap.rail!==rail){
+      recap?.observer.disconnect();
+      const sync=()=>{
+        const open=toggle.getAttribute('aria-expanded')!=='false';
+        rail.hidden=open||!rail.childElementCount;
+        if(!open)recap.target=null;
+      };
+      const observer=new MutationObserver(sync);
+      observer.observe(toggle,{attributes:true,attributeFilter:['aria-expanded']});
+      recap={toggle,rail,observer,sync};
+      const id=toggle.getAttribute('aria-controls');
+      // When a response replaces a segmented control, recover the original focus
+      // only if the user hasn't moved to a different control.
+      document.addEventListener('focusin',event=>{
+        if(recap.target&&!event.target.matches(recap.target))recap.target=null;
+      });
+      document.addEventListener('keydown',event=>{
+        if(event.key!=='Escape'||event.defaultPrevented||event.target!==document.body||!toggle.getClientRects().length)return;
+        if(toggle.getAttribute('aria-expanded')==='true'&&!document.querySelector('dialog[open]')){
+          toggle.click(); toggle.focus({preventScroll:true});
+        }
+      });
+      const panel=id&&$(id);
+      // A focused summary must not be stranded when its target is hidden.
+      rail.addEventListener('keydown',e=>{if(e.key==='Escape')toggle.focus({preventScroll:true})});
+      panel?.addEventListener('keydown',e=>{
+        if(e.key!=='Escape'||e.defaultPrevented||document.querySelector('dialog[open]'))return;
+        if(toggle.getAttribute('aria-expanded')==='true'){
+          e.stopPropagation();
+          toggle.click();toggle.focus({preventScroll:true});
+        }
+      });
+    }
+    const count=entries.filter(g=>g.active).length;
+    const digits=count.toLocaleString('fa-IR');
+    if(count)toggle.dataset.filterCount=digits;else delete toggle.dataset.filterCount;
+    let hint=$('filterCountHint');
+    if(!hint){
+      hint=el('span');hint.id='filterCountHint';hint.hidden=true;document.body.append(hint);
+      const old=toggle.getAttribute('aria-describedby');
+      toggle.setAttribute('aria-describedby',[old,hint.id].filter(Boolean).join(' '));
+    }
+    hint.textContent=count?digits+' گروه تغییر کرده است.':'دامنهٔ پیش‌فرض';
+    rail.setAttribute('role','group');rail.setAttribute('aria-label','خلاصه و ویرایش فیلترها');
+    const before=rail.scrollLeft;
+    const focused=rail.contains(document.activeElement)?document.activeElement.getAttribute('aria-label'):null;
+    const fragment=document.createDocumentFragment();
+    for(const g of entries){
+      const chip=el('span');chip.className='filter-chip';chip.classList.toggle('changed',!!g.active);
+      const edit=el('button');
+      edit.type='button';edit.textContent=g.label;edit.title='ویرایش '+g.label;
+      edit.setAttribute('aria-label',edit.title);
+      edit.onclick=()=>{
+        if(toggle.getAttribute('aria-expanded')==='false')toggle.click();
+        requestAnimationFrame(()=>{
+          if(typeof g.target==='function'){g.target();return}
+          const node=g.target&&document.querySelector(g.target);
+          if(!node){toggle.focus({preventScroll:true});return}
+          for(let a=node.parentElement;a;a=a.parentElement)if(a.tagName==='DETAILS')a.open=true;
+          const control=node.matches('button,input,select,[tabindex]')?node:node.querySelector('button:not(:disabled),input:not(:disabled),select:not(:disabled)')||node;
+          control.scrollIntoView({block:'nearest',inline:'nearest'});
+          recap.target=typeof g.target==='string'&&node===control?g.target:null;
+          control.focus({preventScroll:true});
+          if(!control.matches(':focus')&&document.activeElement===document.body)toggle.focus({preventScroll:true});
+        });
+      };
+      chip.append(edit);
+      if(g.active&&typeof g.clear==='function'){
+        const clear=el('button','×');clear.type='button';
+        clear.setAttribute('aria-label','برداشتن شرط '+g.label);
+        clear.onclick=()=>{g.clear();toggle.focus({preventScroll:true})};
+        chip.append(clear);
+      }
+      fragment.append(chip);
+    }
+    rail.replaceChildren(fragment);rail.scrollLeft=before;
+    if(focused)([...rail.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')===focused)||toggle).focus({preventScroll:true});
+    recap.sync();
+    if(recap.target&&document.activeElement===document.body&&toggle.getAttribute('aria-expanded')==='true'){
+      document.querySelector(recap.target)?.focus({preventScroll:true});
+    }
+  };
   const trigger=el('button',symbol('info'));
   trigger.id='pageInfo';
   trigger.type='button';
@@ -43,10 +133,13 @@
   const dismiss='<button type="button" aria-label="بستن" data-dismiss>'+symbol('close')+'</button>';
   // This is the dashboard version, independent of the upstream Python package.
   const identity=$('appIdentity');
-  const version='1.0.2';
+  const version='1.0.3';
   const displayVersion=version.replace(/\d/g,n=>'۰۱۲۳۴۵۶۷۸۹'[n]);
   const milestones=[
-    ['analytics','نسخهٔ '+displayVersion+' · اولویت با نتیجه','در تحلیل ترکیبی، خلاصهٔ تغییرات را یکجا ببینید و برای مرور روند هر شاخص، آن را انتخاب کنید. اگر وزن اقلام قابل مقایسه نباشد، علت کنار شاخص می‌آید.'],
+    ['tune','نسخهٔ '+displayVersion+' · دسترسی به فیلترها','پس از بستن فیلترها، انتخاب‌ها کنار نتیجه می‌مانند. روی هر مورد بزنید تا همان گزینه را تغییر دهید.'],
+    ['show_chart','کاوش و مقایسه','زمان و محدوده را در پنل کاوش انتخاب کنید. در تورم، سال را از بالای جدول ماهانه تغییر دهید.'],
+    ['description','پیداکردن گزارش','در دستهٔ انتخابی جست‌وجو کنید یا با یک دکمه جست‌وجو را به همهٔ دسته‌ها گسترش دهید.'],
+    ['analytics','نسخهٔ ۱.۰.۲ · اولویت با نتیجه','در تحلیل ترکیبی، خلاصهٔ تغییرات را یکجا ببینید و برای مرور روند هر شاخص، آن را انتخاب کنید. اگر وزن اقلام قابل مقایسه نباشد، علت کنار شاخص می‌آید.'],
     ['map','روندها، بودجه و تغییر سبد','دامنهٔ مقایسه و محدودیت داده کنار نتیجه آمده است. در نقشهٔ دو سبد، شمار دهک‌ها و بزرگ‌ترین تغییر هر استان از هم متمایزند.'],
     ['description','ساخت و دریافت گزارش','دستهٔ گزارش و شرایط انتخاب روشن‌تر شده است. در دانلودها، وضعیت سفارش و مهلت دریافت فایل در دسترس‌اند.'],
     ['show_chart','نسخهٔ ۱.۰.۱ · خواندن و مقایسهٔ اعداد','در موبایل، مبلغ، تعداد نمونه و علت نبود داده کنار سال می‌آیند. در مقایسهٔ دوساله، مقدار و درصد تغییر هر شاخص روی نمودار آمده است.'],

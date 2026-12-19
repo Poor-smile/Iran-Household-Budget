@@ -261,6 +261,18 @@ window.ShiftsChart=(()=>{
       find('.sc-quality').append(link);
     }
     const directionsBox=find('.sc-choose');
+    if(options.directionPanel)for(const select of directionsBox.querySelectorAll('select')){
+      const row=document.createElement('div');
+      row.className='filter-segments';
+      row.setAttribute('role','group');row.setAttribute('aria-label',select.getAttribute('aria-label'));
+      select.hidden=true;
+      for(const opt of select.options){
+        const b=document.createElement('button');b.type='button';b.textContent=opt.text;b.dataset.value=opt.value;
+        b.onclick=()=>{select.value=opt.value;select.dispatchEvent(new Event('change',{bubbles:true}))};
+        row.append(b);
+      }
+      select.parentElement.after(row);
+    }
     const pair=()=>Array.from(directionsBox.querySelectorAll('select'),s=>Number(s.value));
     let active=d.end, nearest=()=>d.end, width=0, height=0, night;
     function updatePalette(){
@@ -285,6 +297,12 @@ window.ShiftsChart=(()=>{
       active=i;
       const row=d.series.map((s,j)=>mark(j)+' '+d.value(s[i]));
       read.innerHTML='<strong>'+fa(d.years[i])+'</strong>'+row.map(x=>'<span>'+x+'</span>').join('');
+      for(const step of [-1,1]){
+        const b=document.createElement('button');b.type='button';b.className='sc-step';
+        b.textContent=step<0?'سال قبل':'سال بعد';b.disabled=i+step<0||i+step>d.end;
+        b.onclick=()=>{show(i+step);const next=read.querySelectorAll('.sc-step')[step<0?0:1];(next.disabled?canvas:next).focus({preventScroll:true})};
+        if(step<0)read.prepend(b);else read.append(b);
+      }
       const r=d.changes[i-1];
       find('.sc-year-change').innerHTML=r?'<span>از '+fa(r.year-1)+' تا '+fa(r.year)+(r.small?' *':'')+'</span>'+
         r.summaries.map((v,j)=>'<span>'+mark(j)+' '+v.main+'</span>').join(''):'';
@@ -294,6 +312,11 @@ window.ShiftsChart=(()=>{
       redraw();
     }
     function update() {
+      for(const select of directionsBox.querySelectorAll('select')){
+        for(const b of select.parentElement.nextElementSibling?.querySelectorAll('button')||[]){
+          b.setAttribute('aria-pressed',String(b.dataset.value===select.value));
+        }
+      }
       const result=frequency(d,pair());
       find('.sc-count').textContent=result.selection+' · '+result.label;
       find('.sc-annual-note').textContent=pair()[0]*pair()[1]<0&&result.years.length?caution:'';

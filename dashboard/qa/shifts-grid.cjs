@@ -49,16 +49,16 @@ async function run(b,width){
       await download.saveAs('output/combinations/shifts-map.'+(id==='#sgCsv'?'csv':'png'));
     }
   }
-  await p.selectOption('#sgMap select','15');
+  await p.selectOption('#sgMap select','15');assert(await p.isVisible('#sgMap'));await p.click('#sgSeeRank');
   assert.match(await p.innerText('#sgRankTitle'),/لرستان.*۲ مورد/);
   await filters();await p.selectOption('#sgProvince','');
-  if(!await p.isVisible('#sgMatch'))await p.click('#shTune');
-  await p.selectOption('#sgMatch','rise');
-  await p.check('#sgSafe');
+  await filters();
+  await p.click('[data-field=sgMatch] [data-value="rise"]');
+  await p.click('#analysisMore summary');await p.check('#sgSafe');
   assert.equal(await p.locator('[data-cell]').count(),4);
   assert.equal(await top(),'6:6');
   assert.match(await p.innerText('#sgRows'),/۱۹٫۱۱۵/);
-  await p.selectOption('#sgAxis','b');
+  await p.click('[data-field=sgAxis] [data-value="b"]');
   assert.equal(await p.inputValue('#sgMode'),'intensity');
   assert.equal(await top(),'6:8');
   assert.match(await p.innerText('#sgRows'),/۱۰٫۷۶۲/);
@@ -75,8 +75,8 @@ async function run(b,width){
   assert(await p.isVisible('#sgCell'));
   assert.equal(await p.evaluate(()=>document.activeElement.dataset.box),'6:6');
   await p.reload();await ready();assert.equal(await top(),'6:8');
-  if(!await p.isVisible('#sgDecile'))await p.click('#shTune');
-  await p.selectOption('#sgDecile','6');
+  await filters();
+  await p.click('[data-field=sgDecile] [data-value="6"]');
   assert.equal(await p.locator('[data-box]').count(),31);
   await p.click('#swap');await ready();
   assert.equal(await p.inputValue('#sgMatch'),'fall');
@@ -84,12 +84,12 @@ async function run(b,width){
   await results();await p.click('#sgAll');
   await p.goto(selected+'&view=grid');await ready();
   if(!await p.isVisible('#to'))await p.click('#shTune');
-  await p.selectOption('#to','1404');await ready();
+  await p.selectOption('#to','1404');await p.click('#shDone');await ready();
   assert.equal(await p.locator('.sg-missing[data-box]').count(),310);
   assert(await p.isDisabled('#sgCsv'));
   await p.goto(selected+'&view=grid');await ready();
   await filters();for(const m of [2,4,5,3]){
-    await p.click('[data-m="'+m+'"]');await ready();
+    await p.click('[data-m="'+m+'"]');await results();await ready();await filters();
     assert(await p.locator('[data-cell]').count());
   }
   assert.deepEqual(errors,[]);

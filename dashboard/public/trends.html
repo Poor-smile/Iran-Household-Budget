@@ -79,34 +79,20 @@
       <div class="workspace">
         <aside id="controls" aria-label="تنظیمات نمودار">
           <div class="filter-scroll">
-          <div class="between">
-            <h2>تنظیم نمودار</h2>
-            <button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg>بازنشانی</button>
-          </div>
-          <div class="seg" id="filterSections" role="group" aria-label="تنظیمات نمودار">
-            <button aria-controls="what" aria-pressed="true" title="شاخص" aria-label="شاخص"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#category"/></svg><span>شاخص</span></button>
-            <button aria-controls="who" aria-pressed="false" title="منطقه و دهک" aria-label="منطقه و دهک"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#groups"/></svg><span>منطقه و دهک</span></button>
-            <button aria-controls="years" aria-pressed="false" title="سال" aria-label="سال"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#date_range"/></svg><span>سال</span></button>
-          </div>
-          <section class="block" id="what">
-            <div id="indicators" class="picker"></div>
-            <div class="coverage" id="coverageHint" role="status" hidden></div>
-            <div id="measure"></div>
-            <label id="basketCoverage" hidden><input type="checkbox" id="availableCodes"> فقط کدهای موجود هر سال را جمع کن
-              <span class="hint" data-info>ممکن است ترکیب سبد بین سال‌ها فرق کند. کدهای حذف‌شده در جدول می‌آیند.</span>
-            </label>
+          <div id="trendPrimary">
+            <section id="what" aria-label="شاخص و کالا">
+              <div id="indicators" class="picker"></div>
+              <div class="coverage" id="coverageHint" role="status" hidden></div>
+              <div id="measure"></div>
+            </section>
+            <section id="years" aria-label="دورهٔ مشاهده"></section>
+            <section id="who" aria-label="منطقه و دهک">
+              <div id="provinces" class="picker"></div>
+              <div id="areas"></div>
+              <div id="deciles"></div>
+            </section>
             <div id="basis"></div>
-          </section>
-          <section class="block" id="who" hidden>
-            <div id="areas"></div>
-            <div id="provinces" class="picker"></div>
-            <div id="deciles"></div>
-          </section>
-          <section class="block" id="years" hidden></section>
-            <div class="between toolbar">
-              <label id="chartCompare">مقایسه بر اساس <select id="compare"></select></label>
-              <label id="mapChoice" hidden>روی نقشه <select id="mapItem"></select></label>
-            </div>
+          </div>
             <div class="price-row">
               <div id="priceMode" class="seg" role="group" aria-label="مبنای قیمت" aria-describedby="priceHint">
                 <button id="currentPrice" aria-pressed="true" title="قیمت جاری" aria-label="قیمت جاری"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#payments"/></svg><span>قیمت جاری</span></button>
@@ -116,10 +102,18 @@
               <a href="/inflation.html">جدول تورم</a>
             </div>
             <p id="priceHint" role="status" class="hint"></p>
+            <details class="filter-more" id="trendMore">
+              <summary>بیشتر <small id="moreCount"></small></summary>
+              <label id="basketCoverage" hidden><input type="checkbox" id="availableCodes"> فقط کدهای موجود هر سال را جمع کن
+                <span class="hint" id="affectedYears"></span>
+              </label>
+              <button id="reset">بازنشانی این نما</button>
+            </details>
           </div>
-          <button id="seeResult">نمایش نمودار</button>
+          <button id="seeResult">نمایش نتیجه</button>
         </aside>
         <div class="output">
+          <div class="filter-recap" hidden></div>
           <div id="quickPick" role="group" aria-label="جست‌وجوی شاخص و استان">
             <label>
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
@@ -153,7 +147,13 @@
                 </div>
               </div>
             </div>
+            <div class="trend-context">
+            <div class="between toolbar">
+              <label id="chartCompare">مقایسه بر اساس <select id="compare"></select></label>
+              <label id="mapChoice" hidden>روی نقشه <select id="mapItem"></select></label>
+            </div>
             <div id="scope" role="group" aria-label="دامنهٔ انتخاب"></div>
+            </div>
             <p class="coverage" id="changingBasket" hidden>فقط کدهای موجود هر سال جمع شده‌اند. ترکیب سبد ممکن است در طول دوره تغییر کند.</p>
             <div class="coverage" id="coverage" role="status" hidden></div>
             <div id="chartStatus" role="status"></div>
@@ -237,6 +237,7 @@
     </div>
   </main>
   <footer class="wrap">منبع داده‌ها، طرح هزینه و درآمد خانوار مرکز آمار ایران</footer>
+  <div id="trendUndo" role="status" hidden><span></span><button>برگردان</button></div>
   <div id="toast" role="status" hidden></div>
   <dialog id="categoryDialog" aria-labelledby="catTitle" aria-describedby="catIntro">
     <div class="cat-header">

@@ -12,7 +12,7 @@ require('./public/category-data.js');
 require('./public/shifts-data.js');
 const create = window.ShiftsData.create;
 const liveFetch = global.fetch;
-const root = process.env.SHIFTS_PORT === '8751' ? 'http://127.0.0.1:8751' : 'http://127.0.0.1:8741';
+const root = 'http://127.0.0.1:' + (['8751','8768'].includes(process.env.SHIFTS_PORT)?process.env.SHIFTS_PORT:'8741');
 const state = {
   from:1394, to:1396, areas:'all', basis:'household', price:0,
   provinces:['15'], deciles:[]

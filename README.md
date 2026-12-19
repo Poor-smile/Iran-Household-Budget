@@ -3,7 +3,7 @@
 # بودجهٔ خانوار ایران
 ### Iran Household Budget
 
-[**داشبورد زنده**](https://hbsir.khordad.site/)　·　[**English**](README.en.md)　·　[دریافت پروژه](https://github.com/Poor-smile/Iran-Household-Budget/archive/refs/heads/main.zip)　·　[مشارکت](CONTRIBUTING.md)　·　[نسخهٔ ۱.۰.۲ و تغییرات](CHANGELOG.md)
+[**داشبورد زنده**](https://hbsir.khordad.site/)　·　[**English**](README.en.md)　·　[دریافت پروژه](https://github.com/Poor-smile/Iran-Household-Budget/archive/refs/heads/main.zip)　·　[مشارکت](CONTRIBUTING.md)　·　[نسخهٔ ۱.۰.۳ و تغییرات](CHANGELOG.md)
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-276087)](SETUP.md) [![Code license MIT](https://img.shields.io/badge/Code-MIT-00675e)](LICENSE) [![Coverage 1390–1404](https://img.shields.io/badge/Solar_Hijri-1390–1404-b45328)](dashboard/README.md)
 
@@ -43,7 +43,7 @@
 
 <div dir="rtl">
 
-در نسخهٔ ۱.۰.۲، با انتخاب هر تغییر در تحلیل ترکیبی، مسیر سالانهٔ همان سنجه را می‌بینید. تغییر سهم با واحد درصد گزارش می‌شود.
+در نسخهٔ ۱.۰.۳، پس از بستن فیلترها روی نام هر انتخاب بزنید تا همان کنترل باز شود. برای مقایسهٔ دهک‌ها می‌توانید دو سر یک بازه را انتخاب کنید.
 
 [![تغییر شش شاخص بودجه و خرید گوشت در یک نگاه](docs/images/combined.png)](https://hbsir.khordad.site/combined.html?items=c11211&years=1394,1395,1396,1397,1398,1399,1400,1401,1402,1403&price=1404)
 

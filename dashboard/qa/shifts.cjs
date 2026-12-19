@@ -73,12 +73,12 @@ async function run(b,width){
   if(width<=870)await p.click('#shDone');
   await p.click('#jump');await p.click('#next');const previous=p.url();
   await p.click('#list button');await ready();await p.goBack();await ready();assert.equal(p.url(),previous);
-  await p.click('[data-pane=annual]');await scope();await p.selectOption('.sc-dir select','-1');
+  await p.click('[data-pane=annual]');await scope();await p.click('#shAnnual [data-value="-1"]');
   if(width<=870)await p.click('#shDone');
   const link=p.url();await nav('combined');await p.waitForSelector('.cv-row');await nav('shifts');await ready();
   assert.equal(p.url(),link);
   await p.goto(start);await ready();
-  await scope();await p.selectOption('#basis','person');await ready();assert.match(await p.innerText('.sc-keys'),/۲۰۴٫۶۲/);
+  await scope();await p.click('[data-field=basis] [data-value="person"]');await ready();assert.match(await p.innerText('.sc-keys'),/۲۰۴٫۶۲/);
   await p.selectOption('#to','1404');await ready();assert.match(await p.innerText('#coverageAlert'),/۱۴۰۴/);
   await p.selectOption('#to','1403');await ready();
   for(const [k,ids] of [['provinces',['15','16']],['deciles',['5','7']]]){
@@ -92,7 +92,7 @@ async function run(b,width){
   for(const m of [2,3,5])assert(await p.isDisabled('[data-m="'+m+'"]'));
   assert.match(await p.innerText('#limits'),/مخرج/);
   await p.goto(start);await ready();
-  await scope();await p.selectOption('#areas','Rural');await ready();
+  await scope();await p.click('[data-field=areas] [data-value="Rural"]');await ready();
   await item('#pickB','c11213');
   assert.doesNotMatch(await p.innerText('.sc-count'),/۰ بار از ۰/);
   assert.deepEqual(errors,[]);

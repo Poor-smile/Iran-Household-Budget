@@ -81,28 +81,70 @@
     </div>
     <div class="desk-layout">
     <aside id="budgetFilters" class="desk-panel" aria-label="فیلترهای بودجه" aria-busy="true">
-    <div id="analysisOrigin" hidden>
-      <span></span>
-      <a id="openCurrent" href="/trends.html">روند همهٔ سال‌ها با فیلترهای این صفحه</a>
-    </div>
     <form id="filters" hidden aria-label="فیلترهای بودجهٔ خانوار">
-      <div class="panel-top"><h2>فیلترها</h2><button type="button" id="reset" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg>بازنشانی</button></div>
-      <label>سال<select id="year"></select></label>
-      <label>استان<select id="province"></select></label>
-      <label>دهک هزینهٔ خالص<select id="decile" aria-describedby="decileHelp"></select></label>
-      <p class="filter-note" id="decileHelp">دهک‌های کشوری برای شهر و روستا جدا هستند. تغییر استان مرز دهک را عوض نمی‌کند.</p>
-      <label>سال قیمت<select id="price"></select></label>
-      <div id="areas" class="options" role="group" aria-label="محل سکونت">
-        <button type="button" data-area="all" aria-pressed="true">همه</button>
-        <button type="button" data-area="Urban" aria-pressed="false">شهری</button>
-        <button type="button" data-area="Rural" aria-pressed="false">روستایی</button>
+      <div class="panel-top"><h2>فیلترها</h2></div>
+      <div id="budgetYears">
+        <div id="observationYear"><label for="year">سال مشاهده</label>
+          <div class="year-step">
+            <button type="button" data-step-year="-1" aria-label="سال قبل" title="سال قبل">−</button>
+            <select id="year"></select>
+            <button type="button" data-step-year="1" aria-label="سال بعد" title="سال بعد">+</button>
+          </div>
+        </div>
+        <div id="contextChoice"></div>
       </div>
-      <div id="contextChoice"></div>
+      <div id="budgetPlace">
+        <div id="provinceField">
+          <label for="province" id="provinceLabel">استان</label>
+          <div class="place-row">
+            <select id="province"></select>
+            <button type="button" aria-controls="provinceSearch" aria-label="جست‌وجوی استان" title="جست‌وجوی استان" aria-expanded="false" id="searchPlace"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#search"/></svg></button>
+          </div>
+          <div id="provinceSearch" hidden>
+            <input id="placeQuery" type="search" placeholder="نام استان" aria-label="نام استان" autocomplete="off">
+            <div id="placeList"></div>
+          </div>
+        </div>
+      </div>
+      <div class="budget-group">
+        <span>محل سکونت</span>
+        <div id="areas" class="options filter-segments" role="group" aria-label="محل سکونت">
+          <button type="button" data-area="all" aria-pressed="true">هر دو</button>
+          <button type="button" data-area="Urban" aria-pressed="false">شهری</button>
+          <button type="button" data-area="Rural" aria-pressed="false">روستایی</button>
+        </div>
+      </div>
+      <div id="decileField" class="budget-group">
+        <div class="band-label"><span>دهک هزینهٔ خالص</span>
+          <button type="button" data-pick-decile="all">همهٔ دهک‌ها</button>
+        </div>
+        <input type="hidden" id="decile">
+        <div id="decileButtons" role="group" aria-label="دهک هزینهٔ خالص" aria-describedby="decileHelp"></div>
+        <p class="filter-note" id="decileHelp">دهک‌های کشوری برای شهر و روستا جدا هستند. تغییر استان مرز دهک را عوض نمی‌کند.</p>
+      </div>
+      <div id="moneyField" class="budget-group">
+        <span>قیمت مبالغ</span>
+        <div id="moneyMode" class="options filter-segments" role="group" aria-label="قیمت مبالغ">
+          <button type="button" data-money="current">جاری</button>
+          <button type="button" data-money="fixed">ثابت</button>
+        </div>
+        <label id="basePrice" hidden>سال مرجع قیمت ثابت<select id="price"></select></label>
+      </div>
+      <details class="filter-more" id="budgetMore">
+        <summary>بیشتر</summary>
+        <button type="button" id="reset" disabled>بازنشانی این نما</button>
+        <button type="button" id="undoBudget" hidden>برگرداندن انتخاب‌ها</button>
+      </details>
       <button type="button" class="desk-done">نمایش نتیجه</button>
     </form>
     </aside>
     <div class="desk-main">
     <div id="priceNotice" class="caution" role="status" hidden></div>
+    <div class="filter-recap" hidden></div>
+    <div id="analysisOrigin" hidden>
+      <span></span>
+      <a id="openCurrent" href="/trends.html">روند همهٔ سال‌ها با فیلترهای این صفحه</a>
+    </div>
     <div id="selectionScope"></div>
     <div id="status" role="status" class="visually-hidden"></div>
     <div id="content" tabindex="-1">

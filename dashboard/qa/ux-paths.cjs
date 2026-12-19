@@ -75,13 +75,15 @@ async function mobile(p,width) {
   await p.tap('[data-only="c45111"]');
   if (await p.isVisible('#catApply')) await p.tap('#catApply');
   assert.equal(url(p).get('items'),'c45111');
-  assert(!await p.isVisible('#seeResult'));
+  assert(await p.isVisible('#seeResult'));
+  await p.tap('#seeResult');
+  assert(!await p.isVisible('#controls'));
   await p.waitForSelector('#plot canvas');
 }
 async function compare(p) {
   for (const items of ['housing,energy','income,net','energy,c45111']) {
     await visit(p,'/?items='+items+'&years=1401,1402,1403&split=item');
-    await p.click('#filterSections [aria-controls=who]');
+    assert(await p.isVisible('#who'));
     for (const d of [1,10]) await p.click('[data-decile="'+d+'"]');
     for (const province of ['تهران','فارس']) {
       await p.fill('#provincesInput',province);
@@ -98,8 +100,13 @@ async function compare(p) {
       await shot(p,'preserved');
     }
   }
+  await p.keyboard.press('Escape');
+  assert(await p.locator('#compare option[value=province]').isDisabled());
+  await p.click('#itemsInput');
+  await p.fill('#catSearch','برق');
+  await p.click('[data-only=c45111]');
+  await p.click('#catApply');
   await p.selectOption('#compare','province');
-  await p.getByRole('button',{name:'فقط برق',exact:true}).click();
   await p.waitForSelector('#plot canvas');
   assert.equal(url(p).get('items'),'c45111');
   assert.equal(url(p).get('provinces'),'23,7');

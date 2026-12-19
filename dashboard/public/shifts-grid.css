@@ -3,7 +3,7 @@
 #sgViews button[aria-pressed=true]{color:white;background:#00675e}
 #sgViews button[aria-pressed=false]:hover{background:white}
 #sgViews svg{width:18px;height:18px;fill:currentColor;stroke:none}
-#shApp.sg-active #shFilters .sh-fields>div,#shApp.sg-active #csv{display:none}
+#shApp.sg-active #shFilters .sh-fields>div:not(.basket-field),#shApp.sg-active #csv{display:none}
 .sg-settings{margin-bottom:12px;padding-block:12px}
 .sg-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:10px}
 .sg-controls label{font-size:.82rem;color:#355550;min-width:0}

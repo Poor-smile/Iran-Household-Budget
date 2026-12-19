@@ -21,6 +21,11 @@
     if(open)byId('detail').scrollTop=0;
   };
   function pane(monthly){
+    const url=new URL(location.href);
+    if(monthly)url.searchParams.set('period','monthly');
+    else url.searchParams.delete('period');
+    history.replaceState(history.state,'',url);
+    window.AnalysisNav.syncInflation();
     if(byId('annualPanel').hidden===monthly)return;
     byId('annualTab').setAttribute('aria-pressed',String(!monthly));
     byId('monthlyTab').setAttribute('aria-pressed',String(monthly));
@@ -38,10 +43,12 @@
     const latest=monthly.at(-1);
     if(!lookup.has(latest.year)) byId('annualCoverage').textContent+=' · دادهٔ ماهانه تا '+names[latest.month-1]+' '+yearText(latest.year);
     const select=byId('year');
+    const complete=annual.at(-1).year;
     for (const year of years) select.add(new Option(yearText(year),year));
+    select.add(new Option('آخرین سال کامل · '+yearText(complete),'complete'));
     byId('annual').innerHTML=years.map(year=>{
       const row=lookup.get(year);
-      const button='<button data-year="'+year+'" aria-controls="monthly">'+yearText(year)+'</button>';
+      const button='<button data-year="'+year+'" aria-controls="monthly" title="نمایش ماه‌های '+yearText(year)+'" aria-label="ماه‌های '+yearText(year)+'">'+yearText(year)+'</button>';
       return '<tr><td>'+button+'</td>'+(row
         ? '<td>'+index(row.index)+'</td>'+(Number.isFinite(row.rate)
           ? '<td class="rate"><span style="width:'+Math.abs(row.rate)*100/maxRate+'%"></span>'+percent(row.rate)+'</td>'
@@ -60,7 +67,9 @@
       const base=lookup.has(year)?year:annual.at(-1).year;
       byId('compare').href='/?items=income,net&years=all&split=item&price='+base;
       byId('compare').textContent='درآمد و هزینهٔ کل کشور در همهٔ سال‌ها به قیمت '+yearText(base)+(lookup.has(year)?'':' (آخرین سال کامل)')+' ←';
-      history.replaceState(null,'','?year='+year+location.hash);
+      const url=new URL(location.href);
+      url.searchParams.set('year',year);
+      history.replaceState(history.state,'',url);
       window.AnalysisNav.syncInflation();
     }
     function choose(year) {
@@ -76,9 +85,13 @@
       (select.offsetWidth?select:byId('monthlyTab')).focus({preventScroll:true});
     };
     select.disabled=false;
-    select.onchange=()=>{choose(Number(select.value));pane(true)};
+    select.onchange=()=>{
+      choose(select.value==='complete'?complete:Number(select.value));
+      byId('detail').scrollTop=0;
+    };
     const requested=Number(new URLSearchParams(location.search).get('year'));
-    show(years.includes(requested)?requested:annual.at(-1).year);
+    show(years.includes(requested)?requested:complete);
+    pane(new URLSearchParams(location.search).get('period')==='monthly');
     byId('loading').hidden=true;
     byId('tables').hidden=false;
   }

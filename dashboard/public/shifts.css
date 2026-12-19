@@ -193,3 +193,11 @@
 :root[data-theme=dark] #shApp :is(#shOutput>div,#shOutput summary,.sc-table tr>th:first-child){background:var(--night-raised);border-color:var(--night-line)}
 :root[data-theme=dark] #shApp #shOutput button{color:var(--night-text)}
 :root[data-theme=dark] #shApp :is(.sh-fix,#shOutput button:hover){background:var(--night-soft)}
+
+
+#gridFilters [data-field=sgDecile] .filter-segments{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+#gridFilters [data-field=sgDecile] button:first-child{grid-column:1/-1}
+#shPanel #metrics button{white-space:normal;line-height:1.55}
+#shPanel #metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+#sgMap #sgSeeRank{background:var(--green);color:white;min-height:40px;padding-inline:12px}
+#sgMap .sm-controls{flex-wrap:wrap}

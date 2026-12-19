@@ -79,6 +79,8 @@ window.WizardControls=(()=>{
  const grouped=(title,body,hint='')=>'<fieldset><legend>'+esc(title)+'</legend>'+body+(hint?'<p data-info class="wc-help">'+hint+'</p>':'')+'</fieldset>';
  const select=(k,label,pairs,value)=>'<label class="wc-field"><span>'+esc(label)+'</span><select data-field="'+k+'">'+
   pairs.map(([key,name])=>'<option value="'+esc(key)+'"'+(String(key)===String(value)?' selected':'')+'>'+esc(name)+'</option>').join('')+'</select></label>';
+ const segments=(k,title,pairs,value)=>'<div class="wc-field"><span>'+esc(title)+'</span><div class="filter-segments" role="group" aria-label="'+esc(title)+'">'+
+  pairs.map(([key,name])=>btn(esc(name),'data-choice="'+k+'" data-value="'+esc(key)+'" aria-pressed="'+(value===key)+'"')).join('')+'</div></div>';
  const toggle=(group,key,title)=>btn(esc(title),'data-set="'+group+'" data-value="'+esc(key)+'" aria-pressed="false"');
  function mapMarkup(geo){
   if(!geo?.features?.length)return '';
@@ -138,29 +140,29 @@ window.WizardControls=(()=>{
   let html='<div class="wc-grid">'+(fixed?'<div class="wc-field"><span>سال گزارش</span><strong>'+fa(v.years[0])+'</strong></div>':
     select('start','سال آغاز',years.slice(0,years.length-min+1),v.years[0])+select('end','سال پایان',years.slice(min-1),v.years.at(-1)))+
     (r.money?(r.current?switcher:'')+select('price','سال قیمت ثابت',priceOptions,v.price||cat.years.at(-1)):'')+
-    (r.basis==='both'?select('basis','مقیاس گزارش',Object.entries(basisNames),v.basis):'')+'</div>';
+    (r.basis==='both'?segments('basis','مقیاس گزارش',Object.entries(basisNames),v.basis):'')+'</div>';
   const hints=[fixed?'فقط برای همین سال داده داریم.':'بازهٔ مجاز '+fa(ys[0])+' تا '+fa(ys.at(-1))+'، حداقل '+fa(min)+' سال پیاپی.',
     basisNames[r.basis]?'مقیاس گزارش برای '+basisNames[r.basis]+' است.':'',
     r.money&&!r.current?'مبالغ به قیمت ثابت گزارش می‌شوند.':''];
-  html+='<p data-info class="wc-help">'+hints.filter(Boolean).join(' ')+'</p>';
+  html+='<p class="wc-help">'+hints.filter(Boolean).join(' ')+'</p>';
   if(!fixed)html+='<div class="wc-line wc-years">'+[5,10].filter(n=>n>=min&&n<ys.length).map(n=>btn(fa(n)+' سال آخر','data-period="'+n+'"')).join('')+
    btn('کل بازه','data-period="'+ys.length+'"')+'<span role="status" data-years></span></div>';
   const area=r.areas==='multi'||r.areas==='one',d=r.deciles==='one'||r.deciles==='multi';
   if(area)html+=grouped('محل سکونت','<div class="wc-line">'+(r.areas==='multi'?toggle('areas','','شهر و روستا'):'')+
    Object.entries(areaNames).map(([k,t])=>toggle('areas',k,t)).join('')+'</div>');
-  else if(r.areas==='all')html+='<p data-info class="wc-help">این گزارش شهر و روستا را با هم بررسی می‌کند.</p>';
+  else if(r.areas==='all')html+='<p class="wc-help">این گزارش شهر و روستا را با هم بررسی می‌کند.</p>';
   if(d)html+=grouped(r.deciles==='one'?'یک دهک هزینه':'دهک‌های هزینه','<div class="wc-line wc-deciles">'+
     (r.deciles==='multi'?toggle('deciles','','همهٔ دهک‌ها'):'')+
     list(10).map(i=>toggle('deciles',i,fa(i))).join('')+'</div>',
     (r.id===95?'یک دهک با هر دو مرز استانی و کشوری مقایسه می‌شود.':'دهک‌های هزینهٔ خالص در سطح کشور، جداگانه برای شهر و روستا تعیین می‌شوند.')+
     (r.id===99?' در حالت همهٔ دهک‌ها، سه دهک پایین با کل مقایسه می‌شوند.':''));
-  else if(r.deciles==='all')html+='<p data-info class="wc-help">همهٔ دهک‌های هزینه در گزارش حضور دارند.</p>';
+  else if(r.deciles==='all')html+='<p class="wc-help">همهٔ دهک‌های هزینه در گزارش حضور دارند.</p>';
   if(r.geo==='one'||r.geo==='multi'){
    const svg=mapMarkup(info.geo||info.geoJSON);
    html+=grouped(r.geo==='one'?'یک استان':r.id===82?'استان‌های منطقهٔ اول':'محدودهٔ جغرافیایی',
     '<div class="wc-line wc-geoh">'+(r.geo==='multi'?toggle('provinces','',r.id===82?'پاک کردن انتخاب‌ها':'کل کشور'):'')+
     '<span data-count role="status"></span></div>'+
-    (r.id===82?'<p data-info class="wc-help">استان‌های انتخابی با بقیهٔ کشور مقایسه می‌شوند. دست‌کم یک استان را در هر طرف نگه دارید.</p>':'')+
+    (r.id===82?'<p class="wc-help">استان‌های انتخابی با بقیهٔ کشور مقایسه می‌شوند. دست‌کم یک استان را در هر طرف نگه دارید.</p>':'')+
     '<div class="wc-geo'+(svg?'':' wc-list-only')+'">'+svg+
     '<div class="wc-regions"><input type="search" autocomplete="off" placeholder="جست‌وجوی استان" aria-label="جست‌وجوی استان" data-search>'+
     '<div class="wc-provinces">'+[...cat.provinces].sort((a,b)=>a.label.localeCompare(b.label,'fa')).map(({id,label})=>toggle('provinces',id,label)).join('')+'</div>'+
@@ -172,7 +174,7 @@ window.WizardControls=(()=>{
   let html='';
   if(r.items){
    const desc='در هر سبد '+(r.id===114?'دو':'یک')+' تا شش '+(r.kg?'قلم کیلویی':'قلم کالا یا خدمت')+' انتخاب کنید.'+(r.items===2?' دو سبد نباید قلم مشترک داشته باشند.':'');
-   html+='<p data-info class="wc-help">'+desc+(r.id===137?' دست‌کم یک قلم از همان خانواده بیرون از سبد بماند.':'')+'</p><div class="wc-baskets">'+list(r.items).map(i=>{
+   html+='<p class="wc-help">'+desc+(r.id===137?' دست‌کم یک قلم از همان خانواده بیرون از سبد بماند.':'')+'</p><div class="wc-baskets">'+list(r.items).map(i=>{
     const k=i===1?'items':'items2',title=r.id===33?(i===1?'سبد اول، مخارج ضروری':'سبد دوم، مخارج انتخابی'):r.items===1?'اقلام گزارش':i===1?'سبد اول':'سبد دوم';
     return grouped(title,'<div class="wc-line">'+btn('انتخاب از دسته‌ها','class="wc-pick" data-open="'+k+'" aria-haspopup="dialog" aria-controls="categoryDialog" aria-label="انتخاب از دسته‌ها برای '+title+'"')+
      btn('پاک کردن','data-clear="'+k+'" aria-label="پاک کردن '+title+'"')+'</div><div class="wc-chips" data-list="'+k+'"></div>');
@@ -185,16 +187,17 @@ window.WizardControls=(()=>{
    if(k==='threshold'&&r.thresholds){
     f+=select(k,name,r.thresholds.map(n=>[n,fa(n)+' درصد']),v[k]);continue;
    }
-   f+='<label class="wc-field"><span>'+esc(name)+'</span><input type="text" autocomplete="off" dir="ltr" inputmode="'+(k==='shock'?'text':integer?'numeric':'decimal')+'" '+
-    'data-number="'+k+'" value="'+esc(fa(v[k]))+'"><small>'+fa(lo.toLocaleString('en-US'))+' تا '+fa(hi.toLocaleString('en-US'))+'</small></label>';
+   f+='<label class="wc-field"><span>'+esc(k==='payment'&&r.id===131?'مبلغ سال مبنا (تومان)':name)+'</span><input type="text" autocomplete="off" dir="ltr" inputmode="'+(k==='shock'?'text':integer?'numeric':'decimal')+'" '+
+    'data-number="'+k+'" value="'+esc(k==='payment'&&v[k]!==''?Number(v[k]).toLocaleString('fa-IR'):fa(v[k]))+'"><small>'+fa(lo.toLocaleString('en-US'))+' تا '+fa(hi.toLocaleString('en-US'))+'</small></label>';
   }
+  if(r.params.includes('rounds'))f+='<div class="wc-line wc-rounds">'+btn('یک نوبت کمتر','data-round="-1"')+btn('یک نوبت بیشتر','data-round="1"')+'</div>';
   if(f)html+='<div class="wc-grid">'+f+'</div>';
   if(hasMonth(r)&&firstMonth(r,v)>1)html+='<p data-info class="wc-help">'+(r.id===71?'برای ۱۳۹۰ نرخ ماهانه از اردیبهشت در دسترس است.':'برای ۱۳۹۱ فقط نرخ اسفند در دسترس است.')+'</p>';
   if(patterns.includes(r.id)){
    const names=['درآمد واقعی','هزینهٔ واقعی','سهم از هزینه','مقدار تأمین','مبلغ واقعی','ارزش واحد'];
    const dir=[['*','آزاد'],['+','افزایش'],['-','کاهش'],['0','ثبات']];
    html+=grouped('الگوی تغییر از آغاز تا پایان دوره','<div class="wc-grid wc-pattern">'+
-    names.map((s,i)=>select('pattern'+i,s,dir,v.pattern[i])).join('')+'</div>',
+    names.map((s,i)=>segments('pattern'+i,s,dir,v.pattern[i])).join('')+'</div>',
     'برای یافتن موارد منطبق، همهٔ شرط‌ها باید برقرار باشند. گزینهٔ آزاد، آن شاخص را از شرط‌ها کنار می‌گذارد.');
   }
   return html||'<p data-info class="wc-help">این گزارش به تنظیم دیگری نیاز ندارد.</p>';
@@ -244,7 +247,7 @@ window.WizardControls=(()=>{
   $('catApply').textContent='تأیید سبد';
   $('categoryDialog').classList.toggle('wc-kg',r.kg);
   tool.open({items:v[key],years:v.years,metric:'cost',split:'none',aggregateOnly:true,
-   eligible:item=>item.kind==='item'&&(!r.kg||item.unit==='kg')&&coversPeriod(item,r,v),
+   eligible:item=>item.kind==='item'&&(!r.kg||item.unit==='kg')&&coversPeriod(item,r,v)&&!(r.items===2&&v[key==='items'?'items2':'items'].includes(item.id)),
    unavailableReason:r.kg?'دسته‌های زیر در این بازه قلم کیلویی ندارند.':'دسته‌های زیر در این بازه قلم قابل انتخاب ندارند.',
    extraCheck:ids=>checkGroup(r,key,ids,v,cfg)});
   // Keep the complete catalog for reading the user's categories, including
@@ -262,6 +265,7 @@ window.WizardControls=(()=>{
   el.innerHTML=main?general(r,v,cfg):special(r,v,cfg);
   root.replaceChildren(el);
   const $=s=>el.querySelector(s),all=s=>[...el.querySelectorAll(s)];
+  const undo=new Map();
   const names=new Map(cat.provinces.map(p=>[p.id,p.label]));
   function refresh(key){
    const selected=v[key],allFlag=Array.isArray(selected)&&!selected.length;
@@ -281,13 +285,14 @@ window.WizardControls=(()=>{
    const a=v.years[0],b=v.years.at(-1),start=$('[data-field="start"]'),end=$('[data-field="end"]');
    if(!start||!end)return;
    start.value=a;end.value=b;
+   for(const option of end.options)option.disabled=Number(option.value)<a+minYears(r)-1;
    for(const el of all('[data-period]'))el.setAttribute('aria-pressed',String(+el.dataset.period===v.years.length&&b===cfg.ys.at(-1)));
    $('[data-years]').textContent=message||fa(v.years.length)+' سال، از '+fa(a)+' تا '+fa(b);
   }
   function price(){
    const selector=$('[data-field=price]');
    if(!selector)return;
-   selector.disabled=v.price===0;
+   selector.disabled=v.price===0;selector.closest('label').hidden=selector.disabled;
    for(const b of all('[data-price]'))b.setAttribute('aria-pressed',String((v.price===0)===(b.dataset.price==='current')));
   }
   function chips(k){
@@ -298,7 +303,15 @@ window.WizardControls=(()=>{
    const missing=ids.filter(id=>{
     const item=cfg.byId.get(id);return item&&v.years.some(y=>y<item.first||y>item.last);
    });
-   $('[data-clear="'+k+'"]').hidden=!ids.length;
+   const clear=$('[data-clear="'+k+'"]');
+   clear.hidden=!ids.length;
+   let restore=clear.parentElement.querySelector('[data-restore]');
+   if(!restore){
+    restore=document.createElement('button');restore.type='button';restore.dataset.restore=k;
+    restore.textContent='برگرداندن اقلام';clear.after(restore);
+   }
+   restore.hidden=!undo.has(k);
+   $('[data-open="'+k+'"]').parentElement.parentElement.querySelector('legend').dataset.count=fa(ids.length)+' از ۶';
    node.innerHTML=(name?'<strong>دستهٔ «'+esc(name)+'»</strong>':'')+(ids.length?
     ids.map(id=>btn(esc(getLabel(id))+' <b aria-hidden="true">×</b>','data-remove-item="'+esc(id)+'" data-basket="'+k+'" aria-label="حذف '+esc(getLabel(id))+'"')).join(''):'<span>سبد خالی است.</span>')+
     (missing.length?'<p class="wc-warn">پوشش این اقلام را در بازه بررسی کنید. '+esc(missing.map(getLabel).join('، '))+'</p>':'');
@@ -322,12 +335,26 @@ window.WizardControls=(()=>{
    const t=e.target.closest('button,path[data-set]');
    if(!t)return;
    const d=t.dataset;
-   if(d.set)pick(d.set,d.value);
+   if(d.choice){
+    const key=d.choice;
+    if(key==='basis')v.basis=d.value;
+    else{const a=[...v.pattern];a[Number(key.slice(7))]=d.value;v.pattern=a.join('')}
+    for(const b of all('[data-choice="'+key+'"]'))b.setAttribute('aria-pressed',String(b===t));
+    onChange();
+   }else if(d.round){
+    const input=$('[data-number=rounds]');
+    input.value=fa(Math.max(1,Math.min(365,Number(v.rounds)+Number(d.round))));
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+   }else if(d.set)pick(d.set,d.value);
    else if(d.price){v.price=d.price==='current'?0:Number($('[data-field=price]').value);price();onChange()}
    else if(d.period){v.years=cfg.ys.slice(-Number(d.period));years();onChange()}
-   else if(d.open)openPicker(d.open,r,v,cfg,items=>{v[d.open]=items;chips(d.open);onChange()});
-   else if(d.clear||d.removeItem){
+   else if(d.open)openPicker(d.open,r,v,cfg,items=>{undo.delete(d.open);v[d.open]=items;chips(d.open);onChange()});
+   else if(d.restore&&undo.has(d.restore)){
+    const k=d.restore;v[k]=undo.get(k);undo.delete(k);chips(k);onChange();
+    $('[data-open="'+k+'"]').focus();
+   }else if(d.clear||d.removeItem){
     const k=d.clear||d.basket;
+    undo.set(k,[...v[k]]);
     v[k]=d.clear?[]:v[k].filter(id=>id!==d.removeItem);
     chips(k);
     ($('[data-basket="'+k+'"]')||$('[data-open="'+k+'"]')).focus({preventScroll:true});onChange();
@@ -344,8 +371,7 @@ window.WizardControls=(()=>{
      else{a=b-n+1;other='سال آغاز به '+fa(a)+' تغییر کرد.'}
     }
     v.years=cfg.ys.filter(y=>y>=a&&y<=b);years(other);
-   }else if(k.startsWith('pattern'))v.pattern=all('[data-field^=pattern]').map(n=>n.value).join('');
-   else v[k]=k==='basis'?val:Number(val);
+   }else v[k]=Number(val);
    onChange();
   };
   el.oninput=e=>{
@@ -361,6 +387,13 @@ window.WizardControls=(()=>{
    }
    if(t.dataset.number){
     const raw=en(t.value).trim();
+    if(t.dataset.number==='payment'&&/^[0-9]{1,12}$/.test(raw)){
+     const pos=en(t.value.slice(0,t.selectionStart)).length;
+     t.value=Number(raw).toLocaleString('fa-IR');
+     let i=0;
+     while(i<t.value.length&&en(t.value.slice(0,i)).length<pos)i++;
+     t.setSelectionRange(i,i);
+    }
     v[t.dataset.number]=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)?Number(raw):'';
     onChange();
    }

@@ -1,0 +1,61 @@
+'use strict';
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const baseURL=process.env.DASHBOARD_URL||'http://127.0.0.1:8768/';
+assert.equal(new URL(baseURL).hostname,'127.0.0.1');
+async function run(b,width,colorScheme){
+ const c=await b.newContext({baseURL,locale:'fa-IR',hasTouch:width<600,viewport:{width,height:820},colorScheme});
+ await c.addInitScript(()=>localStorage.setItem('hbsir.welcome.v1',1));
+ const p=await c.newPage(),errors=[];
+ p.setDefaultTimeout(18000);
+ p.on('pageerror',err=>errors.push(err.message));
+ let calls=0;
+ p.on('request',req=>{if(req.url().includes('/api/cross?')||req.url().includes('split=grid'))calls++});
+ for(const combo of [true,false]){
+   await p.goto(combo?'combined.html':'shifts.html');
+   const opener=combo?'#comboPanes .edit-view':'#shTune';
+   await p.waitForSelector(opener);
+   if(!await p.isVisible('#decilesBtn'))await p.click(opener);
+   await p.click('#decilesBtn');
+   await p.click('#decileRange');
+   await p.click('#subsetList [value="6"]');
+   assert(await p.isDisabled('#saveSubset'));
+   await p.click('#subsetList [value="2"]');
+   assert.deepEqual(await p.locator('#subsetList :checked').evaluateAll(ns=>ns.map(n=>n.value)),['2','3','4','5','6']);
+   await p.click('#saveSubset');
+   await p.click('#decilesBtn');
+   assert.equal(await p.locator('#subsetList :checked').count(),5);
+   await p.click('#cancelSubset');
+   const tour=combo?'combined.html?mode=cross&provinces=15':'shifts.html?view=grid&items=c11111,c11112&compare=c11211,c11212&m=3';
+   const toggle=combo?'#comboPanes .edit-view':'#shTune',done=combo?'#showComboResult':'#shDone';
+   await p.goto(tour);
+   await p.waitForSelector(combo?'#comboResult:not([hidden])':'#sgArea:not([hidden]) .sm-province',{state:'attached'});
+   const panel=combo?'#comboFilters':'#shPanel',begin=calls;
+   if(!await p.isVisible(panel))await p.click(toggle);
+   assert((await p.locator('[data-field=areas] [aria-pressed=true]').count())===1);
+   await p.click('[data-field=areas] [data-value=Urban]');
+   await p.selectOption('#from','1395');
+   await p.waitForTimeout(300);
+   assert.equal(calls,begin);
+   assert.equal(new URL(p.url()).searchParams.get('areas'),'all');
+   assert.match(await p.innerText(done),/اعمال/);
+   if(process.env.HBSIR_QA_SHOTS)await p.screenshot({path:'temp/a103-'+(combo?'combo':'grid')+width+colorScheme+'.jpg'});
+   await p.click(toggle);
+   assert(await p.isVisible('#draftNotice'));
+   await p.click(toggle);await p.click(done);
+   await p.waitForSelector(panel,{state:'hidden'});
+   assert.equal(calls,begin+(combo?1:2));
+   assert.equal(new URL(p.url()).searchParams.get('areas'),'Urban');
+   if(combo)assert.equal(new URL(p.url()).searchParams.get('provinces'),'15');
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+   await p.click(toggle);await p.click('#analysisMore summary');await p.click(combo?'#resetAll':'#reset');
+   await p.click('#undoScope');
+   assert.equal(new URL(p.url()).searchParams.get('areas'),'Urban');
+ }
+ assert.deepEqual(errors,[]);
+ console.log('PASS drafts',width,colorScheme);
+ await c.close();
+}
+(async()=>{const b=await chromium.launch({channel:'chrome',headless:true});try{
+ for(const [w,t] of [[1366,'light'],[390,'dark'],[320,'light']])await run(b,w,t);
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

@@ -275,3 +275,42 @@
  #comboResult h2{font-size:1rem}
  #comboResult #context{line-height:1.75}
 }
+
+/* Compact scope controls shared by the two analytical workspaces. */
+:is(#comboFilters,#shPanel) :is(.basket-source,[hidden]),#comboFields[hidden],#comparisonModes[hidden]{display:none!important}
+#comparisonModes{display:grid;width:100%;grid-template-columns:1fr 1fr;gap:4px;padding-top:6px;border-top:1px solid var(--line)}
+#comparisonModes button{font-size:.8rem;min-height:40px;padding:4px 6px}
+#comparisonModes button:last-child{grid-column:1/-1}
+#comparisonModes [aria-pressed=true]{color:white;background:var(--green)}
+#comboFilters #signs{grid-template-columns:1fr;gap:6px;grid-column:1/-1}
+#shAnnual .sc-choose{display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+#shAnnual .sc-choose select[hidden]{display:none}
+#shApp .sc-step{min-height:40px;padding:2px 6px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+#shApp .sc-read{flex-wrap:wrap}
+#shApp .sc-step:disabled{opacity:.55}
+:root[data-theme=dark] #shApp .sc-step{background:var(--night-raised);color:var(--night-text);border-color:var(--night-line)}
+:is(#comboFilters,#shPanel) .basket-field{min-width:0;grid-column:1/-1;font-size:.81rem;font-weight:550;display:block;width:100%;color:var(--ink)}
+:is(#comboFilters,#shPanel) .filter-segments{display:flex;gap:3px;margin-top:3px}
+:is(#comboFilters,#shPanel) .filter-segments button{
+  display:block;flex:1;min-width:0;width:auto;padding:3px 1px;height:auto;min-height:40px;line-height:1.55;
+  text-align:center;white-space:normal;margin:0;background:var(--paper);color:var(--ink);
+  font-size:.8rem;border:1px solid var(--line);border-radius:8px;
+}
+:is(#comboFilters,#shPanel) .filter-segments [aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
+:root[data-theme=dark] :is(#comboFilters,#shPanel) .filter-segments button{background:var(--night-raised);border-color:var(--night-line);color:var(--night-text)}
+:root[data-theme=dark] :is(#comboFilters,#shPanel) .filter-segments [aria-pressed=true],:root[data-theme=dark] #comparisonModes [aria-pressed=true]{background:var(--night-soft);border-color:var(--night-accent);color:var(--night-accent)}
+#analysisMore{margin-block:10px}
+#analysisMore label,#analysisMore button{font-size:.84rem;min-height:42px;display:flex;align-items:center;gap:6px}
+#analysisMore svg{width:18px;height:18px;fill:currentColor}
+#analysisMore button,#undoScope,#discardDraft{background:transparent;color:var(--ink)}
+#fieldAdvice,#draftNotice{font-size:.83rem;color:var(--ink);border-inline-start:3px solid var(--green);padding-inline-start:8px}
+:is(#comboFilters,#shPanel) .price-year{grid-column:1/-1}
+#subsetList.ten-deciles{grid-template-columns:repeat(5,minmax(0,1fr))}
+#subsetList.ten-deciles label{justify-content:center;position:relative;font-size:1rem}
+#subsetList.ten-deciles label:has(:checked){outline:2px solid var(--green);outline-offset:-2px;font-weight:bold}
+#subsetList.ten-deciles label:has(:focus-visible){outline:3px solid #ca7617}
+#subsetList.ten-deciles input{position:absolute;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
+#subset>div:last-child{position:sticky;bottom:0;background:var(--paper);padding-block:7px}
+:is(#comboFilters,#shPanel) .apply-once{display:flex;position:sticky;bottom:0;width:100%;min-height:44px;justify-content:center;align-items:center;z-index:2;box-shadow:0 0 0 5px var(--paper)}
+:root[data-theme=dark] :is(#comboFilters,#shPanel,#subset) :is(#fieldAdvice,#undoScope,#resetAll,#reset,#discardDraft){color:var(--night-text)}
+#comboFilters #signs .basket-field button{font-size:.77rem}

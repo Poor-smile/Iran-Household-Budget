@@ -18,7 +18,7 @@ async function run(b,width){
   p.on('request',r=>{if(new URL(r.url()).pathname==='/api/combined')calls++});
   const ready=async()=>{
     await p.waitForSelector('#comboResult:not([hidden])');
-    if(!await p.isVisible('#comboFields'))await p.click('#comboPanes .edit-view');
+    if(!await p.isVisible('#comboFilters'))await p.click('#comboPanes .edit-view');
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
   };
   const mode=async m=>{await p.click('[data-mode="'+m+'"]');await ready()};
@@ -54,7 +54,7 @@ async function run(b,width){
   }else await p.tap('#showComboResult');
   assert(!await p.isVisible('#comboFilters'));
   await p.click('#comboPanes .edit-view');
-  await p.focus('#resetAll');await p.keyboard.press('Escape');
+  await p.click('#analysisMore summary');await p.focus('#resetAll');await p.keyboard.press('Escape');
   assert.equal(await p.locator('#comboPanes .edit-view').getAttribute('aria-expanded'),'false');
   assert.equal(await p.locator('.cv-row').count(),2);
   assert.equal(await p.locator('.cv-years thead th').count(),3);
@@ -103,8 +103,8 @@ async function run(b,width){
   for(const id of ['16','23'])await p.check('#subsetList [value="'+id+'"]');
   await p.click('#saveSubset');await ready();
   assert.equal(await p.locator('.cv-result').count(),2);
-  await p.selectOption('#direction2','+');
-  await p.selectOption('#direction3','-');
+  await p.click('[data-field=direction2] [data-value="+"]');
+  await p.click('[data-field=direction3] [data-value="-"]');
   assert.equal(await p.locator('#applyPressure').count(),0);
   assert.equal(new URL(p.url()).searchParams.get('provinces'),'16,23');
   await p.click('#clearSigns');
@@ -113,7 +113,7 @@ async function run(b,width){
   await mode('all');await check('all');
   const before=calls;
   await p.selectOption('#kind','kg');await p.fill('#word','گوشت');
-  await p.selectOption('#direction2','+');await p.selectOption('#sortMetric','3');
+  await p.click('[data-field=direction2] [data-value="+"]');await p.selectOption('#sortMetric','3');
   await p.waitForTimeout(300);
   assert.equal(calls,before);
   await p.click('#clearSigns');
@@ -128,10 +128,10 @@ async function run(b,width){
   await select();
   await mode('theory');await check('theory');
   assert.equal(await p.locator('.ca-matrix tbody tr').count(),36);
-  await p.check('#equal');assert.equal(await p.locator('.ca-matrix tbody tr').count(),177);
-  await p.selectOption('#validity','both');assert.equal(await p.locator('.ca-matrix tbody tr').count(),729);
-  await p.selectOption('#validity','possible');
-  for(const [i,d] of [...'+--+--'].entries())await p.selectOption('#direction'+i,d);
+  await p.click('#analysisMore summary');await p.check('#equal');assert.equal(await p.locator('.ca-matrix tbody tr').count(),177);
+  await p.click('[data-field=validity] [data-value="both"]');assert.equal(await p.locator('.ca-matrix tbody tr').count(),729);
+  await p.click('[data-field=validity] [data-value="possible"]');
+  for(const [i,d] of [...'+--+--'].entries())await p.click('[data-field=direction'+i+'] [data-value="'+d+'"]');
   await p.click('#searchMatches');await ready();
   assert.match(await p.innerText('.cv-ranking'),/نان ماشینی/);
   await p.reload();await ready();assert.match(await p.innerText('.cv-ranking'),/نان ماشینی/);

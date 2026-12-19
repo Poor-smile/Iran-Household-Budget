@@ -1,5 +1,24 @@
 # تاریخچهٔ تغییرات · Changelog
 
+## [1.0.3](https://github.com/Poor-smile/Iran-Household-Budget/releases/tag/v1.0.3) · 2026-12-19
+
+### فیلترهای قابل ویرایش در کنار نتیجه
+
+- **پنل فیلترها** — با بستن پنل، خلاصهٔ انتخاب‌ها کنار نتیجه می‌ماند. روی هر برچسب بزنید تا همان کنترل باز شود. شرط‌های اختیاری را می‌توانید جداگانه بردارید. خانه همچنان فقط برای کارت روند درآمد و هزینه، انتخاب شهر و روستا دارد.
+- **کاوش روندها** — موضوع، سنجه، دوره، استان و دهک در یک پنل قرار دارند. پس از تأیید سبد در موبایل، پنل باز می‌ماند تا سال یا محدوده را هم تغییر دهید. در انتخابگر، داشتن وزن و پوشش سال‌های دوره را مستقل از هم بررسی کنید.
+- **تحلیل ترکیبی و تغییر سبد** — برای انتخاب بازهٔ دهک، دهک اول و آخر را مشخص کنید. در جست‌وجوی سراسری، تغییرات نیازمند دریافت دادهٔ تازه با «اعمال و نمایش» اجرا می‌شوند. هر بار اعمال در مقایسهٔ سراسری دو سبد، دادهٔ هر دو سبد را جداگانه می‌گیرد.
+- **بودجه و تورم** — انتخاب یک استان در نمای مقایسه، آن را در بین استان‌ها برجسته می‌کند. بازنشانی دامنه، زیرنمای بودجه را حفظ می‌کند. سال تورم را در بالای جدول ماهانه انتخاب کنید. پیوند صفحه سال و نمای انتخاب‌شده را نگه می‌دارد.
+- **گزارش‌ها** — جست‌وجو در دستهٔ انتخابی می‌ماند. برای دیدن نتیجه‌های بیرون از دسته، «جست‌وجو در همهٔ دسته‌ها» را بزنید. انتخاب مبنا و جهت شاخص‌ها دکمه‌ای شده است. امکان برگرداندن اقلام حذف‌شده و ویرایش از مرحلهٔ مرور اضافه شد.
+- **پوشش داده** — تعریف شاخص‌ها، واحدهای اندازه‌گیری، قواعد نمونه و دامنهٔ سال‌ها تغییری نکرده‌اند. دادهٔ خلاصهٔ ۱۴۰۴ جای ریزاقلام این سال را نمی‌گیرد.
+
+### Editable filter summaries
+
+- Reopen a filter from the result strip, clear individual restrictions and undo scope resets. The home page keeps its local urban/rural switch.
+- Trends now puts period and population controls in one panel. The item picker distinguishes weight availability from year coverage.
+- Combined Analysis and Basket Changes support decile ranges and explicit application of costly nationwide searches.
+- Monthly inflation has an inline year selector. Report searches preserve the selected category, and review links take you back to the relevant form step.
+- Survey coverage, calculation rules and disclosure thresholds are unchanged.
+
 ## [1.0.2](https://github.com/Poor-smile/Iran-Household-Budget/releases/tag/v1.0.2) · 2026-12-19
 
 ### بازطراحی هفت صفحه بر اساس اولویت کاربر

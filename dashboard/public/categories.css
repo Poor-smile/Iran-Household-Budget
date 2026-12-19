@@ -306,3 +306,18 @@ body:has(#categoryDialog[open]){overflow:hidden}
 #categoryDialog .cat-row:has(input:checked){box-shadow:inset -3px 0 var(--green)}
 #categoryDialog .cat-row small{line-height:1.65}
 #categoryDialog .cat-row details[open] p{overflow-wrap:anywhere}
+
+#categoryDialog .cat-weight{display:flex;align-items:center;gap:4px;min-height:40px;cursor:pointer;white-space:nowrap;font-size:.81rem}
+#categoryDialog .cat-weight input{width:17px;height:17px;margin:0;accent-color:var(--green)}
+#categoryDialog.wc-kg .cat-weight{display:none}
+#categoryDialog #catUndo{color:var(--green);font-size:.77rem;min-height:32px;text-decoration:underline;text-underline-offset:4px}
+#categoryDialog .cat-search-tools{min-width:0}
+#categoryDialog #catFilter{max-width:145px}
+#categoryDialog #catApply[data-count]:not([data-count="۰"])::after{content:" (" attr(data-count) ")";direction:rtl}
+@media(max-width:600px){
+ #categoryDialog .cat-weight{font-size:.75rem;gap:3px}
+ #categoryDialog #catFilter{max-width:35%;padding-inline-start:5px;font-size:.74rem}
+ #categoryDialog .cat-search{min-width:0}
+ #categoryDialog .cat-context{gap:4px}
+ #categoryDialog #catUndo{padding-inline:3px}
+}

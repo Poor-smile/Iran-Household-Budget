@@ -21,7 +21,7 @@ window.ShiftsGrid=(()=>{
     return {pool,valid,hits,list,observed,matches,allowed};
   }
   function create({model,subs,save,setPane,change,metricName,units,places,name,fmt,fa,esc,signed,magnitude,detail}){
-    let state,rows,analysis,geo,geometry,cell;
+    let state,rows,analysis,geo,geometry,cell,highlight='';
     const geoNames=[...subs.provinces].sort((a,b)=>a[1].localeCompare(b[1],'fa'));
     const controls={match:'sgMatch',mode:'sgMode',axis:'sgAxis',decile:'sgDecile',province:'sgProvince',safe:'sgSafe'};
     for(const [id,title] of geoNames)$('sgProvince').add(new Option(title,id));
@@ -130,11 +130,17 @@ window.ShiftsGrid=(()=>{
       }
       window.ShiftsMap.render($('sgMap'),{geo,provinces,title:metricName()+' · '+title,
         context:'اول، '+name(state.a)+' · دوم، '+name(state.b)+' · '+context(),
-        mode:o.mode,unit:count?'دهک':unit(),selected:o.province,decile:o.decile,
+        mode:o.mode,unit:count?'دهک':unit(),selected:highlight,decile:o.decile,
         select(id){
-          update({province:o.province===String(id)?'':String(id)});
-          showRank();
+          highlight=highlight===String(id)?'':String(id);
+          drawMap();
         }});
+      if(highlight){
+        const b=document.createElement('button');
+        b.id='sgSeeRank';b.textContent='دیدن رتبه‌های '+subs.provinces.get(highlight);
+        b.onclick=()=>{update({province:highlight});showRank()};
+        $('sgMap').querySelector('.sm-controls').append(b);
+      }
     }
     function drawList(){
       const o=state.scan,{list,pool,valid,observed,hits}=analysis;

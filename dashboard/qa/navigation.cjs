@@ -136,8 +136,9 @@ async function run(browser,width,height){
   if(mobile)await activate('#budgetFiltersToggle');
   await p.selectOption('#year','1403');
   await p.selectOption('#province','7');
-  await p.selectOption('#decile','4');
+  await p.click('#decileButtons [data-pick-decile="4"]');
   await p.click('[data-area=Rural]');
+  await p.click('[data-money="fixed"]');
   await p.selectOption('#price','1404');
   await p.selectOption('#base','1400');
   await verifyScope();
@@ -165,7 +166,6 @@ async function run(browser,width,height){
   await goto('inflation');
   await skip('inflationTitle');
   await p.click('#monthlyTab');
-  if(mobile)await activate('#rateFiltersToggle');
   await p.selectOption('#year','1398');
   await goto('table');
   await goto('inflation');
@@ -177,7 +177,6 @@ async function run(browser,width,height){
   await inspect('inflation');
   assert.equal(await p.inputValue('#year'),'1404');
   await snap('inflation');
-  if(mobile)await activate('#rateFiltersToggle');
   await p.click('#returnSource');
   await inspect('mix');await verifyScope();
   await p.click('a.category[href*="items=energy&"]');
@@ -185,7 +184,6 @@ async function run(browser,width,height){
   assert.equal(await p.locator('dialog[open]').count(),0);
   await skip('chartTitle');
   await goto('inflation');
-  if(mobile)await activate('#rateFiltersToggle');
   await p.click('#returnSource');
   await inspect('trends');
   await goto('geo');

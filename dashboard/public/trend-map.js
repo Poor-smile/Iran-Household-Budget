@@ -33,7 +33,7 @@ window.TrendMap = (() => {
     if (decileBar.hidden) return;
     const active=deciles.includes(mapDecile)?mapDecile:null;
     const names=deciles.map(d=>number(d,0));
-    decileSelect.replaceChildren(new Option('همهٔ انتخاب‌ها',''),
+    decileSelect.replaceChildren(new Option('همهٔ دهک‌های انتخابی',''),
       ...deciles.map((d,i)=>new Option('فقط دهک '+names[i],String(d))));
     decileSelect.value=active??'';
     const summary=$('mapDecileSummary');

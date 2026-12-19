@@ -4,6 +4,33 @@ window.CategoryPicker = ({catalog,byId,search,normalize,metadata,esc,count,optio
   const $=id=>document.getElementById(id);
   const dialog=$('categoryDialog'), nav=$('catNav'), list=$('catList');
   const input=$('catSearch'), filter=$('catFilter'), split=$('catSplit'), name=$('catName');
+  // The host may request the legacy kg preset. Coverage and unit stay independent.
+  const unit=document.createElement('label');
+  unit.className='cat-weight';
+  unit.innerHTML='<input id="catWeight" type="checkbox" aria-controls="catList"> کیلویی';
+  filter.after(unit);
+  const kg=$('catWeight');
+  filter.setAttribute('aria-label','پوشش سال‌های انتخابی');
+  filter.innerHTML='<option value="all">همهٔ دوره‌ها</option><option value="period">حداقل یک سال</option><option value="full">تمام سال‌ها</option><option hidden value="kg">همهٔ دوره‌ها</option>';
+  const undo=document.createElement('button');
+  undo.id='catUndo';
+  undo.type='button';
+  undo.hidden=true;
+  undo.textContent='برگردان';
+  $('catCount').after(undo);
+  let draft;
+  function remember(){
+    draft={selected:new Set(selected),split:split.value,editing,name:name.value,preferred,lockedSplit};
+    undo.hidden=false;
+  }
+  undo.onclick=()=>{
+    if(!draft)return;
+    selected=draft.selected;split.value=draft.split;editing=draft.editing;
+    name.value=draft.name;preferred=draft.preferred;lockedSplit=draft.lockedSplit;
+    undo.hidden=true;draft=null;
+    refresh();
+    input.focus({preventScroll:true});
+  };
   const browse=$('catBrowse'), basket=$('catBasket'), mobile=matchMedia('(max-width: 899px)');
   const jumps=dialog.querySelector('.cat-jumps'), preview=$('catPreview');
   const {sections,validate}=window.CategoryData.create(catalog);
@@ -64,7 +91,8 @@ window.CategoryPicker = ({catalog,byId,search,normalize,metadata,esc,count,optio
   // Keep the original groups and saved baskets intact. List, badge and bulk
   // selection must all refer to the same set of currently eligible items.
   const allowed=x=>(!state.eligible||state.eligible(x))&&
-    (filter.value!=='kg'||x.unit==='kg')&&(filter.value!=='period'||inPeriod(x));
+    (!kg.checked||x.unit==='kg')&&(filter.value!=='period'||inPeriod(x))&&
+    (filter.value!=='full'||state.years.every(y=>y>=x.first&&y<=x.last));
   const size=ids=>ids.filter(id=>allowed(byId.get(id))).length;
   function navigation() {
     const active=input.value.trim() ? 'all' : section;
@@ -110,8 +138,8 @@ window.CategoryPicker = ({catalog,byId,search,normalize,metadata,esc,count,optio
   }
   function savedCard(record,i) {
     const titles=record.ids.map(id=>byId.get(id).label);
-    const actions=removing===record ? [['confirm','تأیید حذف'],['keep','انصراف']] :
-      [['use','جایگزینی'],['add','افزودن'],['edit','ویرایش'],['delete','حذف']];
+    const actions=removing===record ? [['confirm','حذف «'+esc(record.name)+'»'],['keep','انصراف']] :
+      [['use','جایگزینی'],['add','افزودن ('+count(record.ids.filter(id=>!selected.has(id)).length)+')'],['edit','ویرایش'],['delete','حذف']];
     return '<div class="cat-saved"><strong>'+esc(record.name)+'</strong><small>'+count(titles.length)+' مورد · '+
       esc(splits[record.split])+'</small><details><summary>مشاهدهٔ اقلام</summary><p>'+
       titles.map(esc).join('، ')+'</p></details><div>'+
@@ -126,9 +154,9 @@ window.CategoryPicker = ({catalog,byId,search,normalize,metadata,esc,count,optio
   }
   function results() {
     const mine=isMine(), term=input.value.trim();
-    filter.disabled=mine;
-    $('catAll').hidden=mine || (group===all && !term && filter.value!=='kg');
-    $('catParent').hidden=mine || !group.parent || Boolean(term) || filter.value!=='all';
+    filter.disabled=kg.disabled=mine;
+    $('catAll').hidden=mine || (group===all && !term && !kg.checked && filter.value==='all');
+    $('catParent').hidden=mine || !group.parent || Boolean(term) || kg.checked || filter.value!=='all';
     $('catHeading').textContent=mine?'دسته‌های من':term?'نتایج جست‌وجو':group.label;
     list.before(jumps);
     list.innerHTML='';
@@ -152,12 +180,13 @@ window.CategoryPicker = ({catalog,byId,search,normalize,metadata,esc,count,optio
     const n=matches.filter(x=>selected.has(x.id)).length;
     $('catAll').disabled=!matches.length || (n!==matches.length && matches.length>100 &&
       Boolean(validate(matches.map(x=>x.id),'none','cost')));
+    $('catAll').title=$('catAll').disabled&&matches.length?'این تعداد را نمی‌توان در یک سری جمع کرد. گروه کوچک‌تری انتخاب کنید.':'';
     const action=group.parent && !input.value.trim() ? 'انتخاب اجزا' : 'انتخاب همه';
     $('catAll').textContent=n && n===matches.length ? 'حذف همهٔ نتایج' :
       (n?'انتخاب بقیه':action)+' ('+count(matches.length-n)+')';
     if (group.parent) {
       const picked=selected.has(group.parent);
-      $('catParent').textContent=picked?'حذف کل گروه':'انتخاب کل گروه';
+      $('catParent').textContent=picked?'حذف شاخص کل':'شاخص کل گروه';
       $('catParent').setAttribute('aria-pressed',String(picked));
       $('catParent').title=byId.get(group.parent).label+' · فقط شاخص کل، بدون افزودن اجزا';
     }
@@ -190,6 +219,8 @@ window.CategoryPicker = ({catalog,byId,search,normalize,metadata,esc,count,optio
       split.value==='item'?'هر مورد جداگانه رسم می‌شود.':'اقلام انتخابی با هم جمع می‌شوند.':'');
     $('catMessage').classList.toggle('warn',Boolean(error || notes.length));
     $('catApply').disabled=Boolean(error);
+    $('catApply').dataset.count=count(selected.size);
+    $('catApply').title=count(selected.size)+' قلم انتخاب شده است.';
     $('catSave').disabled=Boolean(error);
     $('catSave').textContent=editing?'ذخیرهٔ تغییرات':'ذخیرهٔ دسته';
   }
@@ -201,6 +232,10 @@ window.CategoryPicker = ({catalog,byId,search,normalize,metadata,esc,count,optio
     }
     $('catSelectedCount').textContent=count(selected.size)+' مورد';
     $('catClear').disabled=!selected.size;
+    if(isMine())list.querySelectorAll('[data-cmd=add]').forEach(button=>{
+      const n=saved[+button.dataset.index].ids.filter(id=>!selected.has(id)).length;
+      button.textContent='افزودن ('+count(n)+')';
+    });
     const choices=[...selected].map(id=>{
       const title=esc(byId.get(id).label);
       return '<button class="cat-remove" data-remove="'+esc(id)+'" aria-label="حذف '+title+'"><span>'+title+'</span><b aria-hidden="true">×</b></button>';
@@ -223,8 +258,10 @@ window.CategoryPicker = ({catalog,byId,search,normalize,metadata,esc,count,optio
   function savedAction(button) {
     const entry=saved[Number(button.dataset.index)], cmd=button.dataset.cmd;
     if (!entry) return;
+    if(['edit','use','add'].includes(cmd))remember();
     if (cmd==='confirm' && removing===entry) {
       if (!persist(saved.filter(x=>x!==entry))) return;
+      undo.hidden=true;draft=null;
       if (editing===entry) resetName();
       status('دسته حذف شد. انتخاب‌های فعلی باقی ماندند.');
       navigation();
@@ -237,7 +274,7 @@ window.CategoryPicker = ({catalog,byId,search,normalize,metadata,esc,count,optio
       if (cmd==='edit') {
         editing=entry;
         name.value=entry.name;
-        filter.value='all';
+        filter.value='all';kg.checked=false;
         navigate('all');
         basket.open=true;
         name.focus();
@@ -262,6 +299,7 @@ window.CategoryPicker = ({catalog,byId,search,normalize,metadata,esc,count,optio
     }
     const record={name:title,ids:[...selected],split:split.value};
     if (!persist(editing?saved.map(x=>x===editing?record:x):[record,...saved])) return;
+    undo.hidden=true;draft=null;
     preferred=record;
     editing=null;
     name.value='';
@@ -321,7 +359,12 @@ window.CategoryPicker = ({catalog,byId,search,normalize,metadata,esc,count,optio
     if (!next && e.key==='ArrowUp') input.focus();
     else if (next) (next.querySelector('input') || next).focus();
   };
+  kg.onchange=()=>{
+    if(filter.value==='kg')filter.value='all';
+    filter.onchange();
+  };
   filter.onchange=()=>{
+    if(filter.value==='kg')kg.checked=true;
     if (mobile.matches) browse.open=basket.open=false;
     navigation();
     results();
@@ -330,6 +373,7 @@ window.CategoryPicker = ({catalog,byId,search,normalize,metadata,esc,count,optio
     const b=e.target.closest('button');
     if (!b) return;
     if (b.dataset.only) {
+      remember();
       selected=new Set([b.dataset.only]);
       if (!lockedSplit) split.value=state.split;
       refresh();
@@ -355,6 +399,7 @@ window.CategoryPicker = ({catalog,byId,search,normalize,metadata,esc,count,optio
   list.onchange=e=>{
     const box=e.target;
     if (box.type!=='checkbox') return;
+    remember();
     if (box.checked) selected.add(box.value); else selected.delete(box.value);
     if (!lockedSplit && split.value!=='none' && selected.size===2) split.value='item';
     refresh(true);
@@ -363,28 +408,32 @@ window.CategoryPicker = ({catalog,byId,search,normalize,metadata,esc,count,optio
     if (e.target.closest('[data-more]')) return showPicked();
     const button=e.target.closest('[data-remove]');
     if (!button) return;
+    remember();
     selected.delete(button.dataset.remove);
     refresh();
     (e.currentTarget.querySelector('button') || (e.currentTarget===preview ? filter : $('catNew'))).focus({preventScroll:true});
   };
   $('catParent').onclick=()=>{
+    remember();
     if (!group.parent) return;
     if (selected.has(group.parent)) selected.delete(group.parent);
     else selected.add(group.parent);
     refresh(true);
   };
   $('catAll').onclick=()=>{
+    remember();
     const removingAll=matches.every(x=>selected.has(x.id));
     for (const x of matches) {
       if (removingAll) selected.delete(x.id); else selected.add(x.id);
     }
     refresh(true);
   };
-  $('catClear').onclick=()=>{selected.clear();refresh();$('catNew').focus();};
+  $('catClear').onclick=()=>{remember();selected.clear();refresh();$('catNew').focus();};
   $('catNew').onclick=()=>{
+    remember();
     selected.clear();
     resetName();
-    filter.value='all';
+    filter.value='all';kg.checked=false;
     split.value='none';
     lockedSplit=false;
     navigate('all');
@@ -407,11 +456,11 @@ window.CategoryPicker = ({catalog,byId,search,normalize,metadata,esc,count,optio
     apply({items,metric,split:split.value});
   };
   function open(config) {
-    state=config;
+    state=config;draft=null;undo.hidden=true;
     selected=new Set(state.items);
     split.value=state.split;
     lockedSplit=false;
-    filter.value='all';
+    filter.value='all';kg.checked=false;
     resetName();
     loadSaved();
     preferred=saved.find(r=>r.name===current?.name);
