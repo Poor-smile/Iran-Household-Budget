@@ -10,10 +10,10 @@
 .sh-pair{display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);gap:4px;align-items:center}
 .sh-pair button:not(#swap){display:grid;grid-template-columns:minmax(0,1fr);text-align:start;padding:7px;min-width:0;font-size:.84rem;gap:2px;border:1px solid #afcac3;background:#f6faf8;color:#00675e;border-radius:10px}
 .sh-pair button:not(#swap):hover{border-color:currentColor}
-.sh-pair #pickB:not(#swap){color:#9e401b;background:#fffbf6;border-color:#e4caba}
+.sh-pair .sh-warm:not(#swap){color:#9e401b;background:#fffbf6;border-color:#e4caba}
 .sh-pair strong{color:var(--ink);white-space:normal;overflow:hidden;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .sh-pair button:not(#swap){align-self:stretch}
-.sh-pair span{font-size:.76rem}
+.sh-pair span{font-size:13px}
 #swap{height:44px;color:var(--green)}
 .sh-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px}
 .sh-fields>*{min-width:0;font-weight:550}
@@ -79,7 +79,7 @@
 :root[data-theme="dark"] :is(.sh-row>button,.sh-fields button,#family button,#metrics button){background:var(--night-raised);border-color:var(--night-line);color:var(--night-text)}
 :root[data-theme="dark"] :is(.sh-row>button,.sh-fields button,#family button,#metrics button):enabled:hover{background:var(--night-soft);color:var(--night-accent)}
 :root[data-theme="dark"] .sh-pair button:not(#swap){color:var(--night-accent);background:var(--night-soft);border-color:#468f82}
-:root[data-theme="dark"] .sh-pair #pickB:not(#swap){color:var(--pair-warm);background:var(--pair-warm-bg);border-color:#996347}
+:root[data-theme="dark"] .sh-pair .sh-warm:not(#swap){color:var(--pair-warm);background:var(--pair-warm-bg);border-color:#996347}
 :root[data-theme="dark"] .sh-pair button:not(#swap):enabled:hover{border-color:currentColor}
 :root[data-theme="dark"] #metrics button[aria-pressed=true]{color:var(--night-bg);background:var(--night-accent);border-color:var(--night-accent)}
 :root[data-theme="dark"] :is(#progress:not(:empty),#readout:not(:empty),#family tr:last-child td){background:var(--night-soft);color:var(--night-text)}

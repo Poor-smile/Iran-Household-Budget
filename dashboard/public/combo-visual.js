@@ -84,12 +84,13 @@ window.ComboVisual = (() => {
     if (!s?.points?.length) {root.replaceChildren();return;}
     const [a,b]=endpoints(s);
     const heading=names(s.income);
-    const columns=o.totals?[0,1]:indices;
+    const columns=o.totals?[0,1]:o.withoutWeight?[0,1,2,4]:indices;
+    const weightHelp=o.withoutWeight?'<div class="cv-weight"><span>برای نمایش مقدار و ارزش هر کیلو، سبدی از اقلام کیلویی انتخاب کنید.</span><button type="button" data-pick-weight aria-haspopup="dialog">انتخاب اقلام کیلویی</button></div>':'';
     const missed=s.points.some((p,i)=>i && p.year>s.points[i-1].year+1);
     const notes=new Map();
     for (const p of s.points) {
       if (!p.note) continue;
-      const note=o.totals?p.note.replace('این انتخاب مقدار قابل مقایسه به کیلوگرم ندارد.','').trim():p.note;
+      const note=o.totals||o.withoutWeight?p.note.replace('این انتخاب مقدار قابل مقایسه به کیلوگرم ندارد.','').trim():p.note;
       if(!note)continue;
       if (!notes.has(note)) notes.set(note,[]);
       notes.get(note).push(fa(p.year));
@@ -104,8 +105,8 @@ window.ComboVisual = (() => {
       '</tbody></table></div></details>';
     root.innerHTML='<section class="cv cv-detail" dir="rtl" aria-label="'+esc(s.label)+'">'+
       '<p class="cv-muted">زمان از چپ به راست است. هر ردیف مقیاس خودش را دارد. شیب ردیف‌ها را با هم مقایسه نکنید.</p>'+
-      '<div class="cv-group">بودجهٔ کل</div>'+[0,1].map(m=>detailRow(s,m)).join('')+
-      (o.totals?'':'<div class="cv-group">'+(s.income?'منبع درآمد':'قلم یا سبد انتخابی')+'</div>'+[2,3,4,5].map(m=>detailRow(s,m)).join(''))+
+      weightHelp+'<div class="cv-group">بودجهٔ کل</div>'+[0,1].map(m=>detailRow(s,m)).join('')+
+      (o.totals?'':'<div class="cv-group">'+(s.income?'منبع درآمد':'قلم یا سبد انتخابی')+'</div>'+columns.slice(2).map(m=>detailRow(s,m)).join(''))+
       caution+(missed?'<p class="cv-muted">سال‌های میانی کامل نیستند. تغییر از ابتدا تا انتهای دوره محاسبه شده است.</p>':'')+
       (indices.some(m=>finite(difference(s,m)) && !finite(delta(s,m)))?'<p class="cv-muted">با مقدار آغاز نامثبت یا پایان منفی، فقط اختلاف نمایش داده می‌شود.</p>':'')+
       [...notes].map(([note,years])=>'<p class="cv-caution">'+years.join('، ')+' · '+esc(note)+'</p>').join('')+

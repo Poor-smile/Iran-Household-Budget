@@ -56,17 +56,30 @@ window.CategoryPicker = ({catalog,byId,search,normalize,metadata,esc,count,optio
   }
   mobile.addEventListener('change',panels);
   function navButton(id,label,n,active,sub=false) {
+    const reason=sub&&!n&&state.unavailableReason;
     return '<button class="'+(sub?'cat-group':'cat-section')+'" data-'+(sub?'group':'section')+'="'+esc(id)+'" '+
-      (id==='mine'?'id="catMine" ':'')+'aria-pressed="'+active+'"><span>'+esc(label)+'</span><small>'+count(n)+'</small></button>';
+      (id==='mine'?'id="catMine" ':'')+(reason?'disabled aria-describedby="catReason" ':'')+
+      'aria-pressed="'+active+'"><span>'+esc(label)+'</span><small>'+count(n)+'</small></button>';
   }
+  // Keep the original groups and saved baskets intact. List, badge and bulk
+  // selection must all refer to the same set of currently eligible items.
+  const allowed=x=>(!state.eligible||state.eligible(x))&&
+    (filter.value!=='kg'||x.unit==='kg')&&(filter.value!=='period'||inPeriod(x));
+  const size=ids=>ids.filter(id=>allowed(byId.get(id))).length;
   function navigation() {
     const active=input.value.trim() ? 'all' : section;
     nav.innerHTML=navButton('mine','دسته‌های من',saved.length,active==='mine')+
-      navButton('all','همهٔ شاخص‌ها',all.ids.length,active==='all')+
+      navButton('all','همهٔ شاخص‌ها',size(all.ids),active==='all')+
       sections.map(s=>{
-        const head=navButton(s.id,s.label,s.groups.reduce((n,g)=>n+g.ids.length,0),active===s.id);
+        const head=navButton(s.id,s.label,s.groups.reduce((n,g)=>n+size(g.ids),0),active===s.id);
         if (s.id!==active || s.groups.length<2) return head;
-        return head+'<div class="cat-groups">'+s.groups.map(g=>navButton(g.id,g.label,g.ids.length,g.id===group.id,true)).join('')+'</div>';
+        const available=[],empty=[];
+        for(const g of s.groups){
+          const n=size(g.ids);
+          (n||!state.unavailableReason?available:empty).push(navButton(g.id,g.label,n,g.id===group.id,true));
+        }
+        return head+'<div class="cat-groups">'+available.join('')+
+          (empty.length?'<p id="catReason">'+esc(state.unavailableReason)+'</p>'+empty.join(''):'')+'</div>';
       }).join('');
   }
   function navigate(id,child=null) {
@@ -125,8 +138,7 @@ window.CategoryPicker = ({catalog,byId,search,normalize,metadata,esc,count,optio
         '<p class="cat-empty">هنوز دسته‌ای ندارید. اقلام را انتخاب کنید و در بخش «انتخاب‌ها» نام دسته را بنویسید و ذخیره کنید.</p>';
     } else {
       matches=term ? search(catalog.items,term) : group.ids.map(id=>byId.get(id));
-      if (filter.value==='kg') matches=matches.filter(x=>x.unit==='kg');
-      if (filter.value==='period') matches=matches.filter(inPeriod);
+      matches=matches.filter(allowed);
       limit=0;
       if (matches.length) appendRows();
       else list.innerHTML='<p class="cat-empty">موردی پیدا نشد. عبارت جست‌وجو یا فیلتر را تغییر دهید.</p>';
@@ -308,6 +320,7 @@ window.CategoryPicker = ({catalog,byId,search,normalize,metadata,esc,count,optio
   };
   filter.onchange=()=>{
     if (mobile.matches) browse.open=basket.open=false;
+    navigation();
     results();
   };
   list.onclick=e=>{

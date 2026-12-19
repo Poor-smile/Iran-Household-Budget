@@ -5,7 +5,7 @@
   const yearText=year=>year.toLocaleString('fa-IR',{useGrouping:false});
   const index=(x,digits=2)=>x.toLocaleString('fa-IR',{minimumFractionDigits:digits,maximumFractionDigits:digits});
   const percent=x=>Number.isFinite(x)
-    ? '<bdi>'+x.toLocaleString('fa-IR',{minimumFractionDigits:1,maximumFractionDigits:1})+'٪</bdi>' : '—';
+    ? '<bdi dir="ltr">'+(Math.abs(x)<0.05?0:x).toLocaleString('fa-IR',{minimumFractionDigits:1,maximumFractionDigits:1})+'٪</bdi>' : '—';
   function pane(monthly){
     if(byId('annualPanel').hidden===monthly)return;
     byId('annualTab').setAttribute('aria-pressed',String(!monthly));

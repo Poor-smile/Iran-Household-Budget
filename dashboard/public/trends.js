@@ -226,9 +226,12 @@
     function position() {
       if (menu.hidden) return;
       const rect=box.getBoundingClientRect();
-      const bottom=(window.visualViewport?.height || innerHeight)-rect.bottom-12;
-      const above=bottom<215 && rect.top>bottom;
-      menu.style.maxHeight=Math.max(100,Math.min(335,above?rect.top-10:bottom))+'px';
+      const bounds=(narrowFilters.matches?root.closest('.filter-scroll'):$('controls')).getBoundingClientRect();
+      const viewport=window.visualViewport;
+      const top=rect.top-Math.max(viewport?.offsetTop||0,bounds.top)-8;
+      const bottom=Math.min(viewport?viewport.offsetTop+viewport.height:innerHeight,bounds.bottom)-rect.bottom-8;
+      const above=bottom<215 && top>bottom;
+      menu.style.maxHeight=Math.max(60,Math.min(335,above?top:bottom))+'px';
       menu.style.top=above?'auto':(box.offsetTop+box.offsetHeight+5)+'px';
       menu.style.bottom=above?(root.clientHeight-box.offsetTop+5)+'px':'auto';
     }
@@ -303,6 +306,8 @@
     window.addEventListener('resize',position);
     window.visualViewport?.addEventListener('resize',position);
     window.addEventListener('scroll',position,{passive:true});
+    root.closest('.filter-scroll').addEventListener('scroll',position,{passive:true});
+    $('controls').addEventListener('scroll',position,{passive:true});
   }
 
   function definition(id) {
@@ -736,14 +741,19 @@
       response={...response,title:({quantity:'مقدار تأمین',cost:'هزینهٔ',share:'سهم'})[state.metric]+' گوشت گوسفند، بز، گاو و گوساله'};
     const category=chooser.nameFor(shownIds());
     if (category) response={...response,title:'دستهٔ «'+category+'» · '+response.title};
+    if (state.split==='item' && !isMap() && !category && response.series.length===2 &&
+        state.metric==='cost' && ['income','net'].every(id=>response.series.some(s=>s.id===id))) {
+      const area=state.areas.length===1 ? ' '+labels.areas[state.areas[0]] : '';
+      response={...response,title:'درآمد و هزینهٔ خالص'+(state.basis==='household'?' خانوار':' سرانه')+area};
+    }
     $('chartTitle').textContent=response.title.replace(/\b\d+\b/g,fa);
-    $('subtitle').textContent=response.subtitle;
     $('copy').disabled=false;
     notice('');
     table();
     draw(keepSelection);
   }
   function draw(keepSelection=false) {
+    $('subtitle').textContent=window.trendSubtitle(response,state.style);
     $('png').disabled=true;
     if (isMap()) {
       $('plot').hidden=true;
@@ -764,7 +774,30 @@
     }
     if (!response.series.some(s=>s.points.some(p=>Number.isFinite(p.value)))) {
       $('plot').hidden=true;
-      return notice('برای این انتخاب مقدار قابل نمایش وجود ندارد. علت را در جدول سالانه ببینید.');
+      notice('برای این انتخاب مقداری ثبت نشده یا قابل نمایش نیست.');
+      const groups=new Map();
+      for (const point of rows()) {
+        const key=point.warning || 'داده‌ای در دسترس نیست';
+        if (!groups.has(key)) groups.set(key,new Set());
+        groups.get(key).add(point.year);
+      }
+      const summary=document.createElement('ul');
+      summary.className='missing-years';
+      for (const [reason,years] of groups) {
+        const li=document.createElement('li');
+        const label=document.createElement('strong');
+        label.textContent=ranges([...years].sort((a,b)=>a-b));
+        li.append(label,' · '+reason);
+        summary.append(li);
+      }
+      $('chartStatus').append(summary);
+      if (response.series.length>1) {
+        const link=document.createElement('button');
+        link.textContent='مشاهدهٔ علت برای هر گروه';
+        link.onclick=()=>$('viewValues').click();
+        $('chartStatus').append(link);
+      }
+      return;
     }
     try {
       $('plot').hidden=false;
@@ -802,8 +835,8 @@
     $('rows').innerHTML=`<table><thead><tr><th>سال</th><th>گروه</th><th>${esc(response.unit)}</th><th>خانوار نمونه</th>
       ${reporters?'<th>گزارش‌دهنده</th>':''}${warning?'<th>ملاحظه</th>':''}</tr></thead><tbody>
       ${points.map(p=>`<tr><td>${fa(p.year)}</td><td>${esc(p.label)}</td>
-        <td><bdi dir="ltr">${valueText(p.value)}</bdi></td><td>${count(p.n)}</td>
-        ${reporters?`<td>${count(p.reporters)}</td>`:''}
+        <td><bdi dir="ltr">${valueText(p.value)}</bdi></td><td class="sample-count"><span aria-hidden="true">خانوار نمونه </span>${count(p.n)}</td>
+        ${reporters?`<td class="report-count"><span aria-hidden="true">گزارش‌دهنده </span>${count(p.reporters)}</td>`:''}
         ${warning?`<td class="reason warn">${esc(p.warning)}</td>`:''}</tr>`).join('')}
       </tbody></table>`;
     $('rows').scrollTop=0;

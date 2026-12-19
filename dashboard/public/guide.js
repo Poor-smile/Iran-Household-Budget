@@ -43,8 +43,13 @@
   const dismiss='<button type="button" aria-label="بستن" data-dismiss>'+symbol('close')+'</button>';
   // This is the dashboard version, independent of the upstream Python package.
   const identity=$('appIdentity');
+  const version='1.0.1';
+  const displayVersion=version.replace(/\d/g,n=>'۰۱۲۳۴۵۶۷۸۹'[n]);
   const milestones=[
-    ['home','خانه و راهنمای هر صفحه','خانه جای نمای کلی را گرفت و راهنمای هر صفحه به دکمهٔ اطلاعات منتقل شد.'],
+    ['show_chart','نسخهٔ '+displayVersion+' · خواندن و مقایسهٔ اعداد','در موبایل، مبلغ، تعداد نمونه و علت نبود داده کنار سال می‌آیند. در مقایسهٔ دوساله، مقدار و درصد تغییر هر شاخص روی نمودار آمده است.'],
+    ['map','نقشه و سبدها','راهنمای رنگ کنار نقشه است. درآمد و هزینه در خانه و مقایسهٔ دو سبد رنگ یکسان دارند.'],
+    ['description','فیلترها و گزارش‌ها','جست‌وجوی گزارش در موبایل در دسترس است. تعداد اقلام هر دسته با شرایط گزارش هماهنگ شده و انتخاب‌ها پشت نوار پایین نمی‌مانند.'],
+    ['home','نسخهٔ ۱.۰.۰ · خانه و راهنمای هر صفحه','خانه جای نمای کلی را گرفت و راهنمای هر صفحه به دکمهٔ اطلاعات منتقل شد.'],
     ['description','گزارش‌های مدیریتی','گزارش‌ها در صف ساخته می‌شوند و خروجی از HTML به PDF با قلم فارسی تغییر کرد.'],
     ['compare_arrows','تغییر سبد','جست‌وجوی دو سبد با تغییرات خلاف جهت روی نقشهٔ استان‌ها و دهک‌ها ممکن شد.'],
     ['analytics','تحلیل ترکیبی','جست‌وجوی الگوها در کالاها، استان‌ها و دهک‌ها به تحلیل شش شاخص اضافه شد.'],
@@ -58,7 +63,7 @@
         <path fill="#cd6b40" d="M29 26h8v12h-8z"/>
       </svg>
       <h2 id="appTitle"><small>دربارهٔ نرم‌افزار</small>بودجهٔ خانوار ایران</h2>
-      <span class="app-version">نسخهٔ ۱</span>
+      <span class="app-version">نسخهٔ <bdi dir="ltr" data-version="${version}">${displayVersion}</bdi></span>
       ${dismiss}
     </div>
     <div role="tablist" aria-label="دربارهٔ نرم‌افزار">
@@ -87,7 +92,7 @@
       </div>
     </div>
     <div id="appChanges" role="tabpanel" aria-labelledby="appLog" tabindex="0" hidden>
-      <h3>مسیر توسعه تا نسخهٔ ۱ <small>تازه‌ترین تغییرات در ابتدا</small></h3>
+      <h3>تاریخچهٔ نسخه‌ها <small>تازه‌ترین تغییرات در ابتدا</small></h3>
       <ol>${milestones.map(([icon,name,copy])=>'<li>'+symbol(icon)+'<div><strong>'+name+'</strong><p>'+copy+'</p></div></li>').join('')}</ol>
     </div>`);
   about.setAttribute('closedby','any');

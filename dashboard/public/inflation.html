@@ -55,7 +55,6 @@
     <aside class="desk-panel" id="rateFilters" aria-label="فیلترهای تورم">
       <h2>فیلترها</h2>
       <label>سال جدول ماهانه<select id="year" disabled></select></label>
-      <p>کل کالاها و خدمات خانوارهای کشور · سال پایهٔ شاخص ۱۴۰۰ برابر ۱۰۰</p>
       <a class="action" id="compare" href="/?items=income,net&amp;years=all&amp;split=item&amp;price=1404">درآمد و هزینهٔ کل کشور در همهٔ سال‌ها به قیمت ۱۴۰۴ ←</a>
       <a id="returnSource" href="/" hidden></a>
       <button type="button" class="desk-done">نمایش نتیجه</button>
@@ -66,13 +65,19 @@
       <section class="panel" id="annualPanel">
         <div class="bar"><h2>تورم سالانه</h2><a href="/cpi-annual.csv" download>دریافت CSV سالانه</a></div>
         <p data-info>برای دیدن ماه‌های هر سال، روی سال بزنید.</p>
-        <table aria-label="تورم سالانه"><thead><tr><th>سال</th><th>میانگین شاخص</th><th>تورم سالانه</th></tr></thead><tbody id="annual"></tbody></table>
+        <p class="index-base">کل کشور · شاخص کل کالاها و خدمات · <bdi dir="ltr">۱۴۰۰ = ۱۰۰</bdi></p>
+        <table aria-label="تورم سالانه"><thead><tr><th>سال</th><th>میانگین شاخص</th><th>تورم سالانه (٪)</th></tr></thead><tbody id="annual"></tbody></table>
       </section>
       <section class="panel" id="detail" hidden>
         <div class="bar"><h2>تورم ماهانه</h2><a href="/cpi-monthly.csv" download>دریافت CSV همهٔ ماه‌ها</a></div>
+        <p class="index-base">کل کشور · شاخص کل کالاها و خدمات · <bdi dir="ltr">۱۴۰۰ = ۱۰۰</bdi></p>
         <p id="coverage" role="status"></p>
         <table aria-label="شاخص و نرخ‌های تورم به تفکیک ماه">
-          <thead><tr><th>ماه</th><th>شاخص کل</th><th>ماهانه</th><th>نقطه‌به‌نقطه</th><th>دوازده‌ماهه</th></tr></thead>
+          <thead><tr>
+            <th>ماه</th><th>شاخص کل</th><th>ماهانه <span>(٪)</span></th>
+            <th aria-label="تورم نقطه‌به‌نقطه (درصد)"><span class="rate-long">نقطه‌به‌نقطه</span><span class="rate-short">نقطه‌ای</span> <span>(٪)</span></th>
+            <th aria-label="تورم دوازده‌ماهه (درصد)">۱۲ماهه <span>(٪)</span></th>
+          </tr></thead>
           <tbody id="monthly"></tbody>
         </table>
         <div data-info class="definitions">

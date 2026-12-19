@@ -9,7 +9,7 @@ const metrics = {net:'هزینهٔ خالص', income:'درآمد', housing:'سه
 const components={housing:'مسکن',energy:'انرژی خانگی',water_services:'آب و خدمات ساختمان',energy_fees:'جریمه و وصل مجدد برق و گاز'};
 const tabs = {home:'جمع‌بندی', mix:'هزینه و درآمد', geo:'استان‌ها', trend:'سال و دهک', table:'جدول داده‌ها'};
 const groups = {expense:'هزینه‌ها', sources:'درآمدها'};
-const units = 'میلیون تومان در سال';
+const units = 'میانگین سالانهٔ هر خانوار، میلیون تومان';
 const finite = Number.isFinite;
 const fmts = [0,1,2].map(n => new Intl.NumberFormat('fa-IR', {maximumFractionDigits:n}));
 const fmt = (v, n=0) => finite(v) ? fmts[n].format(v) : '—';
@@ -117,6 +117,7 @@ function composition(row,prev,detail=false) {
       <bdi>${money(p.value)}</bdi>${detail&&prev?`<bdi>${money(p.old)}</bdi>`:''}<bdi>${pct(p.share)}</bdi>
       ${detail&&prev?`<bdi>${pct(delta(p.value,p.old))}</bdi>`:''}
       <div class="bar" aria-hidden="true">${bar(p.value)}${detail&&prev?bar(p.old,true):''}</div>
+      ${p.id==='h04'?'<p class="detail-note">در ۱۴۰۴ فقط جمع گروه ثبت شده است. <button data-year="1403">تفکیک در ۱۴۰۳</button></p>':''}
     </div>`).join('')}
     ${detail?`<p class="description">${isIncome?'درآمد بعضی منابع می‌تواند منفی باشد.':'خط تیره یعنی تفکیک یا نمونهٔ کافی در دسترس نیست.'} برای مخرج صفر یا منفی، سهم و نرخ تغییر نمایش داده نمی‌شود.</p>
       <p class="description" data-info>${isIncome?'':'مسکن شامل اجارهٔ پرداختی، اجارهٔ احتسابی و تعمیرات است. انرژی خانگی شامل مصرف برق، گاز و سوخت است. '}سهم هر گروه از تقسیم میانگین آن بر میانگین کل به دست می‌آید.</p>`
@@ -196,10 +197,11 @@ function timeline() {
     const yearly=key==='year';
     return `<section class="panel series">
       <h3 id="${yearly?'annualYears':'annualDeciles'}" tabindex="-1">${yearly?'مقایسهٔ سال‌ها':'مقایسهٔ دهک‌های هزینهٔ خالص'}</h3>
-      <p class="description">${yearly?(state.price?'همهٔ سال‌ها '+priceText()+' با شاخص کل کشور':'هر سال به قیمت جاری همان سال'):'همهٔ دهک‌ها در سال '+yearText(state.year)+' برای همین منطقه و محل سکونت'}</p>
+      <p class="description">${units} ${priceText()}${yearly?(state.price?' با شاخص کل کشور':' همان سال'):' · سال '+yearText(state.year)}</p>
       <div class="legend compare"><span>درآمد</span><span>هزینهٔ خالص</span></div>
-      ${rows.map(([v,r])=>`<button class="series-row" data-${key}="${v}" aria-pressed="${state[key]===v}" data-tip="${sample(r)}">
-        <strong>${yearly?yearText(v):'دهک '+fmt(v)}${r?.n<30?' *':''}</strong>
+      ${rows.map(([v,r])=>`<button class="series-row" data-${key}="${v}" aria-pressed="${state[key]===v}">
+        <span class="series-label"><strong>${yearly?yearText(v):'دهک '+fmt(v)}${r?.n<30?' *':''}</strong>
+        <small>${r?'نمونهٔ '+fmt(r.n)+' خانوار':'نمونهٔ ناکافی'}</small></span>
         <span class="lanes">${lane(r?.income,'income','درآمد')}${lane(r?.net,'expense','هزینه')}</span>
       </button>`).join('')}
       <p class="description">* نمونهٔ کمتر از ۳۰ خانوار</p>
@@ -298,7 +300,7 @@ let visit=history.state?.overviewEntry??0;
 const positions=new Map();
 const paneSelector='#content .ranking, #content .scroll';
 const controlSelector='#selectionScope select, #selectionScope a, #content button, #content select, #content a, #map path';
-const tabSelector=tab=>tab==='home'?'#budgetViews a[data-view="home"]':`#budgetTabs a[data-tab="${tab}"]`;
+const tabSelector=tab=>tab==='home'&&$('budgetSubview').offsetWidth?'#budgetSubview':tab==='home'?'#budgetViews a[data-view="home"]':`#budgetTabs a[data-tab="${tab}"]`;
 function syncBudgetTabs(tab=state.tab,ready=true){
   const first=tab==='home'||tab==='mix';
   $('budgetViews').hidden=!first;
@@ -317,6 +319,21 @@ function syncBudgetTabs(tab=state.tab,ready=true){
     a.href=url.href;
     const selected=a.dataset.view?target===tab:target===(first?'mix':tab);
     if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  }
+  // The compact native menu mirrors the existing controls and their URL state.
+  const group=document.querySelector('#extraViews > [role=group]:not([hidden])');
+  $('compactView').hidden=!ready||!group;
+  if(ready&&group){
+    const select=$('budgetSubview');
+    const current=group.querySelector('[aria-current],[aria-pressed=true]');
+    if(select.dataset.group!==group.id){
+      select.replaceChildren(...Array.from(group.children,(el,i)=>new Option(el.title,String(i))));
+      select.dataset.group=group.id;
+    }
+    select.selectedIndex=Array.from(group.children).indexOf(current);
+    select.setAttribute('aria-label',group.getAttribute('aria-label'));
+    select.title=current.title;
+    $('compactView').querySelector('use').setAttribute('href',current.querySelector('use').getAttribute('href'));
   }
 }
 function readLocation() {
@@ -358,11 +375,12 @@ function render(mode='replace') {
   const row=getRow();
   const old=state.base?getRow({year:state.base}):null;
   const scope=[title(state.province),areas[state.area],state.decile===all?'همهٔ دهک‌ها':'دهک '+fmt(state.decile)].join('، ');
-  const heading=`<div class="scope"><div><h2>${scope}</h2><p>${yearText(state.year)}، ${sample(row)}  |  ${units} ${priceText()} · <a class="cpi-link" href="/inflation.html?year=${state.price||state.year}">جدول تورم</a></p></div></div>`;
+  const context=state.tab==='trend'
+    ? (state.trendView==='year'?'سال انتخابی '+yearText(state.year):'دهک‌های هزینهٔ خالص در '+yearText(state.year))
+    : yearText(state.year)+'، '+sample(row)+' · '+units+' '+priceText();
+  const heading=`<div class="scope"><div><h2>${scope}</h2><p><span>${context}</span><a class="cpi-link" href="/inflation.html?year=${state.price||state.year}">جدول تورم</a></p></div></div>`;
   let body='';
   const warnings=[];
-  if (noDetail() && ['home','mix','table'].includes(state.tab) && (state.tab!=='mix'||state.group==='expense'))
-    warnings.push('در ۱۴۰۴ فقط جمع گروه مسکن، آب و انرژی (H04) در دسترس است. برای تفکیک، <button data-year="1403">سال ۱۴۰۳</button> یا پیش از آن را انتخاب کنید.');
   if(row?.n<30) warnings.push(`نمونهٔ این گروه در سال ${yearText(state.year)} فقط ${fmt(row.n)} خانوار است. نتیجه را با احتیاط تفسیر کنید.`);
   if(old?.n<30 && ['home','mix'].includes(state.tab)) warnings.push(`در سال مبنای مقایسه (${yearText(state.base)}) نمونهٔ این گروه فقط ${fmt(old.n)} خانوار است. تغییرات را با احتیاط تفسیر کنید.`);
   if(row && state.province===all){
@@ -383,7 +401,9 @@ function render(mode='replace') {
     `${(state.base&&['home','mix'].includes(state.tab))?`<label class="basis">مقایسه با
     <select id="base">${selectOptions(years.filter(y=>y<state.year))}</select></label>`:''}`;
   $('contextChoice').hidden=!$('contextChoice').childElementCount;
-  $('content').innerHTML=warn+body;
+  const brief=noDetail()&&['home','table'].includes(state.tab)
+    ? '<p class="detail-note">مسکن و انرژی در ۱۴۰۴ تفکیک ندارند. <button data-year="1403">نمایش ۱۴۰۳</button></p>':'';
+  $('content').innerHTML=warn+brief+body;
   for (const id of ['year','province','decile','metric','base','price']) if ($(id)) $(id).value=state[id];
   document.querySelectorAll('[data-area]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.area===state.area));
   $('reset').disabled=['province','area','year','decile','base','price'].every(k=>state[k]===defaults[k]);
@@ -407,7 +427,7 @@ function set(key,value,focus) {
   if (key==='tab') {
     if (value===state.tab) return;
     rememberPosition();
-    if(!focus?.startsWith('#budgetViews'))focus=tabSelector(value);
+    if(!focus?.startsWith('#budgetViews')&&focus!=='#budgetSubview')focus=tabSelector(value);
   }
   const pane=focus && document.querySelector(focus)?.closest('.ranking,.scroll');
   const offset=pane && {left:pane.scrollLeft,top:pane.scrollTop};
@@ -441,7 +461,7 @@ function set(key,value,focus) {
   }
   // Only reset a scrolled primary view under a pinned tab strip. Switching a
   // comparison, a map or a breakdown must never move its own controls.
-  if(key==='tab' && !focus?.startsWith('#budgetViews') &&
+  if(key==='tab' && !focus?.startsWith('#budgetViews') && focus!=='#budgetSubview' &&
      getComputedStyle(document.querySelector('.budget-head')).position==='sticky')
     window.scrollTo(0,0);
   if(key==='trendView'||key==='geoView')window.revealPanel(document.querySelector('#content .panel'));
@@ -472,6 +492,13 @@ function bind() {
   window.addEventListener('popstate',restoreVisit);
   $('filters').addEventListener('submit',e=>e.preventDefault());
   document.addEventListener('change',e=>{
+    if(e.target.id==='budgetSubview'){
+      const {group}=e.target.dataset;
+      const view=$(group).children[e.target.selectedIndex].dataset;
+      if(view.view)return set('tab',view.view,'#budgetSubview');
+      if(view.action)return set('geoView',view.action==='ranking'?'rank':'map','#budgetSubview');
+      return set('trendView',view.jump==='annualYears'?'year':'decile','#budgetSubview');
+    }
     if (e.target.matches('select')) set(e.target.id,e.target.value,'#'+e.target.id);
   });
   document.addEventListener('click',e=>{

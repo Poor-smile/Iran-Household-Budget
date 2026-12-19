@@ -64,7 +64,10 @@ window.ShiftsChart=(()=>{
     if (!share && series.some(s=>s[0].value!==null && (s[0].value<=0 || s[end].value<0)))
       flags.push('برای مبدأ نامثبت یا پایان منفی فقط اختلاف نمایش داده می‌شود.');
     if (m===5) flags.push('ارزش واحد از نسبت مبلغ به مقدار به دست می‌آید و به ترکیب کالاها نیز وابسته است.');
-    return {m,name,unit,scope,labels,first,last,years,end,series,values,scale,axis,level,value,totals,smooth,changes,flags,context};
+    // Keep series order, arrows and marker shapes tied to the user's baskets.
+    // Income stays teal when compared with expenditure, including in the PNG.
+    const reverseColors=!a.income && Boolean(b.income);
+    return {reverseColors,m,name,unit,scope,labels,first,last,years,end,series,values,scale,axis,level,value,totals,smooth,changes,flags,context};
   }
 
   function font(c,size,weight=500) {c.font=weight+' '+size+'px Vazirmatn,Tahoma,sans-serif';}
@@ -74,7 +77,8 @@ window.ShiftsChart=(()=>{
   }
   // The downloaded figure and the responsive plot share one coordinate system.
   function paint(c,w,h,data,active,print=false,night=null) {
-    const palette=night?.series||colors;
+    const tones=night?.series||colors;
+    const palette=data.reverseColors?[tones[1],tones[0]]:tones;
     const paper=night?.surface||'white';
     const label=night?.label||'#435e59';
     const {years,end,values,scale}=data;
@@ -180,7 +184,7 @@ window.ShiftsChart=(()=>{
     paragraph('تغییر '+d.name+' از '+fa(d.first)+' تا '+fa(d.last),30,780,'#172e31');
     paragraph(d.context);
     paragraph('واحد ارقام، '+d.unit+d.scope+' · محور عمودی، '+d.axis+(d.m<4?' · بدون تعدیل تورم':''));
-    d.series.forEach((_,j)=>paragraph(seriesText(d,j),21,670,colors[j]));
+    d.series.forEach((_,j)=>paragraph(seriesText(d,j),21,670,colors[d.reverseColors?1-j:j]));
     const chartY=cursor;
     cursor+=chartHeight+24;
     const freq=frequency(d,pair);
@@ -214,8 +218,9 @@ window.ShiftsChart=(()=>{
     }
     const host=document.createElement('section');
     host.className='sc-panel';host.dir='rtl';
+    const tone=j=>d.reverseColors?1-j:j;
     const previous=Array.from(root.querySelectorAll('.sc-dir select'),s=>Number(s.value));
-    const mark=j=>'<span class="sc-mark sc-'+j+'" aria-hidden="true">'+marks[j]+'</span>';
+    const mark=j=>'<span class="sc-mark sc-'+tone(j)+'" aria-hidden="true">'+marks[j]+'</span>';
     const keyed=j=>mark(j)+' '+esc(d.labels[j]);
     const control=j=>'<label class="sc-dir">'+mark(j)+' سبد '+(j?'دوم':'اول')+
       '<select aria-label="سبد '+(j?'دوم':'اول')+'، جهت تغییر '+esc(d.labels[j])+'">'+directions.map((t,i)=>
@@ -226,7 +231,7 @@ window.ShiftsChart=(()=>{
     host.innerHTML='<div class="sc-head"><h3>'+d.name+' · '+fa(d.first)+' تا '+fa(d.last)+'</h3>'+
       '<button class="sc-png" type="button" aria-label="دریافت تصویر PNG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PNG</button></div>'+
       '<p class="sc-error" role="status"></p><p>'+d.unit+d.scope+'</p>'+
-      '<div class="sc-keys">'+d.totals.map((t,j)=>'<div class="sc-key sc-'+j+'"><strong>'+keyed(j)+'</strong>'+
+      '<div class="sc-keys">'+d.totals.map((t,j)=>'<div class="sc-key sc-'+tone(j)+'"><strong>'+keyed(j)+'</strong>'+
         '<div class="sc-level">'+endpointText(d,j)+'</div><div><b>'+t.main+'</b>'+(t.extra?' <small>('+t.extra+')</small>':'')+'</div></div>').join('')+'</div>'+
       '<p data-info>محور عمودی، '+d.axis+' · زمان از چپ به راست</p>'+
       (d.scale>1?'<p class="sc-axis">'+d.axis+'</p>':'')+
@@ -285,7 +290,7 @@ window.ShiftsChart=(()=>{
         const desc=fa(r.year)+'، '+r.diffs.map((x,k)=>d.labels[k]+' '+signName(x)).join('، ')+(r.small?'، نمونهٔ کوچک':'');
         return '<button type="button" data-i="'+(j+1)+'" aria-label="'+esc(desc)+'" title="'+esc(desc)+'" '+
           'class="'+(result.hit(r)?'sc-match':'')+'" aria-pressed="'+(j+1===active)+'">'+
-          '<span>'+fa(r.year)+(r.small?'*':'')+'</span><span class="sc-arrows">'+r.diffs.map((x,k)=>'<b class="sc-'+k+'">'+arrow(x)+'</b>').join('')+'</span></button>';
+          '<span>'+fa(r.year)+(r.small?'*':'')+'</span><span class="sc-arrows">'+r.diffs.map((x,k)=>'<b class="sc-'+tone(k)+'">'+arrow(x)+'</b>').join('')+'</span></button>';
       }).join('');
     }
     directionsBox.onchange=update;

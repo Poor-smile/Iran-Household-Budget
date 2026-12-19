@@ -150,7 +150,9 @@ def parse(query, cat):
         raise ValueError(engine.MISSING.get(i, "گزارشی از فهرست انتخاب کنید."))
     r = catalogue()[i]
     keys = {"years", "id", "price", "basis", *FILTERS, *r["params"]}
-    if p.get("edition") in ("2", "4") or (i in (32, 35) and p.get("edition") == "3"):
+    if (p.get("edition") in ("2", "4")
+            or (i in (32, 35) and p.get("edition") == "3")
+            or (i == 104 and p.get("edition") == "5")):
         keys.add("edition")
     for k in ("items", "items2")[: r["items"]]:
         keys.add(k)
@@ -252,7 +254,7 @@ def checked(query, cat, *, suggest=False):
         finally:
             CHECK.release()
     # Keep old files available, but don't deduplicate across print editions.
-    return {"ok": True} if suggest else encode(dict(v, edition=4))
+    return {"ok": True} if suggest else encode(dict(v, edition=5 if v["id"] == 104 else 4))
 
 
 def check_baskets(v, q, r):

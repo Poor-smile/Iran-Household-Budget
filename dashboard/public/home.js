@@ -53,7 +53,7 @@
     historyChart(data,area);
     new ResizeObserver(()=>historyChart(data,area)).observe($('spark'));
     $('sixLink').href='/combined.html?'+c.query;
-    $('sample').textContent=c.label+' · تغییر از '+c.years.map(y=>number(y)).join(' تا ');
+    $('sample').textContent=c.label+' · کل کشور، شهر و روستا · '+c.years.map(y=>number(y)).join(' تا ');
     $('incomeNote').textContent=[...new Set(c.notes.filter(Boolean))].join(' ');
     const labels=['درآمد خانوار','هزینهٔ خالص','سهم از هزینه','مقدار','مبلغ','ارزش هر کیلو'];
     $('changes').innerHTML=labels.map((label,i)=>{

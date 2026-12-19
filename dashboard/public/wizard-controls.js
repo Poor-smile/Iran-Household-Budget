@@ -35,6 +35,7 @@ window.WizardControls=(()=>{
    const item=config.byId.get(id);
    if(item?.kind!=='item')return 'از بخش کالاها و خدمات، ریزقلم انتخاب کنید. جمع کل یا گروه قابل استفاده نیست.';
    if(r.kg&&item.unit!=='kg')return 'برای این گزارش «'+item.label+'» را با یک قلم کیلویی عوض کنید.';
+   if(!coversPeriod(item,r,values))return '«'+item.label+'» همهٔ سال‌های گزارش را پوشش نمی‌دهد. قلم یا بازه را تغییر دهید.';
   }
   if(r.id===137){
    const prefixes=new Set(ids.map(id=>id.slice(0,-1)));
@@ -230,6 +231,11 @@ window.WizardControls=(()=>{
   $('catNav').querySelector('[data-section="items"]')?.click();
   if(kg){$('catFilter').value='kg';$('catFilter').dispatchEvent(new Event('change'))}
  }
+ // The summary-only report (136) has a separate coverage contract. Detailed
+ // availability and sample checks still run server-side before queueing.
+ function coversPeriod(item,r,v){
+  return r.id===136||v.years.every(y=>y>=item.first&&y<=item.last);
+ }
  function openPicker(key,r,v,cfg,onApply){
   const tool=categoryPicker(cfg),$=id=>document.getElementById(id);
   onPicked=onApply;
@@ -238,6 +244,8 @@ window.WizardControls=(()=>{
   $('catApply').textContent='تأیید سبد';
   $('categoryDialog').classList.toggle('wc-kg',r.kg);
   tool.open({items:v[key],years:v.years,metric:'cost',split:'none',aggregateOnly:true,
+   eligible:item=>item.kind==='item'&&(!r.kg||item.unit==='kg')&&coversPeriod(item,r,v),
+   unavailableReason:r.kg?'دسته‌های زیر در این بازه قلم کیلویی ندارند.':'دسته‌های زیر در این بازه قلم قابل انتخاب ندارند.',
    extraCheck:ids=>checkGroup(r,key,ids,v,cfg)});
   // Keep the complete catalog for reading the user's categories, including
   // categories saved on another dashboard page. Restrict results, not storage.

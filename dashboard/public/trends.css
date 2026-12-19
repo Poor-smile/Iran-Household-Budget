@@ -158,7 +158,7 @@ dialog#mapViewer{padding:18px clamp(12px,3vw,54px);max-width:100%;width:100%;hei
 #mapTip h3{font-size:.84rem;color:inherit}
 @media(prefers-reduced-motion:no-preference){
   @keyframes trend-content-in{from{opacity:.42}to{opacity:1}}
-  #controls>.block:not([hidden]),#plot canvas,#trendMap:not([hidden]),#fixedYear:not([hidden]){
+  #controls .block:not([hidden]),#plot canvas,#trendMap:not([hidden]),#fixedYear:not([hidden]){
     animation:trend-content-in .18s cubic-bezier(.16,1,.3,1)
   }
   #provinceMap path[data-region]{transition:fill .26s ease}
@@ -260,3 +260,40 @@ dialog p{margin-top:14px}
   .toolbar .seg{flex:1 0 100%}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Preserve the header associations and full precision on narrow screens. */
+#trendTable [data-dismiss] svg{fill:currentColor;stroke:none}
+#rows :is(.sample-count,.report-count) span{display:none}
+#chartStatus:has(.missing-years){padding:16px;min-height:0;font-size:14px;line-height:1.75}
+.missing-years{list-style:none;padding:0;margin:8px 0 0;color:var(--ink)}
+.missing-years li{border-top:1px solid var(--line);padding-block:8px}
+.missing-years li:last-child{padding-bottom:0}
+#controls .filter-scroll{display:contents}
+@media(max-width:870px){
+  #workbench #controls.open{
+    display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;
+    max-height:calc(100dvh - var(--nav-height) - var(--desk-head) - 16px);
+    min-height:0;padding:0 12px 8px;grid-template-columns:minmax(0,1fr)
+  }
+  #controls.open .filter-scroll{
+    display:block;overflow:auto;scrollbar-width:thin;padding:8px 6px;
+    scroll-padding-block:10px;overscroll-behavior:contain
+  }
+  #workbench #controls #seeResult{position:static;min-height:44px;margin:0}
+  #trendTable #tableNote{font-size:13px}
+  #trendTable #values>.between{min-height:0;padding:0;border:0}
+  #trendTable #rows{scroll-padding-block:8px}
+  #rows table,#rows tbody{display:block;width:100%;white-space:normal}
+  #rows thead{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px}
+  #rows tr{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(38%,max-content);align-items:baseline;gap:4px 8px;
+    border-block-start:1px solid var(--line);padding-block:12px}
+  #rows tr td{position:static;padding:0;border:0;text-align:start;font-size:14px;line-height:1.75;overflow-wrap:anywhere}
+  #rows tr td:nth-child(2){min-width:0;max-width:none}
+  #rows tr td:nth-child(3){font-weight:650;text-align:end}
+  #rows tr :is(.sample-count,.report-count){font-size:13px;color:var(--muted)}
+  #rows tr .sample-count{grid-column:1/3}
+  #rows tr .report-count{text-align:end}
+  #rows :is(.sample-count,.report-count) span{display:inline}
+  #rows tr td.reason{grid-column:1/-1;font-size:13px}
+  #rows td.reason:empty{display:none}
+}

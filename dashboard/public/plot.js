@@ -8,6 +8,24 @@
   const year = v => String(v).replace(/\d/g, d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
   const fmt = (v, digits=2) => v.toLocaleString('fa-IR',{maximumFractionDigits:digits});
   const number = (v,unit) => fmt(v,unit.includes('تومان')?0:unit==='درصد'?2:5);
+  const pair = data => data.years.length===2 && data.series.length<=2;
+  const scaleFor = max => max>=1e9?1e9:max>=1e6?1e6:max>=1e3?1e3:1;
+  const prefix = unit => ({1:'',1000:'هزار ',1000000:'میلیون ',1000000000:'میلیارد '})[unit];
+  // Keep the displayed unit fixed when the reader hides a series in a two-year chart.
+  const pairScale = data => scaleFor(Math.max(0,...data.series.flatMap(s=>s.points.map(p=>Math.abs(p.value||0)))));
+  window.trendSubtitle = (data,style) => style==='bar'&&pair(data)
+    ? data.subtitle.replace(data.unit,prefix(pairScale(data))+data.unit) : data.subtitle;
+  const change = (s,data) => {
+    const [a,b]=s.points.map(p=>p.value);
+    if(!Number.isFinite(a)||!Number.isFinite(b))return 'مقایسه ممکن نیست';
+    const share=data.unit==='درصد';
+    if(!share && a<=0)return 'رشد درصدی قابل محاسبه نیست';
+    const d=share?b-a:100*(b-a)/a;
+    if(!d)return 'بدون تغییر';
+    const scale=share?' واحد درصد':'٪';
+    return (Math.abs(d)<.005?'کمتر از ۰٫۰۱':fmt(Math.abs(d)))+scale+(d>0?' افزایش':' کاهش');
+  };
+  const comparison = (s,data) => change(s,data)+' نسبت به '+year(data.years[0]);
   const el = (tag, style, text='') => {
     const obj = document.createElement(tag);
     obj.style.cssText = style;
@@ -42,20 +60,20 @@
     const raw=(max-min || 1)/5, power=10**Math.floor(Math.log10(raw));
     const step=[1,1.5,2,2.5,3,4,5,6,8,10].find(i=>i*power>=raw)*power;
     const low=Math.floor(min/step), high=Math.ceil((max||(!min?1:0))/step);
-    const unit=Math.max(max,-min)>=1e9?1e9:Math.max(max,-min)>=1e6?1e6:Math.max(max,-min)>=1e3?1e3:1;
-    const suffix=({1:'',1000:'هزار ',1000000:'میلیون ',1000000000:'میلیارد '})[unit];
+    const direct=style==='bar'&&pair(data);
+    const unit=direct?pairScale(data):scaleFor(Math.max(max,-min));
     const label=n=>fmt(n*step/unit,Math.min(10,Math.max(1,1-Math.floor(Math.log10(step/unit)))));
-    font(c,print?14:11.5);
+    font(c,print?14:13);
     const left=Math.max(c.measureText(label(low)).width,c.measureText(label(high)).width,24)+13;
     const right=w-20, top=38, bottom=h-36;
     const y=n=>bottom-(n/step-low)/(high-low)*(bottom-top);
     const span=years.at(-1)-years[0];
     const pad=!span?(right-left)/2:style==='bar'?(right-left)/(span+1)*.5:6;
-    const x=i=>left+pad+(years[i]-years[0])/(span||1)*(right-left-2*pad);
+    const x=i=>direct?left+(i+.5)*(right-left)/2:left+pad+(years[i]-years[0])/(span||1)*(right-left-2*pad);
     const line=(x1,y1,x2,y2,stroke)=>{
       c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.lineWidth=1; c.strokeStyle=stroke; c.stroke();
     };
-    text(c,suffix+data.unit,w-8,12,'right',labelInk);
+    if(!direct)text(c,prefix(unit)+data.unit,w-8,12,'right',labelInk);
     if(values.length){
       for(let i=low;i<=high;i++){
         line(left,y(i*step),right,y(i*step),dark?(i?'#354951':'#7a989f'):(i?'#e4ecea':'#a0b7b2'));
@@ -63,7 +81,7 @@
       }
     }
     let prev=-Infinity;
-    const tick=print?49:34;
+    const tick=print?49:38;
     for(let i=0;i<years.length;i++){
       const missing=series.every(s=>s.points[i].value==null);
       if(missing && values.length){
@@ -89,13 +107,24 @@
       const points=s.points, ink=color(s.idx,dark);
       c.globalAlpha=muted && !s.focus ? .22 : 1;
       if(style==='bar'){
-        const block=Math.min(135,(right-left)/(span+1)*.75);
+        const block=direct?Math.min(180,(right-left)*.46):Math.min(135,(right-left)/(span+1)*.75);
         const size=block/series.length;
         c.fillStyle=ink;
         points.forEach((p,i)=>{
           if(p.value==null) return;
           const yy=y(p.value);
-          c.fillRect(x(i)-block/2+size*j, Math.min(yy,y(0)), Math.max(.4,size*.89), Math.max(1,Math.abs(yy-y(0))));
+          const center=x(i)-block/2+size*(j+.5);
+          c.fillStyle=ink;
+          c.fillRect(center-size*.445, Math.min(yy,y(0)), Math.max(.4,size*.89), Math.max(1,Math.abs(yy-y(0))));
+          if(direct){
+            font(c,print?18:13,600);
+            const v=p.value/unit;
+            const label=v&&Math.abs(v)<.005?v.toLocaleString('fa-IR',{maximumSignificantDigits:2}):fmt(v);
+            c.textAlign='center';c.direction='ltr';c.fillStyle=labelInk;
+            c.strokeStyle=dark?'#19272e':'#fff';c.lineWidth=4;
+            c.strokeText(label,center,yy+(v<0?14:-14),size-2);
+            c.fillText(label,center,yy+(v<0?14:-14),size-2);
+          }
         });
         return;
       }
@@ -133,10 +162,14 @@
     const series=data.series.map((s,idx)=>({
       ...s,idx,show:previous.get(s.id)?.show??true,focus:previous.get(s.id)?.focus??false
     }));
+    if (series.length===2 && series.some(s=>s.id==='income') && series.some(s=>s.id==='net')) {
+      series.forEach(s=>s.idx=s.id==='income'?0:1);
+      series.sort((a,b)=>a.idx-b.idx);
+    }
     const box=el('div','position:relative;width:100%;min-width:0');
     const chart=el('canvas','display:block;touch-action:pan-y;cursor:crosshair');
     chart.setAttribute('role','img');
-    chart.setAttribute('aria-label',data.title+'، '+data.subtitle+'، برای بررسی سال‌ها از جهت چپ و راست استفاده کنید. جدول کامل را با دکمهٔ جدول سالانه باز کنید.');
+    chart.setAttribute('aria-label',data.title+'، '+window.trendSubtitle(data,style)+'، برای بررسی سال‌ها از جهت چپ و راست استفاده کنید. جدول کامل را با دکمهٔ جدول سالانه باز کنید.');
     chart.tabIndex=0;
     const tip=el('div','position:absolute;top:24px;padding:10px 13px;background:#153b39f5;color:white;max-width:94%;font-size:12px;line-height:1.9;border-radius:10px;box-shadow:0 6px 20px #173a3224;pointer-events:none;z-index:3;max-height:85%;overflow:hidden');
     tip.hidden=true;
@@ -195,6 +228,11 @@
     series.forEach(s=>{
       const b=el('button','display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;min-height:28px;height:auto;padding:2px 6px;color:var(--night-text,#294642);font-size:12.5px;font-weight:550;white-space:normal;line-height:1.7;text-align:right;cursor:pointer');
       b.append(el('i','width:11px;height:11px;flex-shrink:0;border-radius:50%;background:'+color(s.idx,isDark())),s.label);
+      if(pair(data)){
+        b.className='period-comparison';
+        b.style.fontSize='14px';
+        b.append(el('span','font-size:13px;font-weight:450',comparison(s,data)));
+      }
       b.title='نمایش یا پنهان کردن این سری در نمودار و تصویر';
       const updateLegend=()=>{
         b.setAttribute('aria-pressed',String(s.show));
@@ -248,7 +286,7 @@
       paragraph('بودجهٔ خانوار ایران    /    '+year(data.years[0])+(data.years.length>1?' تا '+year(data.years.at(-1)):''),16,600,'#007568');
       y+=10;
       paragraph(data.title,27,800,'#112f2d');
-      paragraph(data.subtitle+'   •   '+data.scope,16,480,'#435f5c');
+      paragraph(window.trendSubtitle(data,style)+'   •   '+data.scope,16,480,'#435f5c');
       const focus=active.find(s=>s.focus);
       if(focus) paragraph('سری برجسته، '+focus.label,16,700,color(focus.idx));
       y+=9;
@@ -258,10 +296,11 @@
       let pos=width-margin;
       font(c,15,600);
       active.forEach(s=>{
-        const length=c.measureText(s.label).width+44;
+        const label=pair(data)?s.label+'، '+comparison(s,data):s.label;
+        const length=c.measureText(label).width+44;
         if(pos-length<margin){pos=width-margin; y+=32;}
         c.fillStyle=color(s.idx); c.beginPath(); c.arc(pos-6,y,6,0,Math.PI*2); c.fill();
-        text(c,s.label,pos-21,y,'right','#213c39');
+        text(c,label,pos-21,y,'right','#213c39');
         pos-=length;
       });
       y+=32;

@@ -71,6 +71,8 @@ body:has(#categoryDialog[open]){overflow:hidden}
 #catNav .cat-groups{border-inline-start:2px solid var(--night-control,#cfdfd8);margin:4px 12px 10px 0;padding-inline-start:6px}
 #catNav .cat-group{font-weight:480;font-size:.81rem;padding:6px 9px;min-height:35px}
 #catNav .cat-group[aria-pressed=true]{background:var(--night-soft,#dceee6);color:var(--night-accent,#004e47);font-weight:700}
+#catNav .cat-group:disabled{background:transparent;color:var(--muted);cursor:default;opacity:1}
+#catNav #catReason{margin-block:8px 4px;padding-block-start:12px;border-block-start:1px solid var(--line);font-size:13px;font-weight:600;line-height:1.6;color:var(--ink)}
 #catNav #catMine{color:var(--green)}
 #catNav #catMine[aria-pressed=true]{color:white}
 .cat-results{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}

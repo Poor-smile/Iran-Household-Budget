@@ -32,6 +32,10 @@
   <button id="library" aria-label="کتابخانهٔ گزارش‌ها" title="کتابخانهٔ گزارش‌ها"><svg class="sym" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#grid_view"/></svg><span>کتابخانه</span></button>
   <button id="downloads" aria-label="دانلودهای من" title="دانلودهای من"><svg class="sym" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#download"/></svg><span>دانلودهای من</span> <small id="badge" hidden></small></button>
  </nav>
+ <button type="button" id="quickSearch" aria-label="جست‌وجوی گزارش" title="جست‌وجوی گزارش" aria-expanded="false" aria-controls="titleSearch" hidden><svg class="sym" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#search"/></svg></button>
+ <label id="titleSearch" class="lookup" hidden>
+  <input id="titleQuery" type="search" dir="auto" autocomplete="off" aria-label="جست‌وجوی عنوان یا شمارهٔ گزارش" enterkeyhint="search" placeholder="نام یا شمارهٔ گزارش">
+ </label>
  <button class="report-filter-toggle" id="familyToggle" aria-expanded="false" aria-controls="reportFilters" aria-label="فیلترهای گزارش‌ها" title="فیلترهای گزارش‌ها"><svg class="sym" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#tune"/></svg><span>فیلترها</span></button>
 </div>
 <div role="status" id="loading">در حال دریافت فهرست گزارش‌ها…</div>

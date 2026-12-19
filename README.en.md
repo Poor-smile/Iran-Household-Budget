@@ -2,7 +2,7 @@
 
 # Iran Household Budget
 
-[**Live dashboard**](https://hbsir.khordad.site/)　·　[**فارسی**](README.md)　·　[Download ZIP](https://github.com/Poor-smile/Iran-Household-Budget/archive/refs/heads/main.zip)　·　[Contribute](CONTRIBUTING.md#english)
+[**Live dashboard**](https://hbsir.khordad.site/)　·　[**فارسی**](README.md)　·　[Download ZIP](https://github.com/Poor-smile/Iran-Household-Budget/archive/refs/heads/main.zip)　·　[Contribute](CONTRIBUTING.md#english)　·　[What changed in 1.0.1](CHANGELOG.md)
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-276087)](SETUP.md) [![Code license MIT](https://img.shields.io/badge/Code-MIT-00675e)](LICENSE) [![Survey waves](https://img.shields.io/badge/Solar_Hijri-1390–1404-b45328)](dashboard/README.md)
 

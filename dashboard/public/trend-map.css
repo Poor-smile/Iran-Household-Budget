@@ -28,7 +28,7 @@
 #mapYear{font-weight:820;font-size:1.66rem;color:var(--green);line-height:1.25}
 .map-layout{
   display:grid;grid-template-columns:minmax(0,1fr) clamp(246px,31%,300px);
-  grid-template-areas:"stage player" "stage side" "legend side";grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-areas:"legend legend" "stage player" "stage side";grid-template-rows:auto auto minmax(0,1fr);
   column-gap:20px;align-items:stretch
 }
 .map-layout>*,.map-side>*,.map-player>*{min-width:0}
@@ -99,11 +99,11 @@
 #mapRanking button:nth-child(even):not(:hover,[aria-pressed=true]){background:var(--map-tint)}
 #mapRanking button[aria-pressed=true]{color:var(--green);background:var(--night-soft,#dceee7);font-weight:720}
 #mapRanking bdi{flex-shrink:0;font-weight:640;max-width:58%;text-align:left}
-#mapLegend{grid-area:legend;margin-top:12px}
-#mapColors{flex-wrap:wrap;gap:6px 14px;font-size:.77rem}
+#mapLegend{grid-area:legend;display:flex;flex-direction:column;gap:4px;margin-block:0 12px}
+#mapColors{flex-wrap:wrap;gap:4px 12px;font-size:13px}
 #mapColors span{gap:5px}
 #mapColors i{display:inline-block;width:14px;height:14px;flex:none;border-radius:3px;border:1px solid #163f351a}
-#mapLegendText{margin-top:8px;font-size:.755rem}
+#mapLegendText{margin:0;font-size:13px;order:-1}
 .map-source{flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:.715rem}
 .map-source a{color:var(--muted);text-underline-offset:3px}
 .map-source a:hover{color:var(--green)}
@@ -112,6 +112,7 @@
 }
 @container map-view (width > 635px){
   #mapRanking{scrollbar-gutter:stable}
+  #provinceMap{max-height:clamp(240px,calc(100dvh - 456px),430px)}
 }
 @container map-view (635px < width <= 760px){
   .map-layout{column-gap:13px}
@@ -121,7 +122,7 @@
 @container map-view (max-width:635px){
   .map-layout{
     grid-template-columns:minmax(0,1fr);grid-template-rows:auto;
-    grid-template-areas:"stage" "player" "detail" "counts" "legend" "rank"
+    grid-template-areas:"legend" "stage" "player" "detail" "counts" "rank"
   }
   .map-player{margin-top:5px;padding:4px 0 8px;border-inline-start:none;border-top:var(--map-line)}
   .map-side{display:contents}

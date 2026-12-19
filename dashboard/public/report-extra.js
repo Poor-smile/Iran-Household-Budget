@@ -191,6 +191,32 @@ function provinceMap(geo,rows,years){
  sm('راهنما به میلیون تومان • سفید، خارج از انتخاب • هاشور، بدون مقدار قابل گزارش')+
  '<div class="re-key">'+legend+'</div>'+sm('رقم هر استان در پیوست آماری آمده است. مرز استان‌ها © مشارکت‌کنندگان OpenStreetMap، مجوز ODbL 1.0');
 }
+// Pair adjacent basket rows in the existing order from report_compare.
+// The ranking is by |change in basket 1|, not by whether signs differ.
+function pairHighlights(rows,years){
+ const top=[];
+ for(let i=2;i+1<rows.length&&top.length<4;i+=2){
+  const a=rows[i],b=rows[i+1];
+  if(!a.period||!b.period||a.unit!==b.unit||!a.label.endsWith('، تغییر اول')||
+     b.label!==a.label.replace(/اول$/,'دوم')||![a,b].every(q=>valid(q.vs.at(-1))))break;
+  top.push(a,b);
+ }
+ if(!top.length)return null;
+ const cell=q=>num(q.vs.at(-1),q.unit,true);
+ const unit=x(top[0].unit);
+ const table=window.ReportPages.table(['استان و دهک','تغییر سبد اول','تغییر سبد دوم'],
+  top.flatMap((a,i)=>i%2?[]:[[x(a.label.replace(/، تغییر اول$/,'')),cell(a),cell(top[i+1])]]));
+ const caution=top.some(a=>a.label.includes('نمونهٔ کوچک'))?
+   sm('در ردیف‌های کم‌نمونه، شمار خانوارها یا گزارش‌دهندگان دست‌کم یک قلم در یکی از دو سال کمتر از ۳۰ است. تغییرها را با احتیاط بخوانید.','warning'):'';
+ const title='<h3>بیشترین تغییر سبد اول، بدون توجه به جهت تغییر</h3>';
+ const basis=sm('اختلاف مقدار تأمین سالانه در '+yr(years.at(-1))+' نسبت به '+yr(years[0])+' • '+unit);
+ const values=top.map(q=>q.vs.at(-1));
+ const bounds={lo:Math.min(0,...values),hi:Math.max(0,...values)};
+ const chart='<figure>'+top.map(a=>'<div class="re-pair"><span>'+x(a.label.replace('، تغییر اول','، سبد اول').replace('، تغییر دوم','، سبد دوم'))+
+  '</span>'+bar(a.vs.at(-1),bounds)+cell(a)+'</div>').join('')+'</figure>';
+ return {summary:title+basis+table+caution,figure:title+basis+chart+caution+
+  sm('مقیاس همهٔ میله‌ها یکسان است. عدد منفی کاهش و عدد مثبت افزایش مقدار تأمین را نشان می‌دهد.')};
+}
 function pairTables(rows,bounds,years){
  if(rows.length<4||rows.length%2!==0)return [];
  const pairs=[];
@@ -266,15 +292,18 @@ function render(r,data,opt){
  const missing=primary.vs.map((v,i)=>valid(v)?'':yr(years[i])).filter(Boolean);
  const availability=missing.length&&primary.pts.length&&!primary.period?sm('سال‌های بدون رقم معتبر برای «'+x(primary.label)+'» عبارت‌اند از '+missing.join('، ')+'.','warning'):'';
  const text=narrative(primary,years);
+ const highlights=r.id===104?pairHighlights(rows,years):null;
  const lead=primary.pts.length?(r.id===141?'نرخ تغییر میانگین سالانهٔ شاخص قیمت گروه منتخب را در کشور، شهر و روستا مقایسه می‌کنیم.':x(r.lead)):'برای شاخص اصلی دادهٔ کافی نداریم. فقط شاخص‌های همراه قابل بررسی هستند.';
  bodies.push(head('جمع‌بندی مدیریتی  /  '+when,title)+append(scope)+sm(basket)+
    '<p class="intro">'+lead+'</p>'+warn+
-   '<h3>'+x(primary.label)+'</h3>'+summary(primary,years)+p(text)+availability+
+   '<h3>'+x(primary.label)+'</h3>'+summary(primary,years)+
+   p(highlights?(primary.vs.at(-1)===0?'در هیچ‌یک از '+num(rows[1].vs.at(-1))+' ترکیب قابل مقایسهٔ استان و دهک، دو سبد در جهت مخالف تغییر نکردند.':
+    'در '+num(primary.vs.at(-1))+' مورد از '+num(rows[1].vs.at(-1))+' ترکیب قابل مقایسهٔ استان و دهک، مقدار تأمین یک سبد بیشتر و سبد دیگر کمتر شد. این مقایسه به‌تنهایی جایگزینی دو سبد را نشان نمی‌دهد.'):text)+availability+
    (ranks?rankTable([ranks.filter(d=>valid(d.total)).at(-1)],detail):
     data.insight&&!insightLong?note('نتیجهٔ محاسبه',x(data.insight)):
    data.note&&!noteLong?note('مبنای محاسبه',x(data.note)):section('راهنمای تفسیر',x(r.reading)))+
    (ranks?sm('درصدها سهم از کل هزینهٔ خالص همان سال‌اند. '+(detail?'ارزش اجاری مسکن شخصی برآوردی است و پرداخت نقدی خانوار نیست.':'مسکن، آب و انرژی در این طبقه‌بندی یک گروه‌اند.'))+rankChange(ranks,detail):
-    basket.length>260?sm('مقادیر همراه را در پیوست آماری ببینید.'):rowText(rows,years)));
+    highlights?highlights.summary:basket.length>260?sm('مقادیر همراه را در پیوست آماری ببینید.'):rowText(rows,years)));
  if(ranks&&ranks.length>1){
    const batches=Math.ceil(ranks.length/(detail?6:7)),size=Math.ceil(ranks.length/batches);
    for(let start=0;start<ranks.length;start+=size){
@@ -285,6 +314,7 @@ function render(r,data,opt){
    }
  }
  bodies.push(head('تحلیل تفصیلی  /  '+when,title)+append(scope)+
+   (highlights?sm(shortBasket)+highlights.figure:'')+
    (pathInfo?section('مسیر شاخص اصلی',pathInfo):'')+
    section('برداشت از مقایسه',r.id===99?'سهم بالاتر از مخارج می‌تواند با تعداد بیشتر خانوارهای یک گروه همراه باشد. سهم از مبلغ کل را کنار سهم از تعداد خانوارها بخوانید.':x(r.analysis))+
    (data.note&&!noteLong&&!data.insight&&!ranks?section('نکتهٔ تحلیلی',x(r.reading)):

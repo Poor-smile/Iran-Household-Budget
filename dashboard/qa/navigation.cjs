@@ -16,6 +16,7 @@ const tab=id=>id==='home'?'#budgetViews [data-view="home"]':'#budgetTabs [data-t
 fs.mkdirSync(out,{recursive:true});
 async function run(browser,width,height){
   const mobile=width<600;
+  const compact=width<366;
   const context=await browser.newContext({viewport:{width,height},locale:'fa-IR',hasTouch:mobile,isMobile:mobile,serviceWorkers:'block'});
   await context.addInitScript(()=>localStorage.setItem('hbsir.welcome.v1','1'));
   const p=await context.newPage();
@@ -33,8 +34,12 @@ async function run(browser,width,height){
     if(annual(id)){
       assert.deepEqual(await p.locator('#budgetTabs a').evaluateAll(nodes=>nodes.map(a=>a.dataset.tab)),tabs);
       assert.equal(await p.locator('#budgetTabs [aria-current=page]').count(),1);
-      await p.waitForSelector(tab(id)+'[aria-current=page]');
-      if(id==='mix')await p.waitForSelector('#budgetViews [data-view="mix"][aria-current=page]');
+      await p.waitForSelector(tab(id)+'[aria-current=page]',{state:compact&&id==='home'?'attached':'visible'});
+      if(id==='mix')await p.waitForSelector('#budgetViews [data-view="mix"][aria-current=page]',{state:compact?'attached':'visible'});
+      if(compact&&['home','mix'].includes(id)){
+        assert(await p.isVisible('#budgetSubview'));
+        assert.equal(await p.inputValue('#budgetSubview'),id==='home'?'0':'1');
+      }
       if(id==='home')assert.equal(await p.locator('#content .map-panel,#content .part').count(),0);
       assert(await p.locator('#budgetTabs a').evaluateAll(nodes=>nodes.every(a=>{
         const r=a.getBoundingClientRect();
@@ -74,8 +79,9 @@ async function run(browser,width,height){
       if(annual(id))await p.waitForSelector('#export:enabled');
     }
     if(annual(id)){
-      if(id==='home'&&!await p.isVisible(tab('home')))await activate(tab('mix'));
-      await activate(tab(id));
+      if(id==='home'&&await p.locator('#budgetViews').evaluate(el=>el.hidden))await activate(tab('mix'));
+      if(id==='home'&&compact)await p.selectOption('#budgetSubview','0');
+      else await activate(tab(id));
     }
     await inspect(id);
   };
@@ -219,14 +225,14 @@ async function run(browser,width,height){
     await inspect('mix');
   }
   await goto('geo');
-  await activate('[data-action=ranking]');
+  if(compact)await p.selectOption('#budgetSubview','1');else await activate('[data-action=ranking]');
   assert(await p.isVisible('.ranking button')&&!await p.isVisible('#map'));
   await goto('trend');
-  await activate('[data-jump=annualDeciles]');
+  if(compact)await p.selectOption('#budgetSubview','1');else await activate('[data-jump=annualDeciles]');
   assert(await p.isVisible('#annualDeciles')&&!await p.isVisible('#annualYears'));
   await p.goBack();await inspect('geo');
   assert(await p.isVisible('.ranking button'));
-  await activate('[data-action=map]');
+  if(compact)await p.selectOption('#budgetSubview','0');else await activate('[data-action=map]');
   assert(await p.isVisible('#map')&&!await p.isVisible('.ranking'));
   await goto('table');
   await activate('#pageInfo');

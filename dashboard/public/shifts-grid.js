@@ -109,7 +109,7 @@ window.ShiftsGrid=(()=>{
       const o=state.scan,count=o.mode==='count';
       const {observed,hits,valid}=analysis;
       const axis=o.axis==='a'?'اول':'دوم';
-      const title=count?'تعداد دهک‌های منطبق':'شدت تغییر سبد '+axis+' · '+unit();
+      const title=count?'تعداد دهک‌های منطبق':'شدت تغییر سبد '+axis+'، '+name(state[o.axis])+' · '+unit();
       const provinces=geoNames.map(([id,label])=>{
         const among=x=>x.province===id;
         const matching=hits.filter(among),top=matching[0],n=valid.filter(among).length;

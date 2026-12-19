@@ -181,6 +181,7 @@
     $('prices').value=s.price;$('safe').checked=s.safe;
     for(const k of ['a','b']){
       const button=$(k==='a'?'pickA':'pickB');
+      button.classList.toggle('sh-warm',income(s.a)!==income(s.b)?!income(s[k]):k==='b');
       button.querySelector('strong').textContent=name(s[k]);button.title=s[k].map(id=>byId.get(id).label).join(' + ');
     }
     for(const k of Object.keys(subs)){
@@ -252,7 +253,7 @@
       state[k].map(id=>{
         const item=byId.get(id),rec=index.get(id);
         const info=rec?rec.points.map(p=>fa(p.year)+'، '+magnitude(p.values[state.metric])+(p.small?' *':'')+(p.values[state.metric]===null?' '+esc(p.note):'')).join(' · '):'';
-        return '<p><b>'+esc(item.label)+' · '+esc(code(item))+'</b> '+info+'<br>'+esc(item.note)+'</p>';
+        return '<p><b>'+esc(item.label)+' · <bdi dir="ltr">'+esc(code(item))+'</bdi></b> '+info+'<br>'+esc(item.note)+'</p>';
       }).join('')).join('');
   }
   function display(){
@@ -303,8 +304,8 @@
     const viewport=$('list');
     viewport.innerHTML=visible.slice((s.page-1)*pageSize,s.page*pageSize).map(x=>{
       const item=byId.get(x.row.id),v=s.order==='rate'?x.r:x.d;
-      return '<button data-id="'+esc(item.id)+'" aria-pressed="'+same(s.b,[item.id])+'"><span>'+esc(item.label)+(x.small?' *':'')+
-        '<small>'+esc(code(item))+' · از '+magnitude(x.x)+' به '+magnitude(x.y)+'</small></span>'+
+      return '<button data-id="'+esc(item.id)+'" title="کد قلم، '+esc(code(item))+'" aria-pressed="'+same(s.b,[item.id])+'"><span>'+esc(item.label)+(x.small?' *':'')+
+        '<small>از '+magnitude(x.x)+' به '+magnitude(x.y)+'</small></span>'+
         '<span class="sh-change '+(v<0?'down':'')+'">'+signed(v,s.order==='rate'?2:s.metric>=4?0:3)+'<small>'+unit+'</small>'+
         '<i aria-hidden="true" style="--w:'+Math.abs(v)/peak*50+'%"></i></span></button>';
     }).join('');

@@ -30,4 +30,26 @@ td[colspan]{color:var(--muted);font-size:.8rem}
 .definitions{margin-top:16px}
 .method{margin-top:24px;padding-top:20px;border-top:1px solid var(--line);line-height:2}
 @media(max-width:860px){.tables{grid-template-columns:1fr}#detail{grid-row:1}.intro{margin:18px 0}.bar,.intro{gap:8px}header strong{font-size:.96rem}}
-@media(max-width:560px){th,td{padding:8px 2px;font-size:.77rem}th{font-size:.71rem}h2{font-size:1rem}.panel{padding:12px 9px}.bar a,.panel p{font-size:.75rem}header .bar{padding:10px 0}.panel .bar{gap:6px}#year{height:32px}#monthly td:first-child{font-size:.72rem}}
+#tables .index-base{margin:4px 0;color:var(--ink)}
+#tables .index-base bdi{white-space:nowrap}
+#tables th,#tables td:first-child{font-size:13px}
+#tables td{font-size:14px;white-space:nowrap}
+#tables td:not(:first-child),#tables th:not(:first-child){text-align:end}
+#detail th .rate-short{display:none}
+@media(max-width:560px){
+  #tables th,#tables td{padding:7px 3px}
+  #detail th span{display:block}
+  #tables .panel{padding:8px}
+  #tables .bar a,#tables .panel p{font-size:13px}
+  #tables .panel .bar{gap:4px}
+  h2{font-size:1rem}
+  header .bar{padding:10px 0}
+  #year{height:32px}
+}
+@media(max-width:365px){
+  #tables .panel{padding:8px 4px}
+  #tables th,#tables td{padding-inline:2px}
+  #detail th .rate-long{display:none}
+  #detail th .rate-short{display:block}
+  #detail th{line-height:1.45}
+}

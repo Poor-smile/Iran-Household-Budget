@@ -23,10 +23,10 @@ async function audit(browser,width,compact,reducedMotion){
    assert(a.length&&a.length===b.length&&a.flat().every((n,i)=>Math.abs(n-b.flat()[i])<=1),
      JSON.stringify({width,id,a,b}));
  }
- async function stable(sel){
+ async function stable(sel,option){
    await p.waitForSelector(sel);
    const coords=await boxes(sel);
-   await p.click(sel);
+   if(option!==undefined)await p.selectOption(sel,option);else await p.click(sel);
    for(const delay of [0,80,170]){
      if(delay)await p.waitForTimeout(delay);
      same(coords,await boxes(sel),sel);
@@ -63,8 +63,13 @@ async function audit(browser,width,compact,reducedMotion){
    await stable('#budgetTabs [data-tab='+tab+']');
    same(scope,await boxes('.cpi-link'),'year');
  }
- await stable('[data-action=ranking]');await stable('[data-action=map]');
- await stable('#budgetTabs [data-tab=trend]');await stable('[data-jump=annualDeciles]');
+ if(width<366){
+   await stable('#budgetSubview','1');await stable('#budgetSubview','0');
+ }else{
+   await stable('[data-action=ranking]');await stable('[data-action=map]');
+ }
+ await stable('#budgetTabs [data-tab=trend]');
+ if(width<366)await stable('#budgetSubview','1');else await stable('[data-jump=annualDeciles]');
  await p.click('#appIdentity');await stable('#appPeople');await stable('#appLog');await p.keyboard.press('Escape');
  for(const [path,ready,sel] of [['combined.html','#comboResult','[data-result=table]'],['shifts.html','#shiftPanes','[data-pane=table]'],['trends.html','#plot canvas','[data-style=map]']]){
    await goto('/'+path);await p.waitForSelector(ready);await stable(sel);

@@ -140,6 +140,9 @@
     $('prices').value=s.price;
     $('caItems').textContent=s.mode==='all'?'همهٔ شاخص‌ها و کالاها':s.items.length>2?fmt(s.items.length)+' شاخص انتخابی':title();
     $('caItems').title=s.mode==='all'?'انتخاب از فهرست':title();
+    const weightHint=$('caWeight');
+    weightHint.hidden=!single()||s.items.some(k=>['net','income'].includes(k)||byId.get(k)?.kind==='income');
+    weightHint.textContent=weightHint.hidden?'':s.items.every(k=>byId.get(k)?.unit==='kg')?'واحد مقدار تأمین، کیلوگرم':'مقدار و ارزش هر کیلو برای این انتخاب محاسبه نمی‌شود.';
     $('itemTitle').textContent=cross()?'دامنهٔ جست‌وجو':'شاخص، کالا یا سبد';
     $('caItems').setAttribute('aria-haspopup',cross()?'false':'dialog');
     $('caItems').setAttribute('aria-controls',cross()?'word':'categoryDialog');
@@ -367,7 +370,14 @@
       const totals=s.items.length===1&&['net','income'].includes(s.items[0]);
       $('resultTitle').textContent=totals?'درآمد و هزینهٔ خالص خانوار':title()+' · '+read.title;
       $('dataExport').disabled=false;
-      window.ComboVisual.detail($('visual'),{...one,label:title()},{...opts(),totals});
+      const withoutWeight=!totals&&!one.income&&s.items.some(k=>byId.get(k)?.unit!=='kg');
+      window.ComboVisual.detail($('visual'),{...one,label:title()},{...opts(),totals,withoutWeight});
+      const pick=$('visual').querySelector('[data-pick-weight]');
+      if(pick)pick.onclick=()=>{
+        chooser.open({items:[],years:annual(),metric:'cost',split:'none'});
+        $('catFilter').value='kg';
+        $('catFilter').dispatchEvent(new Event('change'));
+      };
       if(totals)showReading({title:'مقایسهٔ بودجهٔ کل',lines:[
         'برای بررسی سهم یک قلم از بودجه، آن را در «شاخص، کالا یا سبد» انتخاب کنید. مقدار و ارزش هر کیلوگرم فقط برای اقلام دارای وزن قابل محاسبه است.'
       ]});

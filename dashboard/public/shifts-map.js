@@ -169,6 +169,10 @@ window.ShiftsMap=(()=>{
     host.innerHTML='<div class="sm-heading"><h2>'+esc(d.title)+'</h2>'+
       '<button class="sm-png" type="button" aria-label="دریافت تصویر نقشه PNG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PNG</button></div>'+
       '<p class="sm-meta">'+esc(d.scope)+' · '+esc(d.explanation)+'</p><p data-info>برای دیدن تغییر هر دو سبد، استان را انتخاب کنید.</p>'+
+      '<div class="sm-legend">'+
+      '<div class="sm-caption"><b>'+esc(d.scaleUnit)+'</b>'+esc(d.range)+'</div>'+
+      '<div class="sm-scale">'+d.legend.map(key).join('')+'</div><div class="sm-special">'+d.extra.map(key).join('')+'</div>'+
+      '</div>'+
       '<div class="sm-controls"><select aria-label="انتخاب استان روی نقشه"><option value="" disabled>انتخاب استان</option>'+
       d.rows.map(r=>'<option value="'+r.id+'" '+(r===selected?'selected':'')+'>'+esc(r.label)+'</option>').join('')+'</select>'+
       '<button type="button" class="sm-names" aria-pressed="'+names+'">نام استان‌ها</button></div>'+
@@ -178,8 +182,6 @@ window.ShiftsMap=(()=>{
       '<path class="sm-outline" aria-hidden="true" d="'+(selected?.path||'')+'"/>'+
       d.rows.map(symbol).join('')+'</svg><div class="sm-tip" hidden></div></div>'+
       '<div class="sm-read" role="status"></div>'+
-      '<div class="sm-caption"><b>'+esc(d.scaleUnit)+'</b>'+esc(d.range)+'</div>'+
-      '<div class="sm-scale">'+d.legend.map(key).join('')+'</div><div class="sm-special">'+d.extra.map(key).join('')+'</div>'+
       (d.note?'<p class="sm-note">'+d.note+'</p>':'')+
       '<p class="sm-source"><a href="/map-source.txt">منبع مرزها</a> · © <a href="https://www.openstreetmap.org/copyright">مشارکت‌کنندگان OpenStreetMap</a></p>'+
       '<p class="sm-error" role="status"></p>';

@@ -102,3 +102,17 @@
 :root[data-theme="dark"] .sm-map .sm-province:focus-visible{outline-color:var(--pair-warm)}
 :root[data-theme="dark"] .sm-map .sm-tip{background:var(--night-bg);border:1px solid #799795;color:var(--night-text)}
 :root[data-theme="dark"] .sm-map :is(p.sm-note,.sm-error){color:var(--pair-warning)}
+
+/* Keep the unit and the meaning of colour with the title. */
+.sm-map .sm-legend{font-size:13px;border-block-start:1px solid var(--night-line,#dce5e1);margin-block-start:8px}
+.sm-map .sm-legend .sm-caption{margin:4px 0}
+.sm-map .sm-legend :is(.sm-scale,.sm-special){font-size:13px}
+@media(min-width:1100px){
+  .sm-map{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(210px,1fr);column-gap:16px;align-items:start}
+  .sm-map>*{grid-column:1/-1}
+  .sm-map .sm-stage{grid-column:1;grid-row:3/6;align-self:center;width:min(100%,max(300px,calc(100dvh - 384px)))}
+  .sm-map :is(.sm-legend,.sm-controls,.sm-read){grid-column:2}
+  .sm-map .sm-controls{flex-wrap:wrap}
+  .sm-map .sm-controls select{flex-basis:135px}
+  .sm-map .sm-legend .sm-special{margin-block-start:4px;padding-block-start:4px}
+}

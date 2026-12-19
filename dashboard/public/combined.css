@@ -238,3 +238,20 @@
 :root[data-theme="dark"] :is(#metrics,#shApp,#comboApp,#subset) :is(button,input,select):disabled{
   background-color:var(--night-bg);color:#94abb3;border-color:var(--night-line);cursor:default
 }
+
+#caWeight{color:var(--night-muted,#49625d);font-size:13px;line-height:1.65}
+#comboResult[data-panel=reading] .cv-weight{display:none}
+.cv .cv-weight{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 0;color:var(--cv-muted);font-size:14px}
+.cv .cv-weight span{flex:1 1 235px}
+.cv .cv-weight button{min-height:44px;padding-inline:12px}
+.ca #modes button,.ca .cv small{font-size:max(13px,.8125rem)}
+@media(max-width:870px){
+  html:has(#comboFilters:not([hidden])){scroll-padding-block:132px 76px}
+  #comboFilters :is(button,select,input){scroll-margin-block:8px}
+  .ca #modes button{font-size:13px}
+}
+
+@media(max-width:600px){
+  .cv .cv-weight{display:grid;grid-template-columns:1fr minmax(88px,30%);font-size:13px;line-height:1.6;padding-block:6px}
+  .cv .cv-weight button{white-space:normal;font-size:13px;padding:4px}
+}

@@ -3,7 +3,7 @@
 # بودجهٔ خانوار ایران
 ### Iran Household Budget
 
-[**داشبورد زنده**](https://hbsir.khordad.site/)　·　[**English**](README.en.md)　·　[دریافت پروژه](https://github.com/Poor-smile/Iran-Household-Budget/archive/refs/heads/main.zip)　·　[مشارکت](CONTRIBUTING.md)
+[**داشبورد زنده**](https://hbsir.khordad.site/)　·　[**English**](README.en.md)　·　[دریافت پروژه](https://github.com/Poor-smile/Iran-Household-Budget/archive/refs/heads/main.zip)　·　[مشارکت](CONTRIBUTING.md)　·　[نسخهٔ ۱.۰.۱ و تغییرات](CHANGELOG.md)
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-276087)](SETUP.md) [![Code license MIT](https://img.shields.io/badge/Code-MIT-00675e)](LICENSE) [![Coverage 1390–1404](https://img.shields.io/badge/Solar_Hijri-1390–1404-b45328)](dashboard/README.md)
 
