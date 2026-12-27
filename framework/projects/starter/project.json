@@ -1,0 +1,97 @@
+{
+  "id": "starter",
+  "schema": 1,
+  "title": "داشبورد تازه",
+  "subtitle": "نمونهٔ ساختگی برای شروع",
+  "source": "نمونهٔ ساختگی برای شروع",
+  "version": "demo-1",
+  "calendar": "jalali",
+  "frequency": "month",
+  "timezone": "Asia/Tehran",
+  "accent": "#0A6558",
+  "periods": [
+    "1403-01",
+    "1403-02",
+    "1403-03"
+  ],
+  "regions": [
+    {
+      "id": "r",
+      "label": "منطقهٔ نمونه",
+      "group": "آزمایشی"
+    }
+  ],
+  "metrics": [
+    {
+      "id": "visits",
+      "label": "مراجعه",
+      "description": "تعداد مراجعه در هر ماه",
+      "unit": "بار",
+      "units": {
+        "بار": 1
+      },
+      "digits": 0,
+      "space": "sum",
+      "time": "sum",
+      "regions": [
+        "r"
+      ],
+      "source": "نمونهٔ ساختگی برای شروع"
+    }
+  ],
+  "pages": [
+    {
+      "id": "home",
+      "kind": "home",
+      "title": "خانه"
+    },
+    {
+      "id": "explore",
+      "kind": "explore",
+      "title": "کاوش"
+    }
+  ],
+  "illustration": "tour",
+  "tour": [
+    {
+      "title": "داشبورد تازه",
+      "text": "این نمونه با داده‌های ساختگی نشان می‌دهد چطور می‌توانید یک شاخص ماهانه را پیگیری کنید."
+    },
+    {
+      "title": "مقایسهٔ ماه‌ها",
+      "text": "بازه را در کاوش انتخاب کنید. در نمودار، مسیر تغییر و در جدول، مقدار هر ماه را ببینید."
+    },
+    {
+      "title": "دریافت گزارش",
+      "text": "با انتخاب «ساخت گزارش»، برای بازهٔ انتخابی خود فایل PDF بگیرید."
+    }
+  ],
+  "changelog": [
+    {
+      "version": "1.1.0",
+      "text": "مقایسهٔ ماهانهٔ شاخص، جدول و خروجی گزارش برای دورهٔ انتخابی."
+    }
+  ],
+  "reports": [
+    {
+      "id": "summary",
+      "label": "گزارش ماهانه",
+      "calculator": "summary",
+      "fields": [
+        {
+          "id": "metric",
+          "label": "شاخص"
+        },
+        {
+          "id": "start",
+          "label": "از ماه"
+        },
+        {
+          "id": "end",
+          "label": "تا ماه"
+        }
+      ]
+    }
+  ],
+  "font": "Vazirmatn"
+}

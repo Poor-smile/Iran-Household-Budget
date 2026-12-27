@@ -2,7 +2,7 @@
 
 # Iran Household Budget
 
-[**Live dashboard**](https://hbsir.khordad.site/)　·　[**فارسی**](README.md)　·　[Download ZIP](https://github.com/Poor-smile/Iran-Household-Budget/archive/refs/heads/main.zip)　·　[Contribute](CONTRIBUTING.md#english)　·　[What changed in 1.0.3](CHANGELOG.md)
+[**Live dashboard**](https://hbsir.khordad.site/)　·　[**فارسی**](README.md)　·　[Download ZIP](https://github.com/Poor-smile/Iran-Household-Budget/archive/refs/heads/main.zip)　·　[Contribute](CONTRIBUTING.md#english)　·　[What changed in 1.1.0](CHANGELOG.md)
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-276087)](SETUP.md) [![Code license MIT](https://img.shields.io/badge/Code-MIT-00675e)](LICENSE) [![Survey waves](https://img.shields.io/badge/Solar_Hijri-1390–1404-b45328)](dashboard/README.md)
 
@@ -34,7 +34,7 @@ Net expenditure grew **4.80 percentage points** faster than income. To explore p
 
 <sub>Map boundaries © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) · [Source notes](NOTICE.md)</sub>
 
-In 1.0.3, select a filter in the summary to edit it directly. Pick the first and last deciles to compare a range.
+All seven views and the 145-entry report catalogue run on Dashkit. [About](https://hbsir.khordad.site/?about=intro) · [Version history](https://hbsir.khordad.site/?about=changelog) · [Build a dashboard](framework/README.md) · [Preview the guided tour](docs/images/tour.png)
 
 [![Six changes in household budgets and meat purchases](docs/images/combined.png)](https://hbsir.khordad.site/combined.html?items=c11211&years=1394,1395,1396,1397,1398,1399,1400,1401,1402,1403&price=1404)
 

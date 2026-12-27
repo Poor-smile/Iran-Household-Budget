@@ -1,0 +1,50 @@
+[
+  {
+    "metric": "load",
+    "period": "2025-01-01T00:00",
+    "region": "a",
+    "value": 40
+  },
+  {
+    "metric": "load",
+    "period": "2025-01-01T01:00",
+    "region": "a",
+    "value": 90
+  },
+  {
+    "metric": "load",
+    "period": "2025-01-01T00:00",
+    "region": "b",
+    "value": 90
+  },
+  {
+    "metric": "load",
+    "period": "2025-01-01T01:00",
+    "region": "b",
+    "value": 40
+  },
+  {
+    "metric": "energy",
+    "period": "2025-01-01T00:00",
+    "region": "a",
+    "value": 40.0
+  },
+  {
+    "metric": "energy",
+    "period": "2025-01-01T01:00",
+    "region": "a",
+    "value": 90.0
+  },
+  {
+    "metric": "energy",
+    "period": "2025-01-01T00:00",
+    "region": "b",
+    "value": 90.0
+  },
+  {
+    "metric": "energy",
+    "period": "2025-01-01T01:00",
+    "region": "b",
+    "value": 40.0
+  }
+]

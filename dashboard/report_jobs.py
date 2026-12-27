@@ -13,12 +13,16 @@ from threading import BoundedSemaphore
 from urllib.parse import parse_qsl, urlencode
 
 if __package__:
+    from . import core_bridge  # noqa: F401
     from . import combined, report_engine as engine, report_inputs, trends
 else:
+    import core_bridge  # noqa: F401
     import combined
     import report_engine as engine
     import report_inputs
     import trends
+
+from dashkit.catalogue import ReportCatalogue
 
 ROOT = Path(__file__).parent
 METRIC = {
@@ -98,8 +102,7 @@ def comparable_deciles():
     return result
 
 
-@lru_cache(maxsize=1)
-def catalogue():
+def _records():
     reports = report_inputs.inputs()
     for r in reports:
         i = r["id"]
@@ -129,7 +132,31 @@ def catalogue():
         if i == 137:
             v["items"] = ["c11211"]
         r["preset"] = dict(v, **{k: DEFAULT[k] for k in r["params"]})
-    return {r["id"]: r for r in reports}
+    return reports
+
+
+@lru_cache(maxsize=1)
+def registry():
+    if set(METRIC) != engine.ORIGINAL:
+        raise ValueError("Incomplete combined-series registry")
+    calculators = {i: _combined_series for i in engine.ORIGINAL}
+    for group in (engine.CPI_IDS, *(module.IDS for module in engine.MODULES)):
+        if calculators.keys() & set(group):
+            raise ValueError("Conflicting report calculators")
+        calculators.update(dict.fromkeys(group, _aggregate_series))
+    return ReportCatalogue(
+        _records(), calculators, decode=_decode, validate=_validate,
+        preflight=_preflight, layout=_layout, render=_render_pdf,
+    )
+
+
+def manifest():
+    return registry().manifest(engine.manifest())
+
+
+@lru_cache(maxsize=1)
+def catalogue():
+    return registry().records()
 
 
 def encode(v):
@@ -143,12 +170,20 @@ def encode(v):
 
 
 def parse(query, cat):
+    return registry().parse(query, cat)
+
+
+def _decode(query):
     pairs = parse_qsl(query, keep_blank_values=True, max_num_fields=20)
     p = dict(pairs)
     i = int(p["id"]) if p.get("id", "").isascii() and p["id"].isdigit() else 0
-    if i not in engine.SUPPORTED:
-        raise ValueError(engine.MISSING.get(i, "گزارشی از فهرست انتخاب کنید."))
-    r = catalogue()[i]
+    if len(pairs) != len(p):
+        raise ValueError("ورودی‌ها با فرم این گزارش سازگار نیستند.")
+    return i, p
+
+
+def _validate(p, cat, r):
+    i = r["id"]
     keys = {"years", "id", "price", "basis", *FILTERS, *r["params"]}
     if (p.get("edition") in ("2", "4")
             or (i in (32, 35) and p.get("edition") == "3")
@@ -158,7 +193,7 @@ def parse(query, cat):
         keys.add(k)
         if not p.get(k):
             raise ValueError("در هر سبد دست‌کم یک قلم انتخاب کنید.")
-    if len(pairs) != len(p) or p.keys() - keys or not set(r["params"]) <= p.keys():
+    if p.keys() - keys or not set(r["params"]) <= p.keys():
         raise ValueError("ورودی‌ها با فرم این گزارش سازگار نیستند.")
     p.pop("edition", None)
     basis = p.pop("basis", "household")
@@ -227,7 +262,11 @@ def parse(query, cat):
 
 
 def checked(query, cat, *, suggest=False):
-    v, q, r = parse(query, cat)
+    return registry().checked(query, cat, suggest=suggest)
+
+
+def _preflight(selection, cat, *, suggest=False):
+    v, q, r = selection
     if r["items"] and q["id"] != 136:
         if not CHECK.acquire(timeout=3):
             raise ValueError(
@@ -398,10 +437,23 @@ def options(v, cat):
 
 
 def layout(query, cat):
-    v, q, r = parse(query, cat)
-    old = v["id"] in engine.ORIGINAL
+    return registry().layout(query, cat)
+
+
+def _combined_series(selection, cat):
     with engine.LOCK:
-        data = original(v, cat) if old else engine.compute(q)
+        return original(selection[0], cat)
+
+
+def _aggregate_series(selection, cat):
+    # Keep the domain's aggregate allowlist in front of every non-combined report.
+    with engine.LOCK:
+        return engine.compute(selection[1])
+
+
+def _layout(selection, data, cat):
+    v, q, r = selection
+    old = v["id"] in engine.ORIGINAL
     if not old and not any(x is not None for x in data["rows"][0][2]):
         raise ValueError(
             "شاخص اصلی در این محدوده قابل گزارش نیست. دهک‌ها یا محدودهٔ جغرافیایی را گسترش دهید."
@@ -443,7 +495,10 @@ def _print(document):
 
 
 def build(query, cat):
-    document = layout(query, cat)
+    return registry().build(query, cat)
+
+
+def _render_pdf(document):
     pdf = _print(document)
     # Never publish incomplete files or substitute system fonts.
     if not (

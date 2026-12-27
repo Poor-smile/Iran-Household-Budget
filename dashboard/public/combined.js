@@ -365,7 +365,7 @@
       tabs.innerHTML=[...sections,['filters','فیلترها']].map(([id,label])=>{
         const attrs=id==='filters'?'class="edit-view" aria-controls="comboFilters"':'data-result="'+id+'"';
         return '<button '+attrs+' title="'+label+'" aria-label="'+label+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+
-          '<use href="/report-icons.svg?v=sidebar1#'+icons[id]+'"/></svg><span>'+label+'</span></button>';
+          '<use href="/report-icons.svg?v=portal110#'+icons[id]+'"/></svg><span>'+label+'</span></button>';
       }).join('');
       showFilters(!$('comboApp').classList.contains('filters-closed'));summary();
       tabs.onclick=e=>{

@@ -133,7 +133,7 @@
 #aboutApp a{color:var(--petrol);font-size:inherit;font-weight:680;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--night-accent,#8fbfb5)}
 #aboutApp a:hover{text-decoration-color:currentColor}
 #aboutApp .app-intro{display:grid;height:100%;grid-template-columns:1.8fr 1fr;gap:34px;align-items:center}
-#aboutApp .app-art{height:100%;min-height:190px;background:#d6f5e4 url('/tour-1.webp') center/cover no-repeat;border-radius:16px}
+#aboutApp .app-art{height:100%;min-height:190px;background:#d6f5e4 url('/tour-1.webp?v=madar110') center/cover no-repeat;border-radius:16px}
 #aboutApp .app-intro h3{font-size:1.34rem;line-height:1.65;text-wrap:balance}
 #aboutApp .app-intro p+p{border-top:1px solid var(--edge);padding-top:12px;margin-top:16px;font-size:.87rem}
 #aboutApp .app-names,#aboutApp .app-sources,#aboutApp ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 30px}
@@ -372,3 +372,36 @@ details.filter-more>summary{cursor:pointer;color:var(--fr-accent);font-weight:65
 .filter-segments>button[aria-pressed=true]{border-color:var(--fr-accent);background:var(--fr-soft);color:var(--fr-accent);font-weight:750;box-shadow:inset 0 0 0 1px var(--fr-accent)}
 @media(max-width:870px){.filter-recap .filter-chip button{min-height:38px;min-width:38px}.filter-segments>button{min-height:42px}}
 @media(prefers-reduced-motion:no-preference){.filter-recap:not([hidden]){animation:recap-show .16s ease-out}@keyframes recap-show{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}}
+/* Shared symbol treatment, including the original compact and drawer hit areas. */
+html body svg.ms,html body button svg.ms,html body #themeToggle svg.ms{fill:currentColor!important;stroke:none!important;stroke-width:0;pointer-events:none;flex:none}
+svg.ms:not(.view-arrow):not(.icon){width:20px;height:20px;vertical-align:middle}
+html body svg.ms.ms-remove{width:16px;height:16px;vertical-align:middle}
+#pageGuide .guide-links{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap;padding:16px 22px 4px}
+#pageGuide .guide-links #replayTour{margin:0}
+#pageGuide .guide-links a,#aboutLink{display:inline-flex;align-items:center;justify-content:center;min-height:44px;gap:5px;text-decoration:none;color:var(--night-accent,#00675e);font-size:.875rem;line-height:1.55;border-radius:10px}
+#aboutLink{flex:none;min-width:36px}
+#aboutLink:hover,#pageGuide .guide-links a:hover{background:var(--night-soft,#edf5f2)}
+#aboutApp.app-page{width:min(920px,95vw);height:min(640px,95dvh)}
+#aboutApp.app-page .app-intro{grid-template-columns:1.8fr 1fr}
+@media(min-width:700px){#aboutApp.app-page .app-art{height:min(100%,372px)}}
+#aboutApp .app-top{gap:10px}
+@media(max-width:550px){
+ #aboutApp .app-top{gap:4px}
+ #aboutApp .app-top #aboutLink{min-width:30px}
+ #aboutApp .app-top .app-logo{width:28px;height:28px}
+ #aboutApp .app-top .app-version{padding-inline:6px}
+}
+@media(max-width:376px){#aboutApp .app-top .app-logo{width:24px;height:24px}#aboutApp .app-top{padding-inline:8px}#aboutApp h2{font-size:.84rem}#aboutApp .app-top [data-dismiss]{min-width:32px;width:32px}}
+/* The main result, switchable inspection and filter blocks share one grid rhythm. */
+main[data-portal]{--module-edge:var(--night-line,#dce7e2);--module-surface:var(--night-surface,#fff);--module-radius:16px}
+main[data-portal] :is(#controls,#comboFilters,#shPanel,#reportFilters,.chart-panel,#budgetFilters,#comboResult,.sh-card,.tile){border-radius:var(--module-radius)}
+
+main[data-portal] details.filter-more>summary{display:flex;align-items:center;gap:8px;list-style:none}
+main[data-portal] details.filter-more>summary::-webkit-details-marker{display:none}
+main[data-portal] details.filter-more>summary svg{margin-inline-start:auto;width:20px;height:20px;fill:currentColor;stroke:none}
+main[data-portal] details.filter-more[open]>summary svg{transform:rotate(180deg)}
+#playbackOptions{margin-top:5px;grid-column:1/-1}
+#aboutApp .app-names bdi svg{display:inline-block;vertical-align:middle;fill:currentColor;width:1em;height:1em}
+#playbackOptions summary{font-size:.82rem;min-height:34px;line-height:1.55}
+#playbackOptions .map-settings{padding-block-end:6px}
+#playbackOptions:not([open]) .map-settings{display:none}

@@ -2,7 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[<>"'&]/g,k=>({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[k]));
-const sym=name=>'<svg class="sym" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#'+name+'"/></svg>';
+const sym=name=>'<svg class="sym" aria-hidden="true"><use href="/report-icons.svg?v=portal110#'+name+'"/></svg>';
 const fa=x=>String(x).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const norm=x=>String(x).toLowerCase().replace(/[۰-۹٠-٩]/g,d=>d.charCodeAt(0)%16).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[آأإ]/g,'ا').replace(/[ًَُِّٔ]/g,'').replace(/[\s‌]+/g,' ').trim();
 const clone=x=>JSON.parse(JSON.stringify(x));

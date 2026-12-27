@@ -177,3 +177,6 @@ h1{font-size:clamp(1.25rem,2vw,1.65rem);font-weight:850}
  .print{display:grid;grid-template-columns:1fr auto;align-items:center}
  .print #myFiles{grid-column:2;grid-row:1/3;align-self:center;gap:6px;min-height:42px}
 }
+.tile:focus-within{border-color:var(--night-accent,#00675e)}
+#shiftHighlight b{font-size:1.26rem;font-weight:780;color:var(--night-text,#172e31)}
+@media(max-width:880px){#shiftHighlight b{font-size:inherit}}

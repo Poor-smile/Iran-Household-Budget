@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f6f3">
-  <script src="/appearance.js?v=motion1"></script>
+  <script src="/appearance.js?v=portal110"></script>
   <title>خانه | بودجهٔ خانوار ایران</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Cpath fill='%2300675e' d='M3 17 21 3l18 14v7L21 10 3 24ZM5 26h8v12H5zM17 17h8v21h-8z'/%3E%3Cpath fill='%23cd6b40' d='M29 26h8v12h-8z'/%3E%3C/svg%3E">
   <link rel="preload" href="/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
@@ -24,7 +24,7 @@
   <header class="dashboard-header">
     <div class="dashboard-head">
       <button id="navToggle" type="button" aria-controls="dashboardNav" aria-label="فهرست بخش‌ها" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#menu"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#menu"/></svg>
       </button>
       <button type="button" class="dashboard-brand" id="appIdentity" aria-haspopup="dialog" aria-label="دربارهٔ نرم‌افزار بودجهٔ خانوار ایران" title="دربارهٔ نرم‌افزار">
         <svg viewBox="0 0 42 42" width="38" height="38" fill="currentColor" aria-hidden="true">
@@ -36,11 +36,11 @@
         <a data-destination="landing" href="/" aria-current="page">خانه</a>
       </nav>
       <div class="dashboard-tools">
-        <a class="dashboard-report" href="/reports.html"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#description"/></svg>ساخت گزارش</a>
+        <a class="dashboard-report" href="/reports.html"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#description"/></svg>ساخت گزارش</a>
       </div>
     </div>
   </header>
-  <main class="start">
+  <main data-portal="home" class="start">
     <div class="home-heading"><h1 id="heading" tabindex="-1">بودجهٔ خانوار در یک نگاه</h1><span id="period">کل کشور</span></div>
     <p role="status" id="homeError" hidden></p>
     <div class="tiles">
@@ -81,7 +81,7 @@
       </section>
       <section class="tile shift">
         <h2><a href="/shifts.html" data-icon="compare_arrows">تغییر سبد</a></h2>
-        <div>مقایسه در استان‌ها و دهک‌ها</div>
+        <div id="shiftHighlight">مقایسه در استان‌ها و دهک‌ها</div>
       </section>
       <section class="tile rates">
         <h2><a href="/inflation.html" data-icon="trending_up">تورم</a></h2>

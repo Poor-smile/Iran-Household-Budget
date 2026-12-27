@@ -22,7 +22,7 @@ async function run(browser,width,height){
  await goto('/');
  await p.waitForSelector('#welcomeTour[open]');
  for(let i=1;i<=3;i++){
-   await p.waitForFunction(i=>document.querySelector('#tourArt img')?.src.endsWith('tour-'+i+'.webp')&&document.querySelector('#tourArt img').naturalWidth>0,i);
+   await p.waitForFunction(i=>document.querySelector('#tourArt img')?.src.endsWith('tour-'+i+'.webp?v=madar110')&&document.querySelector('#tourArt img').naturalWidth>0,i);
    assert(await p.locator('#tourNext').evaluate(b=>b.getBoundingClientRect().bottom<=innerHeight+1));
    if(i===2){await p.click('#tourBack');await p.click('#tourNext')}
    if(i===1)await axe();

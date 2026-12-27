@@ -6,7 +6,7 @@
   }
   const $=id=>document.getElementById(id);
   const number=(x,decimals=0)=>x.toLocaleString('fa-IR',{useGrouping:false,maximumFractionDigits:decimals});
-  const icon=id=>'<svg aria-hidden="true" viewBox="0 0 24 24"><use href="/report-icons.svg?v=sidebar1#'+id+'"/></svg>';
+  const icon=id=>'<svg aria-hidden="true" viewBox="0 0 24 24"><use href="/report-icons.svg?v=portal110#'+id+'"/></svg>';
   for(const a of document.querySelectorAll('[data-icon]')){
     if(a.closest('.mini')){a.setAttribute('aria-label',a.textContent);a.title=a.textContent}
     a.insertAdjacentHTML('afterbegin',icon(a.dataset.icon));
@@ -20,7 +20,9 @@
     $('historyLegend').innerHTML=series.map((values,i)=>'<span>'+names[i]+' <b>'+(values.at(-1)==null?'—':number(values.at(-1),1))+'</b></span>').join('')+
       '<small>میلیون تومان در '+number(year)+'</small>';
     const points=series.flat().filter(Number.isFinite);
-    if(!points.length){$('spark').textContent='داده‌ای برای این انتخاب نداریم.';return}
+    const layout=DashkitCharts.select({periods:years,values:series,seriesCount:2,unit:'میلیون تومان',goal:'trend'});
+    $('spark').dataset.chart=layout.type;
+    if(layout.type==='table'){$('spark').textContent='داده‌ای برای این انتخاب نداریم.';return}
     const min=Math.floor(Math.min(...points)/50)*50,max=Math.ceil(Math.max(...points)/50)*50;
     const step=Math.max(50,Math.ceil((max-min)/150)*50),top=min+Math.ceil((max-min)/step)*step;
     const w=Math.max(260,$('spark').clientWidth),h=Math.max(105,$('spark').clientHeight);
@@ -68,10 +70,15 @@
       return '<div>'+label+'<b><bdi dir="ltr">'+sign+number(Math.abs(change),share?2:1)+(share?'':'٪')+'</bdi>'+(share?'<small> واحد درصد</small>':'')+'</b></div>';
     }).join('');
     $('costYear').textContent='سهم از هزینهٔ خالص در '+number(data.year);
+    const shares=DashkitCharts.select({goal:'share',values:expenses.slice(0,3).map(e=>e.share),unit:'٪'});
+    $('shares').dataset.chart=shares.type;
+    const footprint=data.provinces;
+    const count=Array.isArray(footprint)?footprint.length:Object.keys(footprint||{}).length;
+    if(count===31)$('shiftHighlight').innerHTML='<b>'+number(count)+'</b> استان · ۱۰ دهک هزینه';
     $('shares').replaceChildren(...expenses.slice(0,3).map(({label,share})=>{
       const row=document.createElement('div'),value=document.createElement('b'),bar=document.createElement('i');
       value.textContent=Number.isFinite(share)?number(share,1)+'٪':'—';
-      if(Number.isFinite(share))bar.style.setProperty('--share',share+'%');
+      if(shares.type!=='table'&&Number.isFinite(share))bar.style.setProperty('--share',share+'%');
       row.append(label,value,bar);return row;
     }));
     $('rate').innerHTML='<b>'+number(inflation.rate,1)+'٪</b> سالانهٔ '+number(inflation.year);

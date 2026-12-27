@@ -1,0 +1,20 @@
+[
+  {
+    "metric": "visits",
+    "region": "r",
+    "period": "1403-01",
+    "value": 12
+  },
+  {
+    "metric": "visits",
+    "region": "r",
+    "period": "1403-02",
+    "value": 19
+  },
+  {
+    "metric": "visits",
+    "region": "r",
+    "period": "1403-03",
+    "value": 17
+  }
+]

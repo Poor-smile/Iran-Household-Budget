@@ -56,7 +56,9 @@
     const labelInk=dark?'#c5dbdc':'#455b59';
     const values=series.flatMap(s=>s.points.map(p=>p.value).filter(Number.isFinite));
     const {years}=data;
-    const min=Math.min(...values,0), max=Math.max(...values,0);
+    const choice=globalThis.DashkitCharts?.select({periods:years,values,unit:data.unit,seriesCount:series.length,
+      goal:style==='bar'?'comparison':'trend',share:data.unit==='درصد'});
+    const [min,max]=choice?.domain||[Math.min(...values,0),Math.max(...values,0)];
     const raw=(max-min || 1)/5, power=10**Math.floor(Math.log10(raw));
     const step=[1,1.5,2,2.5,3,4,5,6,8,10].find(i=>i*power>=raw)*power;
     const low=Math.floor(min/step), high=Math.ceil((max||(!min?1:0))/step);
@@ -115,7 +117,7 @@
           const yy=y(p.value);
           const center=x(i)-block/2+size*(j+.5);
           c.fillStyle=ink;
-          c.fillRect(center-size*.445, Math.min(yy,y(0)), Math.max(.4,size*.89), Math.max(1,Math.abs(yy-y(0))));
+          c.fillRect(center-size*.445, Math.min(yy,y(0)), Math.max(.4,size*.89), Math.abs(yy-y(0)));
           if(direct){
             font(c,print?18:13,600);
             const v=p.value/unit;
@@ -171,7 +173,8 @@
     chart.setAttribute('role','img');
     chart.setAttribute('aria-label',data.title+'، '+window.trendSubtitle(data,style)+'، برای بررسی سال‌ها از جهت چپ و راست استفاده کنید. جدول کامل را با دکمهٔ جدول سالانه باز کنید.');
     chart.tabIndex=0;
-    const tip=el('div','position:absolute;top:24px;padding:10px 13px;background:#153b39f5;color:white;max-width:94%;font-size:12px;line-height:1.9;border-radius:10px;box-shadow:0 6px 20px #173a3224;pointer-events:none;z-index:3;max-height:85%;overflow:hidden');
+    chart.dataset.chartType=style==='bar'?(series.length>1?'bar-grouped':'bar-vertical'):style;
+    const tip=el('div','position:absolute;top:24px;padding:10px 13px;background:#153b39f5;color:white;max-width:94%;font-size:12px;line-height:1.9;border-radius:10px;box-shadow:0 6px 20px #173a3224;pointer-events:auto;z-index:3;max-height:85%;overflow:auto');
     tip.hidden=true;
     tip.setAttribute('aria-live','polite');
     box.append(chart,tip);
@@ -189,26 +192,38 @@
       tip.hidden=hover<0;
       if(hover<0) return;
       tip.replaceChildren(el('strong','display:block',year(data.years[hover])+' · '+data.unit));
-      for(const s of current.slice(0,8)){
+      for(const s of current){
         const p=s.points[hover];
         const r=el('div','display:flex;align-items:center;gap:7px;justify-content:space-between');
         const dot=el('i','flex:none;background:'+color(s.idx,isDark())+';border:1px solid white;width:9px;height:9px;border-radius:50%');
         r.append(dot,el('span','flex:1',s.label),el('bdi','white-space:nowrap',p.value==null?'— '+p.reason:number(p.value,data.unit)));
         tip.append(r);
       }
-      if(current.length>8) tip.append(el('div','', 'همهٔ سری‌ها در جدول سالانه'));
+      tip.append(el('small','display:block','مرکز آمار ایران · طرح هزینه و درآمد خانوار · '+data.subtitle));
       tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,x(hover)>w/2?x(hover)-tip.offsetWidth-12:x(hover)+12))+'px';
     }
     const show=i=>{ if(i!==hover){ hover=i; paint(); } };
-    chart.onpointermove=chart.onpointerdown=e=>{
+    let pinned=false;
+    const inspect=e=>{
       if(!x) return;
       const pos=e.clientX-chart.getBoundingClientRect().left;
       show(data.years.reduce((best,_,i)=>Math.abs(x(i)-pos)<Math.abs(x(best)-pos)?i:best,0));
     };
-    chart.onpointerleave=chart.onblur=()=>show(-1);
+    chart.onpointermove=e=>{if(!pinned)inspect(e)};
+    chart.onpointerdown=e=>{
+      const before=hover;
+      inspect(e);
+      if(pinned&&before===hover){pinned=false;show(-1)}
+      else pinned=true;
+    };
+    box.onpointerleave=()=>{if(!pinned&&document.activeElement!==chart)show(-1)};
+    chart.onblur=()=>{pinned=false;show(-1)};
+    tip.onpointerdown=e=>e.preventDefault();
     chart.onfocus=()=>show(hover<0?data.years.length-1:hover);
     chart.onkeydown=e=>{
-      if(e.key==='Escape') show(-1);
+      if(e.key==='Escape'){pinned=false;show(-1)}
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();pinned=!pinned;if(pinned&&hover<0)show(data.years.length-1)}
+      if(!tip.hidden&&['PageUp','PageDown'].includes(e.key)){e.preventDefault();tip.scrollTop+=tip.clientHeight*(e.key==='PageUp'?-1:1)}
       if(['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){
         e.preventDefault();
         show(Math.min(data.years.length-1,Math.max(0,e.key==='Home'?0:e.key==='End'?data.years.length-1:hover+(e.key==='ArrowRight'?1:-1))));

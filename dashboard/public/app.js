@@ -20,7 +20,7 @@ const money = v => finite(v) ? fmt(v / 1e7, 2) : '—';
 const ratio = (x,total) => finite(x) && total > 0 ? x / total * 100 : null;
 const delta = (x,y) => finite(x) && y > 0 ? (x-y) / y * 100 : null;
 const asc = (a,b) => a - b;
-const arrow = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>';
+const arrow = '<svg class="ms" aria-hidden="true" viewBox="0 0 24 24"><use href="/report-icons.svg?v=portal110#arrow_back"/></svg>';
 const all = 'all';
 let payload, years, paths, defaults, choices, state, customBase;
 const cols={province:'استان',net:'هزینهٔ خالص',income:'درآمد',gross:'هزینهٔ ناخالص',n:'نمونه',members:'نفر در هر خانوار',food:'سهم خوراک',housingShare:'سهم مسکن',energyShare:'سهم انرژی خانگی'};
@@ -47,7 +47,7 @@ function getRow(overrides={}) {
 
 function options(obj,key,group) {
   return `<div class="options" role="group" aria-label="${group}">${Object.entries(obj).map(([v,label]) =>
-    `<button data-${key}="${v}" aria-pressed="${state[key]===v}"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#${v==='expense'?'shopping_cart':'payments'}"/></svg>${label}</button>`).join('')}</div>`;
+    `<button data-${key}="${v}" aria-pressed="${state[key]===v}"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#${v==='expense'?'shopping_cart':'payments'}"/></svg>${label}</button>`).join('')}</div>`;
 }
 function change(value, prev) {
   const d=delta(value,prev);
@@ -110,9 +110,11 @@ function composition(row,prev,detail=false) {
     return {id,label,value,old,share:ratio(value,row[base])};
   }).sort((a,b)=>(b.value??-Infinity)-(a.value??-Infinity));
   const shown=detail?parts:parts.slice(0,6);
+  const policy=globalThis.DashkitCharts?.select({goal:detail&&prev?'comparison':'rank',
+    seriesCount:detail&&prev?2:1,values:shown.flatMap(p=>detail&&prev?[p.value,p.old]:[p.value]),unit:'میلیون تومان'});
   const scale=Math.max(1,...shown.map(p=>Math.max(Math.abs(p.value||0),detail?Math.abs(p.old||0):0)));
   const bar=(v,old=false)=>`<i class="${old?'prior':''} ${v<0?'negative':''}" style="width:${Math.abs(v||0)/scale*100}%"></i>`;
-  return `<section class="panel composition ${prev?'has-base':''} ${isIncome?'by-income':''} ${detail?'detailed':''}">
+  return `<section data-chart-type="${policy?.type||'ranked-bar'}" class="panel composition ${prev?'has-base':''} ${isIncome?'by-income':''} ${detail?'detailed':''}">
     <div class="head"><h3>${isIncome?'منابع درآمد':'ترکیب هزینهٔ خالص'}</h3>
       ${options(groups,'group','نوع ترکیب')}</div>
     <div class="description">${detail?'مقایسهٔ مبلغ سالانه، به میلیون تومان':'بزرگ‌ترین گروه‌ها، به میلیون تومان'}${isIncome?' • شامل درآمد غیرنقدی':''}</div>
@@ -153,7 +155,8 @@ function provincePanel() {
   });
   const ranked=data.slice().sort((a,b)=>(b.value??-Infinity)-(a.value??-Infinity));
   const values=data.map(x=>x.value).filter(finite);
-  const max=Math.max(...values),min=Math.min(...values);
+  const policy=globalThis.DashkitCharts?.select({goal:'map',values,geometry:paths?.length,share:shareView()});
+  const [min,max]=policy?.domain||[Math.min(...values),Math.max(...values)];
   const tone=value=>!finite(value)?'#d8dfdf':tones[Math.min(5,Math.floor((value-min)/((max-min)||1)*6))];
   const legend=values.length?`<div class="scale"><bdi>${metricText(min)}</bdi>
     <div>${tones.map(t=>`<i style="background:${t}"></i>`).join('')}</div>
@@ -215,8 +218,10 @@ function timeline() {
       return `<div class="lane ${cls} ${amount<0?'negative':''}"><span style="width:${Math.abs(amount||0)/high*100}%"></span>
         <bdi aria-label="${label} ${money(amount)}">${money(amount)}</bdi></div>`;
     }
+    const policy=globalThis.DashkitCharts?.select({goal:'comparison',seriesCount:2,
+      values:rows.flatMap(([,r])=>[r?.net,r?.income]),unit:units});
     const yearly=key==='year';
-    return `<section class="panel series">
+    return `<section class="panel series" data-chart-type="${policy?.type||'bar-grouped'}">
       <h3 id="${yearly?'annualYears':'annualDeciles'}" tabindex="-1">${yearly?'مقایسهٔ سال‌ها':'مقایسهٔ دهک‌های هزینهٔ خالص'}</h3>
       <p class="description">${units} ${priceText()}${yearly?(state.price?' با شاخص کل کشور':' همان سال'):' · سال '+yearText(state.year)}</p>
       <div class="series-tools">${yearly||state.decile!==all?
@@ -262,7 +267,7 @@ function table() {
     <span class="mobile-hint" data-info>برای دیدن ستون‌های دیگر، جدول را افقی جابه‌جا کنید.</span>
     <div class="scroll" tabindex="0" role="region" aria-label="جدول استان‌ها، قابل پیمایش"><table><thead><tr class="table-groups"><th scope="col">محدوده</th><th colspan="3" scope="colgroup">میلیون تومان در سال</th><th colspan="2" scope="colgroup">خانوار</th><th colspan="3" scope="colgroup">درصد از هزینهٔ خالص</th></tr><tr>${Object.entries(cols).map(([key,title])=>
       `<th aria-sort="${key===tableSort?(descending?'descending':'ascending'):'none'}"><button data-sort="${key}">${title}
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${key===tableSort?(descending?'M6 9l6 6 6-6':'M6 15l6-6 6 6'):'M7 9l5-5 5 5M7 15l5 5 5-5'}"/></svg></button></th>`).join('')}</tr></thead>
+      <svg class="ms" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#${key===tableSort?(descending?'expand_more':'expand_less'):'swap_vert'}"/></svg></button></th>`).join('')}</tr></thead>
     <tbody>${list.map(r=>`<tr>${Object.keys(cols).map(k=>
       `<td>${k==='province'?r[k]:k==='n'?fmt(r.n)+(r.n<30?' *':''):k==='members'?fmt(r.members,2):k.endsWith('Share')&&noDetail()?'فاقد تفکیک':k==='food'||k.endsWith('Share')?pct(r[k]):money(r[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <p class="description">* کمتر از ۳۰ خانوار در نمونه. مقادیر ناموجود با خط تیره مشخص شده‌اند.

@@ -49,7 +49,22 @@ def bundle_assets(public):
 REPORT_FILES = ("report_compare.py", "report_cpi.json", "report_economy.py", "report_engine.py",
                 "report_inputs.py", "report_jobs.py", "report_micro.py", "report_queue.py",
                 "report_service.py", "render_job.cjs", "print_report.py", "report.typ")
-RENDER_ASSETS = ("report-book.js","report-pages.js","report-extra.js","reports.css","report-extra.css")
+RENDER_ASSETS = ("chart-policy.js","report-book.js","report-pages.js","report-extra.js","reports.css","report-extra.css")
+
+
+def copy_runtime(root):
+    """Ship the audited production profile only, never demo projects or fonts."""
+    from scripts.build_portal import BOOT, PUBLIC, TARGET, compile_portal
+    if compile_portal(PUBLIC / "portal.json", BOOT) != TARGET.read_text("utf8"):
+        raise ValueError("Rebuild appearance.js with scripts/build_portal.py")
+    if (PUBLIC / "chart-policy.js").read_bytes() != (ROOT / "framework/charts/chart-policy.js").read_bytes():
+        raise ValueError("Chart policy differs from print worker")
+    target = root / "framework" / "dashkit"
+    target.mkdir(parents=True, exist_ok=True)
+    for name in ("__init__.py", "catalogue.py", "portal.py", "queue.py"):
+        shutil.copyfile(ROOT / "framework/dashkit" / name, target / name)
+    shutil.copyfile(b.ROOT / "core_bridge.py", root / "dashboard/core_bridge.py")
+    shutil.copyfile(b.PUBLIC / "portal.json", root / "dashboard/public/portal.json")
 
 
 def create():
@@ -71,6 +86,7 @@ def create():
             if filename == "/home-data.json":
                 continue
             shutil.copyfile(b.PUBLIC / filename[1:], public / filename[1:])
+        copy_runtime(root)
         bundle_assets(public)
         for name in REPORT_FILES:
             shutil.copyfile(b.ROOT / name, app / name)
@@ -79,7 +95,8 @@ def create():
         for name in ("backend.py", "server.py", "components.py", "trends.py", "residential.py", "combined.py", "cross_search.py"):
             shutil.copyfile(b.ROOT / name, app / name)
         shutil.copyfile(wheel, app / WHEEL)
-        shutil.copyfile(ROOT / "LICENCE", root / "LICENCE")
+        licence = "LICENCE" if (ROOT / "LICENCE").exists() else "LICENSE"
+        shutil.copyfile(ROOT / licence, root / licence)
         for name, expected in [
             ("items", {"items", "item_years", "catalog"}),
             ("earnings", {"earnings"}),

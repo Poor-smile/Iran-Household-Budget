@@ -1,5 +1,19 @@
 # تاریخچهٔ تغییرات · Changelog
 
+## [1.1.0](https://github.com/Poor-smile/Iran-Household-Budget/releases/tag/v1.1.0) · 2026-12-27
+
+### هفت صفحه و گزارش‌های بودجه روی داش‌کیت
+
+- از خانه به همهٔ بخش‌ها دسترسی دارید. در پنل فیلترها ابتدا دو سطح پرکاربرد دیده می‌شود. برای توضیحات هر صفحه، دکمهٔ اطلاعات را بزنید.
+- تور سه‌مرحله‌ای تصویرهای جداگانه برای روز و شب دارد. معرفی، تاریخچهٔ تغییرات و آیکون‌های Google Material Symbols در چارچوب مشترک قرار گرفتند.
+- فهرست گزارش‌ها ۱۴۵ عنوان دارد. ۱۳۸ عنوان قابل تولیدند. برای هفت عنوان دیگر، دلیل کمبود داده نمایش داده می‌شود.
+- مقیاس سهم‌های هم‌مخرج در گزارش‌های چاپی یکسان شد. عنوان گزارش‌های بلند در مشخصات فایل PDF هم ثبت می‌شود.
+- دو نمونهٔ ساختگی برای [ساخت داشبورد تازه](framework/README.md) همراه پروژه‌اند.
+
+### English
+
+All seven budget views and the 145-entry catalogue now use Dashkit. 138 reports can be generated. Seven remain unavailable pending additional data. This version adds light and dark tour illustrations, shared navigation and filter controls, consistent share scales in print, PDF title metadata and two synthetic starter projects.
+
 ## [1.0.3](https://github.com/Poor-smile/Iran-Household-Budget/releases/tag/v1.0.3) · 2026-12-19
 
 ### فیلترهای قابل ویرایش در کنار نتیجه

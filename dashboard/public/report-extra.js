@@ -104,11 +104,21 @@ function path(years,series,peer){
  return '<figure>'+sm(x(series.label)+' • '+x(series.unit)) +s+'</svg></figure>';
 }
 // Each mark is accompanied by its value. Positive and negative bars extend in opposite directions.
+// Distinguish percentages of a common base from growth and percentage points.
+function shareRow(row){
+ return row.unit==='درصد'&&/سهم|خانوارهای دارای|برخوردار|دسترسی|نرخ پوشش/.test(row.label)
+   && !/تغییر|رشد|اختلاف|فاصله/.test(row.label);
+}
+function barBounds(values,share=false){
+ const decision=globalThis.DashkitCharts?.select({values,goal:share?'share':'comparison'});
+ if(decision?.domain)return {lo:decision.domain[0],hi:decision.domain[1],rtl:true};
+ return {lo:Math.min(0,...values),hi:Math.max(0,...values)};
+}
 function bar(v,bounds){
  if(!valid(v))return '';
  const {lo,hi}=bounds,scale=100/(hi-lo||1);
- const zero=-lo*scale;
- const left=(Math.min(0,v)-lo)*scale;
+ const zero=bounds.rtl?100:-lo*scale;
+ const left=bounds.rtl?Math.max(0,100-v*scale):(Math.min(0,v)-lo)*scale;
  return '<span class="re-range" aria-hidden="true"><i style="left:'+zero+'%"></i><em style="left:'+left+'%;width:'+Math.abs(v)*scale+'%;background:'+(v<0?'#994325':'#00645e')+'"></em></span>';
 }
 function featureChart(years,row,rows,peer){
@@ -117,8 +127,8 @@ function featureChart(years,row,rows,peer){
  const idx=pts.at(-1).i;
  const same=rows.filter(q=>q.unit===u&&q.period===row.period&&valid(q.vs[idx]));
  const limit=same.some(r=>r.label.length>32)?6:8;
- const set=same.slice(0,limit),vs=set.map(r=>r.vs[idx]);
- const bounds={lo:Math.min(0,...vs),hi:Math.max(0,...vs)};
+ const set=same.slice(0,limit);
+ const bounds=barBounds(same.map(r=>r.vs[idx]),same.every(shareRow));
  return '<figure>'+sm((row.period?time(years):yr(years[idx]))+' • '+x(u)+(same.length>limit?' • '+yr(limit)+' ردیف نخست از '+yr(same.length)+' ردیف هم‌واحد':''))
  +set.map(r=>'<div class="re-pair"><span>'+x(r.label)+'</span>'+bar(r.vs[idx],bounds)+num(r.vs[idx],u)+'</div>').join('')+'</figure>';
 }
@@ -260,7 +270,7 @@ function rankChange(list,detail){
 }
 function rankChart(list,detail){
  const last=list.filter(d=>valid(d.total)).at(-1);
- const scale={lo:0,hi:Math.max(...last.entries.map(e=>e.share))||1};
+ const scale=barBounds(last.entries.map(e=>e.share),true);
  const bars=last.entries.map(e=>'<div class="re-pair"><span>'+x(e.label)+'</span>'+
    bar(e.share,scale)+'<bdi dir="ltr">'+number(e.share)+'٪</bdi></div>').join('');
  return '<h3>سهم هر '+(detail?'قلم':'گروه')+' از کل هزینهٔ خالص در سال '+yr(last.year)+'</h3>'+
@@ -358,6 +368,11 @@ function render(r,data,opt){
   const b=bounds.get(unit)||{lo:0,hi:0};
   for(const v of vs)if(valid(v)){b.lo=Math.min(b.lo,v);b.hi=Math.max(b.hi,v)}
   bounds.set(unit,b);
+ }
+ for(const [unit,b] of bounds){
+  if(unit==='درصد'&&rows.filter(r=>r.unit===unit).every(shareRow)){
+   bounds.set(unit,barBounds([b.lo,b.hi],true));
+  }
  }
  const digits=Math.max(...rows.map(q=>Math.max(1,...q.pts.map(({v})=>number(v,q.unit).length))));
  const cols=years.map((_,i)=>i).filter(i=>rows.some(q=>valid(q.vs[i])));

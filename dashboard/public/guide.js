@@ -2,118 +2,11 @@
   'use strict';
   const $=id=>document.getElementById(id);
   const el=(tag,html='')=>{const node=document.createElement(tag);node.innerHTML=html;return node};
-  const symbol=id=>'<svg aria-hidden="true" viewBox="0 0 24 24"><use href="/report-icons.svg?v=sidebar1#'+id+'"/></svg>';
+  const symbol=id=>'<svg aria-hidden="true" viewBox="0 0 24 24"><use href="/report-icons.svg?v=portal110#'+id+'"/></svg>';
   const toolbar=document.querySelector('.dashboard-tools,#mast .bar');
   if(!toolbar)return;
-  for(const toggle of document.querySelectorAll('.desk-tune')){
-    const panel=$(toggle.getAttribute('aria-controls'));
-    const mobile=matchMedia('(max-width:870px)');
-    function show(open,animate=true){
-      panel.classList.toggle('open',open);
-      toggle.setAttribute('aria-expanded',String(open));
-      panel.classList.toggle('closed',!open&&!mobile.matches);
-      if(animate)window.revealPanel(open?panel:panel.parentElement.querySelector('.desk-main'));
-    }
-    show(!mobile.matches,false);
-    toggle.onclick=()=>show(!panel.classList.contains('open'));
-    const close=()=>{show(false);toggle.focus({preventScroll:true})};
-    panel.querySelector('.desk-done').onclick=close;
-    panel.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-    mobile.addEventListener('change',()=>show(!mobile.matches));
-    toggle.closest('.desk-head').addEventListener('click',event=>{
-      if(mobile.matches&&event.target.closest('a,button')!==toggle&&panel.classList.contains('open'))show(false);
-    });
-  }
-  // Bind once per page. Reopening from a chip must follow the same path as the title button.
-  let recap;
-  window.filterRecap=(selector,groups)=>{
-    const toggle=document.querySelector(selector), rail=document.querySelector('.filter-recap');
-    if(!toggle||!rail)return;
-    const entries=groups.filter(g=>g&&g.label);
-    // Changed groups stay visible at the start of the scrollable mobile strip.
-    if(matchMedia('(max-width:870px)').matches)entries.sort((a,b)=>Number(!!b.active)-Number(!!a.active));
-    if(!recap || recap.toggle!==toggle || recap.rail!==rail){
-      recap?.observer.disconnect();
-      const sync=()=>{
-        const open=toggle.getAttribute('aria-expanded')!=='false';
-        rail.hidden=open||!rail.childElementCount;
-        if(!open)recap.target=null;
-      };
-      const observer=new MutationObserver(sync);
-      observer.observe(toggle,{attributes:true,attributeFilter:['aria-expanded']});
-      recap={toggle,rail,observer,sync};
-      const id=toggle.getAttribute('aria-controls');
-      // When a response replaces a segmented control, recover the original focus
-      // only if the user hasn't moved to a different control.
-      document.addEventListener('focusin',event=>{
-        if(recap.target&&!event.target.matches(recap.target))recap.target=null;
-      });
-      document.addEventListener('keydown',event=>{
-        if(event.key!=='Escape'||event.defaultPrevented||event.target!==document.body||!toggle.getClientRects().length)return;
-        if(toggle.getAttribute('aria-expanded')==='true'&&!document.querySelector('dialog[open]')){
-          toggle.click(); toggle.focus({preventScroll:true});
-        }
-      });
-      const panel=id&&$(id);
-      // A focused summary must not be stranded when its target is hidden.
-      rail.addEventListener('keydown',e=>{if(e.key==='Escape')toggle.focus({preventScroll:true})});
-      panel?.addEventListener('keydown',e=>{
-        if(e.key!=='Escape'||e.defaultPrevented||document.querySelector('dialog[open]'))return;
-        if(toggle.getAttribute('aria-expanded')==='true'){
-          e.stopPropagation();
-          toggle.click();toggle.focus({preventScroll:true});
-        }
-      });
-    }
-    const count=entries.filter(g=>g.active).length;
-    const digits=count.toLocaleString('fa-IR');
-    if(count)toggle.dataset.filterCount=digits;else delete toggle.dataset.filterCount;
-    let hint=$('filterCountHint');
-    if(!hint){
-      hint=el('span');hint.id='filterCountHint';hint.hidden=true;document.body.append(hint);
-      const old=toggle.getAttribute('aria-describedby');
-      toggle.setAttribute('aria-describedby',[old,hint.id].filter(Boolean).join(' '));
-    }
-    hint.textContent=count?digits+' گروه تغییر کرده است.':'دامنهٔ پیش‌فرض';
-    rail.setAttribute('role','group');rail.setAttribute('aria-label','خلاصه و ویرایش فیلترها');
-    const before=rail.scrollLeft;
-    const focused=rail.contains(document.activeElement)?document.activeElement.getAttribute('aria-label'):null;
-    const fragment=document.createDocumentFragment();
-    for(const g of entries){
-      const chip=el('span');chip.className='filter-chip';chip.classList.toggle('changed',!!g.active);
-      const edit=el('button');
-      edit.type='button';edit.textContent=g.label;edit.title='ویرایش '+g.label;
-      edit.setAttribute('aria-label',edit.title);
-      edit.onclick=()=>{
-        if(toggle.getAttribute('aria-expanded')==='false')toggle.click();
-        queueMicrotask(()=>{
-          if(typeof g.target==='function'){g.target();return}
-          const node=g.target&&document.querySelector(g.target);
-          if(!node){toggle.focus({preventScroll:true});return}
-          for(let a=node.parentElement;a;a=a.parentElement)if(a.tagName==='DETAILS')a.open=true;
-          const control=node.matches('button,input,select,[tabindex]')?node:node.querySelector('button:not(:disabled),input:not(:disabled),select:not(:disabled)')||node;
-          control.scrollIntoView({block:'nearest',inline:'nearest'});
-          recap.target=typeof g.target==='string'&&node===control?g.target:null;
-          control.focus({preventScroll:true});
-          if(!control.matches(':focus')&&document.activeElement===document.body)toggle.focus({preventScroll:true});
-        });
-      };
-      chip.append(edit);
-      if(g.active&&typeof g.clear==='function'){
-        const clear=el('button','×');clear.type='button';
-        clear.setAttribute('aria-label','برداشتن شرط '+g.label);
-        clear.onclick=()=>{g.clear();toggle.focus({preventScroll:true})};
-        chip.append(clear);
-      }
-      fragment.append(chip);
-    }
-    rail.replaceChildren(fragment);rail.scrollLeft=before;
-    if(focused)([...rail.querySelectorAll('button')].find(b=>b.getAttribute('aria-label')===focused)||toggle).focus({preventScroll:true});
-    recap.sync();
-    if(recap.target&&document.activeElement===document.body&&toggle.getAttribute('aria-expanded')==='true'){
-      document.querySelector(recap.target)?.focus({preventScroll:true});
-    }
-  };
+  globalThis.DashkitPortal.connectFilters();
+  for(const summary of document.querySelectorAll('details.filter-more>summary'))summary.insertAdjacentHTML('beforeend',symbol('expand_more'));
   const trigger=el('button',symbol('info'));
   trigger.id='pageInfo';
   trigger.type='button';
@@ -133,10 +26,13 @@
   const dismiss='<button type="button" aria-label="بستن" data-dismiss>'+symbol('close')+'</button>';
   // This is the dashboard version, independent of the upstream Python package.
   const identity=$('appIdentity');
-  const version='1.0.3';
+  const version=globalThis.DashkitPortal.config.version;
   const displayVersion=version.replace(/\d/g,n=>'۰۱۲۳۴۵۶۷۸۹'[n]);
   const milestones=[
-    ['tune','نسخهٔ '+displayVersion+' · دسترسی به فیلترها','پس از بستن فیلترها، انتخاب‌ها کنار نتیجه می‌مانند. روی هر مورد بزنید تا همان گزینه را تغییر دهید.'],
+    ['dashboard','نسخهٔ '+displayVersion+' · دسترسی یکپارچه','خلاصهٔ هر بخش را در خانه ببینید. از صفحهٔ معرفی می‌توانید پیوند معرفی، سازندگان و تاریخچه را به اشتراک بگذارید.'],
+    ['tune','فیلترهای دو سطح نخست','انتخاب‌های اصلی کنار نتیجه‌اند. با بازکردن «بیشتر»، گزینه‌های تکمیلی را می‌بینید.'],
+    ['show_chart','نمایش داده‌ها','شیوهٔ نمایش با تعداد دوره‌ها و نوع شاخص هماهنگ شده است. انتخاب دستی شما در اولویت است.'],
+    ['tune','نسخهٔ ۱.۰.۳ · دسترسی به فیلترها','پس از بستن فیلترها، انتخاب‌ها کنار نتیجه می‌مانند. روی هر مورد بزنید تا همان گزینه را تغییر دهید.'],
     ['show_chart','کاوش و مقایسه','زمان و محدوده را در پنل کاوش انتخاب کنید. در تورم، سال را از بالای جدول ماهانه تغییر دهید.'],
     ['description','پیداکردن گزارش','در دستهٔ انتخابی جست‌وجو کنید یا با یک دکمه جست‌وجو را به همهٔ دسته‌ها گسترش دهید.'],
     ['analytics','نسخهٔ ۱.۰.۲ · اولویت با نتیجه','در تحلیل ترکیبی، خلاصهٔ تغییرات را یکجا ببینید و برای مرور روند هر شاخص، آن را انتخاب کنید. اگر وزن اقلام قابل مقایسه نباشد، علت کنار شاخص می‌آید.'],
@@ -163,9 +59,9 @@
       ${dismiss}
     </div>
     <div role="tablist" aria-label="دربارهٔ نرم‌افزار">
-      <button role="tab" id="appIntro" aria-controls="appSummary" autofocus title="معرفی" aria-label="معرفی"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#info"/></svg><span>معرفی</span></button>
-      <button role="tab" id="appPeople" aria-controls="appCredits" title="سازندگان و منابع" aria-label="سازندگان و منابع"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#groups"/></svg><span>سازندگان و منابع</span></button>
-      <button role="tab" id="appLog" aria-controls="appChanges" title="تغییرات" aria-label="تغییرات"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#event_repeat"/></svg><span>تغییرات</span></button>
+      <button role="tab" id="appIntro" aria-controls="appSummary" autofocus title="معرفی" aria-label="معرفی"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#info"/></svg><span>معرفی</span></button>
+      <button role="tab" id="appPeople" aria-controls="appCredits" title="سازندگان و منابع" aria-label="سازندگان و منابع"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#groups"/></svg><span>سازندگان و منابع</span></button>
+      <button role="tab" id="appLog" aria-controls="appChanges" title="تغییرات" aria-label="تغییرات"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#event_repeat"/></svg><span>تغییرات</span></button>
     </div>
     <div id="appSummary" role="tabpanel" aria-labelledby="appIntro" tabindex="0">
       <div class="app-intro">
@@ -179,7 +75,7 @@
     </div>
     <div id="appCredits" role="tabpanel" aria-labelledby="appPeople" tabindex="0" hidden>
       <h3>سازندگان نرم‌افزار</h3>
-      <div class="app-names"><strong>علی آخوندی</strong><a href="https://poorsmile.ir/" target="_blank" rel="noopener noreferrer">حسین پوراسمعیل <bdi dir="ltr">poorsmile.ir ↗</bdi></a></div>
+      <div class="app-names"><strong>علی آخوندی</strong><a href="https://poorsmile.ir/" target="_blank" rel="noopener noreferrer">حسین پوراسمعیل <bdi dir="ltr">poorsmile.ir ${symbol('open_in_new')}</bdi></a></div>
       <div class="app-sources">
         <div><h3>منبع داده‌ها</h3>
         <p>آمار درآمد و هزینه از طرح هزینه و درآمد خانوار <a href="https://amar.org.ir/statistical-information/statid/58341" target="_blank" rel="noopener noreferrer">مرکز آمار ایران</a> است. برای تعدیل مبالغ از شاخص قیمت مصرف‌کنندهٔ همین مرکز استفاده می‌کنیم.</p></div>
@@ -193,7 +89,20 @@
     </div>`);
   about.setAttribute('closedby','any');
   const tabs=[...about.querySelectorAll('[role=tab]')];
+  const routes=['intro','credits','changelog'];
+  const aboutPath=()=>new URLSearchParams(location.search).get('about');
+  const dedicated=document.body.dataset.page==='landing'&&routes.includes(aboutPath());
+  const share=el('a',symbol('link'));
+  share.id='aboutLink';
+  share.title='پیوند مستقیم به این بخش';
+  share.setAttribute('aria-label',share.title);
+  about.querySelector('.app-top [data-dismiss]').before(share);
   function selectAppTab(tab){
+    share.href='/?about='+routes[tabs.indexOf(tab)];
+    if(dedicated&&about.open){
+      history.replaceState(null,'',share.href);
+      document.title=tab.title+' | '+globalThis.DashkitPortal.config.title;
+    }
     for(const button of tabs){
       const on=tab===button;
       button.tabIndex=on?0:-1;
@@ -220,16 +129,19 @@
     selectAppTab(tabs[0]);
     about.showModal();
   };
-  about.addEventListener('close',()=>identity.focus({preventScroll:true}));
+  about.addEventListener('close',()=>{
+    if(dedicated&&aboutPath()){
+      history.replaceState(null,'','/');
+      document.title='خانه | '+globalThis.DashkitPortal.config.title;
+    }
+    identity.focus({preventScroll:true});
+  });
   const guide=dialog('pageGuide','guideTitle','<div class="guide-head"><h2 id="guideTitle">اطلاعات صفحه</h2>'+dismiss+'</div>'+
-    '<button id="replayTour">'+symbol('auto_stories')+'معرفی سه‌مرحله‌ای سامانه</button><div id="guideBody"></div>');
-  const intro=[
-    ['بودجهٔ خانوار را از نزدیک ببینید','خانوارهای ایران چقدر درآمد دارند و برای چه چیزهایی هزینه می‌کنند؟ سال، استان و دهک هزینه را انتخاب کنید و روندها را در شهر و روستا مقایسه کنید.'],
-    ['هزینهٔ بیشتر یعنی مقدار بیشتر؟','ممکن است خانوار برای گوشت بیشتر هزینه کند و گوشت کمتری به دست بیاورد. در تحلیل ترکیبی، درآمد و هزینهٔ خالص خانوار را کنار سهم گوشت از هزینه، مقدار گوشت، مبلغ آن و ارزش هر کیلوگرم ببینید.'],
-    ['گزارش مدیریتی بسازید','از میان بیش از صد عنوان، گزارشی دربارهٔ هزینهٔ مسکن، تفاوت استان‌ها یا تغییر سبد خانوار انتخاب کنید. دوره و گروه مورد نظر را مشخص کنید و فایل PDF را همراه با جدول و نمودار از «دانلودهای من» بگیرید.']
-  ];
-  const key='hbsir.welcome.v1';
-  const illustration=n=>'/tour-'+n+(document.documentElement.dataset.theme==='dark'?'-dark':'')+'.webp';
+    '<nav class="guide-links" aria-label="معرفی سامانه"><button id="replayTour">'+symbol('auto_stories')+'معرفی سه‌مرحله‌ای سامانه</button>'+
+    '<a href="/?about=intro">'+symbol('info')+'معرفی</a><a href="/?about=changelog">'+symbol('event_repeat')+'تاریخچهٔ نسخه‌ها</a></nav><div id="guideBody"></div>');
+  const intro=globalThis.DashkitPortal.config.tour;
+  const key=globalThis.DashkitPortal.storage('welcome.v1');
+  const illustration=n=>'/tour-'+n+(document.documentElement.dataset.theme==='dark'?'-dark':'')+'.webp?v=madar110';
   function refreshArt(){
     for(const image of document.querySelectorAll('img[data-illustration]'))image.src=illustration(image.dataset.illustration);
   }
@@ -331,5 +243,12 @@
   }
   let first=true;
   try{first=localStorage.getItem(key)!=='1'}catch{}
-  if(first&&location.hash!=='#definitions'&&!document.querySelector('dialog[open]'))tour();
+  if(dedicated){
+    about.classList.add('app-page');
+    const pageTab=tabs[routes.indexOf(aboutPath())];
+    selectAppTab(pageTab);about.showModal();
+    pageTab.focus({preventScroll:true});
+    document.title=pageTab.title+' | '+globalThis.DashkitPortal.config.title;
+  }
+  if(first&&!dedicated&&location.hash!=='#definitions'&&!document.querySelector('dialog[open]'))tour();
 })();

@@ -238,7 +238,7 @@ window.CategoryPicker = ({catalog,byId,search,normalize,metadata,esc,count,optio
     });
     const choices=[...selected].map(id=>{
       const title=esc(byId.get(id).label);
-      return '<button class="cat-remove" data-remove="'+esc(id)+'" aria-label="حذف '+title+'"><span>'+title+'</span><b aria-hidden="true">×</b></button>';
+      return '<button class="cat-remove" data-remove="'+esc(id)+'" aria-label="حذف '+title+'"><span>'+title+'</span><svg class="ms ms-remove" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#close"/></svg></button>';
     });
     $('catPicked').innerHTML=choices.join('') || '<p class="cat-empty">از فهرست، یک یا چند مورد را انتخاب کنید.</p>';
     preview.innerHTML=choices.length ? '<span>انتخاب فعلی</span>'+choices.slice(0,2).join('')+

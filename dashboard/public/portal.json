@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "id": "budget",
+  "title": "بودجهٔ خانوار ایران",
+  "version": "1.1.0",
+  "namespace": "hbsir",
+  "icons": "/report-icons.svg?v=portal110",
+  "pages": [
+    {
+      "id": "home",
+      "title": "خانه",
+      "route": "/",
+      "icon": "home",
+      "key": "landing"
+    },
+    {
+      "id": "trends",
+      "title": "کاوش روندها",
+      "route": "/trends.html",
+      "icon": "show_chart",
+      "linkClass": "explore"
+    },
+    {
+      "id": "combined",
+      "title": "تحلیل ترکیبی",
+      "route": "/combined.html",
+      "icon": "analytics"
+    },
+    {
+      "id": "shifts",
+      "title": "تغییر سبد",
+      "route": "/shifts.html",
+      "icon": "compare_arrows"
+    },
+    {
+      "id": "index",
+      "title": "بودجه به تفکیک",
+      "route": "/overview",
+      "icon": "dashboard",
+      "key": "home",
+      "linkId": "overview",
+      "tabs": {
+        "home": "جمع‌بندی",
+        "mix": "هزینه و درآمد",
+        "geo": "استان‌ها",
+        "trend": "سال و دهک",
+        "table": "جدول"
+      }
+    },
+    {
+      "id": "inflation",
+      "title": "تورم",
+      "route": "/inflation.html",
+      "icon": "trending_up",
+      "group": "secondary"
+    },
+    {
+      "id": "reports",
+      "title": "گزارش‌ساز",
+      "route": "/reports.html",
+      "icon": "description",
+      "group": "action",
+      "action": "ساخت گزارش"
+    }
+  ],
+  "tour": [
+    [
+      "بودجهٔ خانوار را از نزدیک ببینید",
+      "خانوارهای ایران چقدر درآمد دارند و برای چه چیزهایی هزینه می‌کنند؟ در خانه، خلاصهٔ هر بخش را ببینید. برای بررسی دقیق‌تر، سال، استان و دهک هزینه را انتخاب کنید و شهر و روستا را مقایسه کنید."
+    ],
+    [
+      "هزینهٔ بیشتر یعنی مقدار بیشتر؟",
+      "ممکن است خانوار پول بیشتری برای گوشت بپردازد و گوشت کمتری بخرد. در تحلیل ترکیبی، درآمد و هزینهٔ خالص خانوار را کنار سهم گوشت از هزینه، مقدار، مبلغ و ارزش هر کیلوگرم ببینید."
+    ],
+    [
+      "گزارش مدیریتی بسازید",
+      "دربارهٔ هزینهٔ مسکن، تفاوت استان‌ها یا تغییر سبد خانوار چه می‌خواهید بدانید؟ از میان بیش از صد گزارش انتخاب کنید، دوره و گروه مورد نظر را مشخص کنید و فایل PDF را با جدول و نمودار از «دانلودهای من» بگیرید."
+    ]
+  ],
+  "tiers": {
+    "home": [
+      [
+        ".area-switch"
+      ]
+    ],
+    "index": [
+      [
+        "#budgetYears",
+        "#budgetPlace"
+      ],
+      [
+        "#areas",
+        "#decileField",
+        "#moneyField"
+      ],
+      [
+        "#budgetMore"
+      ]
+    ],
+    "trends": [
+      [
+        "#what",
+        "#years"
+      ],
+      [
+        "#who",
+        "#basis",
+        "#priceMode"
+      ],
+      [
+        "#trendMore",
+        "#playbackOptions"
+      ]
+    ],
+    "combined": [
+      [
+        "#modes",
+        "#caItems",
+        "#from",
+        "#to"
+      ],
+      [
+        "#provincesBtn",
+        "#decilesBtn",
+        "#areas",
+        "#basis",
+        "#prices",
+        "#patterns"
+      ],
+      [
+        "#analysisMore"
+      ]
+    ],
+    "shifts": [
+      [
+        "#pickA",
+        "#pickB",
+        "#metrics",
+        "#from",
+        "#to"
+      ],
+      [
+        "#provincesBtn",
+        "#decilesBtn",
+        "#areas",
+        "#basis",
+        "#prices",
+        "#gridFilters",
+        "#shAnnual",
+        "#shFind"
+      ],
+      [
+        "#analysisMore"
+      ]
+    ],
+    "inflation": [
+      [
+        "#annualTab",
+        "#monthlyTab"
+      ],
+      [
+        "#detail select"
+      ]
+    ],
+    "reports": [
+      [
+        "#find",
+        "#titleQuery",
+        "#families"
+      ],
+      [
+        "#available",
+        "#fields"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const host=process.env.DASHKIT_URL||'http://127.0.0.1:8777';
+assert.match(host,/^http:\/\/127\.0\.0\.1:\d+$/);
+(async()=>{
+ const b=await chromium.launch({channel:'chrome'});
+ try{
+  const c=await b.newContext({colorScheme:'light'}),p=await c.newPage();
+  const url=host+'/p/power/?page=explore';
+  const ready=()=>p.waitForSelector('#result[data-state=ready]');
+  await p.goto(url+'&metric=generation_net&start=1404&end=1404');await ready();
+  assert((await p.locator('#result').innerText()).includes('خارج از پوشش'));
+  assert.equal(new URL(p.url()).searchParams.get('end'),'1403');
+  await p.goto(url+'&metric=peak&unit=GW&start=1403&end=1404');await ready();
+  await p.selectOption('#metric','generation_net');await ready();
+  assert.equal(await p.inputValue('#start'),'1403');
+  assert.equal(await p.inputValue('#end'),'1403');
+  await p.goBack();await ready();assert.equal(await p.inputValue('#unit'),'GW');
+  await p.click('#report');
+  await p.click('#selection [data-chip=start]');
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'r-start');
+  await p.selectOption('#r-start','1399');await p.click('#close');
+  assert.equal(await p.inputValue('#start'),'1403');
+  await p.click('#reset');await ready();assert.equal(await p.inputValue('#start'),'1396');
+  await p.selectOption('#theme','dark');
+  const second=await c.newPage();
+  await second.goto(host+'/p/budget/?page=explore');
+  await second.waitForSelector('#result[data-state=ready]');
+  assert.equal(await second.inputValue('#theme'),'system');
+  await second.click('#regions');await second.click('#all');await second.click('#apply');
+  await second.waitForSelector('#result[data-state=ready]');
+  await second.click('[data-view=map]');await second.waitForSelector('#visual svg');
+  assert.equal(await second.locator('svg.map path[data-id]').count(),31);
+  assert((await second.locator('#result').innerText()).includes('۲٬۳۷۵٬۴۶۶٬۳۰۴'));
+  await second.close();
+  await p.goto(host+'/p/power/');await p.waitForSelector('.card canvas');
+  const downloads=[];
+  p.on('download',d=>downloads.push(d.suggestedFilename()));
+  const widths=await p.evaluate(async()=>{
+    const {Plot}=await import('./static/plot.js');
+    const config=await (await fetch('api/config')).json();
+    const make=async(metric,width)=>{
+      const r=await (await fetch('api/query?metric='+metric)).json();
+      const cv=document.createElement('canvas');
+      document.body.append(cv);cv.style.cssText='width:'+width+'px;height:180px';
+      return new Plot(cv,config,r,true);
+    };
+    const a=await make('peak',280),b=await make('sales',450);
+    const frame=()=>new Promise(res=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(res))));
+    await frame();const sizes=()=>[a.canvas.width,b.canvas.width];const w=[sizes()];
+    a.canvas.style.width='220px';await frame();w.push(sizes());
+    a.png();b.png();a.dispose();a.canvas.style.width='150px';b.canvas.style.width='420px';
+    await frame();w.push(sizes());b.dispose();return w;
+  });
+  assert(widths[1][0]<widths[0][0]&&widths[1][1]===widths[0][1]);
+  assert(widths[2][0]===widths[1][0]&&widths[2][1]<widths[1][1]);
+  for(let i=0;i<30&&downloads.length<2;i++)await p.waitForTimeout(100);
+  assert.deepEqual(downloads.sort(),['power-peak.png','power-sales.png']);
+  console.log(JSON.stringify({widths,downloads,invalidLink:'corrected',provinceCount:31,sharedScope:'isolated'}));
+ }finally{await b.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

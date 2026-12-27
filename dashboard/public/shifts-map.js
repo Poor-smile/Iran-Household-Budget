@@ -167,7 +167,7 @@ window.ShiftsMap=(()=>{
     host.dir='rtl';
     host.className='sm-map';
     host.innerHTML='<div class="sm-heading"><h2>'+esc(d.title)+'</h2>'+
-      '<button class="sm-png" type="button" aria-label="دریافت تصویر نقشه PNG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PNG</button></div>'+
+      '<button class="sm-png" type="button" aria-label="دریافت تصویر نقشه PNG"><svg class="ms" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#download"/></svg>PNG</button></div>'+
       '<p class="sm-meta">'+esc(d.scope)+' · '+esc(d.explanation)+'</p><p data-info>برای دیدن تغییر هر دو سبد، استان را انتخاب کنید.</p>'+
       '<div class="sm-legend">'+
       '<div class="sm-caption"><b>'+esc(d.scaleUnit)+'</b>'+esc(d.range)+'</div>'+

@@ -1,0 +1,16 @@
+[build-system]
+requires = ["hatchling>=1.26,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "iran-dashkit"
+version = "1.1.0"
+description = "Local Persian aggregate dashboards"
+requires-python = ">=3.11"
+dependencies = ["typst==0.15.2","tzdata>=2024.1"]
+license = "MIT"
+[project.scripts]
+dashkit = "dashkit.__main__:main"
+[tool.hatch.build.targets.wheel]
+packages = ["dashkit"]
+exclude = ["**/__pycache__/**"]

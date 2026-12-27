@@ -8,15 +8,18 @@ import sqlite3
 import re
 import secrets
 from http.cookies import SimpleCookie
-from collections import OrderedDict
-from concurrent.futures import Future
 from contextlib import closing
 from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from itertools import product
 from pathlib import Path
-from threading import Lock
 from urllib.parse import parse_qsl, unquote, urlsplit
+
+if __package__:
+    from . import core_bridge
+else:
+    import core_bridge
+from dashkit.portal import Portal, ResultCache
 
 if __package__:
     from . import residential, trends
@@ -86,15 +89,17 @@ TREND_PARAMS = {
 }
 
 
-def page_path(path, query):
-    """Keep the original root permalinks working in both HTTP servers."""
-    if path == "/overview" or (path == "/" and overview_bookmark(query)):
-        return "/index.html"
-    if path != "/":
-        return path
-    if any(key in TREND_PARAMS for key, _ in parse_qsl(query, keep_blank_values=True)):
-        return "/trends.html"
-    return "/home.html"
+portal = Portal(
+    json.loads((PUBLIC / "portal.json").read_text("utf-8-sig")),
+    bookmarks=(
+        ("index", overview_bookmark),
+        ("trends", lambda q: any(k in TREND_PARAMS for k, _ in parse_qsl(q, keep_blank_values=True))),
+    ),
+)
+
+
+def page_path(path,query):
+    return portal.resolve(path,query)
 
 
 def parse_filters(query):
@@ -191,69 +196,29 @@ def data_version():
     )
 
 
-class TrendCache:
-    """Share completed gzip responses and short, identical in-flight calculations."""
-
-    def __init__(self, budget=6 * 1024**2, limit=256):
-        self.budget = budget
-        self.limit = limit
-        self.size = 0
-        self.entries = OrderedDict()
-        self.pending = {}
-        self.lock = Lock()
-
+class TrendCache(ResultCache):
+    """The budget adapter owns the data revision and analysis semantics."""
     def get(self, query, compress, *, combined_view=False, cross=False):
-        # Sorting parameter names is safe. Preserve the order of every item
-        # and retain duplicate keys so invalid requests can never hit a valid one.
         params = tuple(sorted(parse_qsl(query, keep_blank_values=True, max_num_fields=9)))
-        key = data_version(), params, combined_view, cross
-        with self.lock:
-            data = self.entries.get(key)
-            if data is not None:
-                self.entries.move_to_end(key)
-            else:
-                future = self.pending.get(key)
-                owner = future is None
-                if owner:
-                    self.pending[key] = future = Future()
-        if data is None:
-            if owner:
-                try:
-                    cat = trends.catalog(EXPENSE_LABELS, SOURCE_LABELS)
-                    if cross:
-                        if __package__:
-                            from . import cross_search
-                        else:
-                            import cross_search
-                        result = cross_search.query(query, cat)
-                    elif combined_view:
-                        if __package__:
-                            from . import combined
-                        else:
-                            import combined
-                        result = combined.query(query, cat)
-                    else:
-                        result = trends.query(query, cat)
-                    raw = json.dumps(
-                        result, ensure_ascii=False, allow_nan=False, separators=(",", ":")
-                    ).encode()
-                    data = gzip.compress(raw, compresslevel=3, mtime=0)
-                    if len(data) <= self.budget:
-                        with self.lock:
-                            self.entries[key] = data
-                            self.size += len(data)
-                            while len(self.entries) > self.limit or self.size > self.budget:
-                                self.size -= len(self.entries.popitem(last=False)[1])
-                    future.set_result(data)
-                    return data if compress else raw
-                except BaseException as exc:
-                    future.set_exception(exc)
-                    raise
-                finally:
-                    with self.lock:
-                        del self.pending[key]
-            data = future.result()
-        return data if compress else gzip.decompress(data)
+        key = portal.id, data_version(), params, combined_view, cross
+
+        def compute():
+            cat = trends.catalog(EXPENSE_LABELS, SOURCE_LABELS)
+            if cross:
+                if __package__:
+                    from . import cross_search
+                else:
+                    import cross_search
+                return cross_search.query(query, cat)
+            if combined_view:
+                if __package__:
+                    from . import combined
+                else:
+                    import combined
+                return combined.query(query, cat)
+            return trends.query(query, cat)
+
+        return self.resolve(key, compress, compute)
 
 
 trend_cache = TrendCache()
@@ -309,7 +274,7 @@ class Handler(BaseHTTPRequestHandler):
         status, content, filename = 200, None, None
         try:
             if path == "/api/report-wizard":
-                result = dict(report_jobs.engine.manifest(), reports=list(report_jobs.catalogue().values()))
+                result = report_jobs.manifest()
             elif submit:
                 size = int(self.headers.get("Content-Length", "0"))
                 if not 0 < size <= 4096 or self.headers.get("X-Report") != "wizard":

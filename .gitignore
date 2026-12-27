@@ -33,6 +33,9 @@ config/hbsir_settings.yaml
 *.key
 *.pem
 *tokens.toml
+!framework/dashkit/Vazirmatn.ttf
+!framework/charts/data/
+!framework/charts/data/chart-decisions.json
 # Development
 .venv/
 .vscode/

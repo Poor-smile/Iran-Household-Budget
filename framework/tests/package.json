@@ -1,0 +1,1 @@
+{"name":"dashkit-browser-checks","private":true,"devDependencies":{"playwright":"1.66.0","@axe-core/playwright":"4.14.1"}}

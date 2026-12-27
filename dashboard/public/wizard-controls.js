@@ -144,25 +144,25 @@ window.WizardControls=(()=>{
   const hints=[fixed?'فقط برای همین سال داده داریم.':'بازهٔ مجاز '+fa(ys[0])+' تا '+fa(ys.at(-1))+'، حداقل '+fa(min)+' سال پیاپی.',
     basisNames[r.basis]?'مقیاس گزارش برای '+basisNames[r.basis]+' است.':'',
     r.money&&!r.current?'مبالغ به قیمت ثابت گزارش می‌شوند.':''];
-  html+='<p class="wc-help">'+hints.filter(Boolean).join(' ')+'</p>';
+  html+='<p data-info class="wc-help">'+hints.filter(Boolean).join(' ')+'</p>';
   if(!fixed)html+='<div class="wc-line wc-years">'+[5,10].filter(n=>n>=min&&n<ys.length).map(n=>btn(fa(n)+' سال آخر','data-period="'+n+'"')).join('')+
    btn('کل بازه','data-period="'+ys.length+'"')+'<span role="status" data-years></span></div>';
   const area=r.areas==='multi'||r.areas==='one',d=r.deciles==='one'||r.deciles==='multi';
   if(area)html+=grouped('محل سکونت','<div class="wc-line">'+(r.areas==='multi'?toggle('areas','','شهر و روستا'):'')+
    Object.entries(areaNames).map(([k,t])=>toggle('areas',k,t)).join('')+'</div>');
-  else if(r.areas==='all')html+='<p class="wc-help">این گزارش شهر و روستا را با هم بررسی می‌کند.</p>';
+  else if(r.areas==='all')html+='<p data-info class="wc-help">این گزارش شهر و روستا را با هم بررسی می‌کند.</p>';
   if(d)html+=grouped(r.deciles==='one'?'یک دهک هزینه':'دهک‌های هزینه','<div class="wc-line wc-deciles">'+
     (r.deciles==='multi'?toggle('deciles','','همهٔ دهک‌ها'):'')+
     list(10).map(i=>toggle('deciles',i,fa(i))).join('')+'</div>',
     (r.id===95?'یک دهک با هر دو مرز استانی و کشوری مقایسه می‌شود.':'دهک‌های هزینهٔ خالص در سطح کشور، جداگانه برای شهر و روستا تعیین می‌شوند.')+
     (r.id===99?' در حالت همهٔ دهک‌ها، سه دهک پایین با کل مقایسه می‌شوند.':''));
-  else if(r.deciles==='all')html+='<p class="wc-help">همهٔ دهک‌های هزینه در گزارش حضور دارند.</p>';
+  else if(r.deciles==='all')html+='<p data-info class="wc-help">همهٔ دهک‌های هزینه در گزارش حضور دارند.</p>';
   if(r.geo==='one'||r.geo==='multi'){
    const svg=mapMarkup(info.geo||info.geoJSON);
    html+=grouped(r.geo==='one'?'یک استان':r.id===82?'استان‌های منطقهٔ اول':'محدودهٔ جغرافیایی',
     '<div class="wc-line wc-geoh">'+(r.geo==='multi'?toggle('provinces','',r.id===82?'پاک کردن انتخاب‌ها':'کل کشور'):'')+
     '<span data-count role="status"></span></div>'+
-    (r.id===82?'<p class="wc-help">استان‌های انتخابی با بقیهٔ کشور مقایسه می‌شوند. دست‌کم یک استان را در هر طرف نگه دارید.</p>':'')+
+    (r.id===82?'<p data-info class="wc-help">استان‌های انتخابی با بقیهٔ کشور مقایسه می‌شوند. دست‌کم یک استان را در هر طرف نگه دارید.</p>':'')+
     '<div class="wc-geo'+(svg?'':' wc-list-only')+'">'+svg+
     '<div class="wc-regions"><input type="search" autocomplete="off" placeholder="جست‌وجوی استان" aria-label="جست‌وجوی استان" data-search>'+
     '<div class="wc-provinces">'+[...cat.provinces].sort((a,b)=>a.label.localeCompare(b.label,'fa')).map(({id,label})=>toggle('provinces',id,label)).join('')+'</div>'+
@@ -174,7 +174,7 @@ window.WizardControls=(()=>{
   let html='';
   if(r.items){
    const desc='در هر سبد '+(r.id===114?'دو':'یک')+' تا شش '+(r.kg?'قلم کیلویی':'قلم کالا یا خدمت')+' انتخاب کنید.'+(r.items===2?' دو سبد نباید قلم مشترک داشته باشند.':'');
-   html+='<p class="wc-help">'+desc+(r.id===137?' دست‌کم یک قلم از همان خانواده بیرون از سبد بماند.':'')+'</p><div class="wc-baskets">'+list(r.items).map(i=>{
+   html+='<p data-info class="wc-help">'+desc+(r.id===137?' دست‌کم یک قلم از همان خانواده بیرون از سبد بماند.':'')+'</p><div class="wc-baskets">'+list(r.items).map(i=>{
     const k=i===1?'items':'items2',title=r.id===33?(i===1?'سبد اول، مخارج ضروری':'سبد دوم، مخارج انتخابی'):r.items===1?'اقلام گزارش':i===1?'سبد اول':'سبد دوم';
     return grouped(title,'<div class="wc-line">'+btn('انتخاب از دسته‌ها','class="wc-pick" data-open="'+k+'" aria-haspopup="dialog" aria-controls="categoryDialog" aria-label="انتخاب از دسته‌ها برای '+title+'"')+
      btn('پاک کردن','data-clear="'+k+'" aria-label="پاک کردن '+title+'"')+'</div><div class="wc-chips" data-list="'+k+'"></div>');
@@ -313,7 +313,7 @@ window.WizardControls=(()=>{
    restore.hidden=!undo.has(k);
    $('[data-open="'+k+'"]').parentElement.parentElement.querySelector('legend').dataset.count=fa(ids.length)+' از ۶';
    node.innerHTML=(name?'<strong>دستهٔ «'+esc(name)+'»</strong>':'')+(ids.length?
-    ids.map(id=>btn(esc(getLabel(id))+' <b aria-hidden="true">×</b>','data-remove-item="'+esc(id)+'" data-basket="'+k+'" aria-label="حذف '+esc(getLabel(id))+'"')).join(''):'<span>سبد خالی است.</span>')+
+    ids.map(id=>btn(esc(getLabel(id))+' <svg class="ms ms-remove" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#close"/></svg>','data-remove-item="'+esc(id)+'" data-basket="'+k+'" aria-label="حذف '+esc(getLabel(id))+'"')).join(''):'<span>سبد خالی است.</span>')+
     (missing.length?'<p class="wc-warn">پوشش این اقلام را در بازه بررسی کنید. '+esc(missing.map(getLabel).join('، '))+'</p>':'');
   }
   function pick(key,value){

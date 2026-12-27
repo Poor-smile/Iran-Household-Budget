@@ -76,12 +76,8 @@ class ReportService:
     def __init__(self, storage):
         self.limit = Limit()
         self.cat = backend.trends.catalog(backend.EXPENSE_LABELS, backend.SOURCE_LABELS)
-        self.wizard = encode(
-            dict(
-                report_jobs.engine.manifest(),
-                reports=list(report_jobs.catalogue().values()),
-            )
-        )
+        self.registry = report_jobs.registry()
+        self.wizard = encode(report_jobs.manifest())
         self.compressed = gzip.compress(self.wizard, compresslevel=3, mtime=0)
         storage = Path(storage).resolve()
         if storage.is_relative_to(backend.PUBLIC.resolve()):
@@ -228,7 +224,7 @@ class ReportService:
             if len(raw) != int(size) or not raw.isascii():
                 return error("400 Bad Request", "ورودی گزارش معتبر نیست.")
             try:
-                query = report_jobs.checked(
+                query = self.registry.checked(
                     raw.decode("ascii"), self.cat, suggest=path == CHECK
                 )
                 if path == CHECK:

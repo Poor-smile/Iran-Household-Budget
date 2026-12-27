@@ -110,6 +110,7 @@ def render(document):
             raise RuntimeError("Unexpected pagination")
         for page in reader.pages[1 if i else 0:]:
             writer.add_page(page)
+    writer.add_metadata({"/Title": data["front"][1][1]})
     output = io.BytesIO()
     writer.write(output)
     return output.getvalue()

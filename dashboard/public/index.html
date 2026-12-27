@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f6f3">
-  <script src="/appearance.js?v=motion1"></script>
+  <script src="/appearance.js?v=portal110"></script>
   <title>بودجه به تفکیک | بودجهٔ خانوار ایران</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Cpath fill='%2300675e' d='M3 17 21 3l18 14v7L21 10 3 24ZM5 26h8v12H5zM17 17h8v21h-8z'/%3E%3Cpath fill='%23cd6b40' d='M29 26h8v12h-8z'/%3E%3C/svg%3E">
   <link rel="preload" href="/api/rollups" as="fetch" crossorigin>
@@ -26,7 +26,7 @@
   <header class="dashboard-header">
     <div class="dashboard-head">
       <button id="navToggle" type="button" aria-controls="dashboardNav" aria-label="فهرست بخش‌ها" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#menu"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#menu"/></svg>
       </button>
       <button type="button" class="dashboard-brand" id="appIdentity" aria-haspopup="dialog" aria-label="دربارهٔ نرم‌افزار بودجهٔ خانوار ایران" title="دربارهٔ نرم‌افزار"><svg viewBox="0 0 42 42" width="38" height="38" fill="currentColor" aria-hidden="true">
         <path d="M3 17 21 3l18 14v7L21 10 3 24Z"/>
@@ -40,44 +40,44 @@
       </nav>
       <div class="dashboard-tools">
         <button id="about" aria-label="منبع و روش محاسبه" title="منبع و روش محاسبه" disabled>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3v-.2"/></svg><span>روش محاسبه</span>
+          <svg class="ms" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#info"/></svg><span>روش محاسبه</span>
         </button>
         <button id="export" class="primary" aria-label="دریافت داده‌های انتخابی با فرمت CSV" title="خلاصهٔ وزنی یا جدول استان‌ها به ریال" aria-haspopup="dialog" aria-controls="budgetExport" disabled>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>دریافت داده</span>
+          <svg class="ms" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#download"/></svg><span>دریافت داده</span>
         </button>
-        <a class="dashboard-report" href="/reports.html"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#description"/></svg>ساخت گزارش</a>
+        <a class="dashboard-report" href="/reports.html"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#description"/></svg>ساخت گزارش</a>
       </div>
     </div>
   </header>
-  <main class="wrap desk">
+  <main data-portal="index" class="wrap desk">
     <div class="budget-head desk-head">
       <h1>بودجه<span> به تفکیک</span></h1>
       <nav id="budgetTabs" aria-label="بخش‌های بودجه به تفکیک">
-        <a data-tab="mix" href="/overview?tab=mix" title="هزینه و درآمد" aria-label="هزینه و درآمد"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#donut_large"/></svg><span>هزینه و درآمد</span></a>
-        <a data-tab="geo" href="/overview?tab=geo" title="استان‌ها" aria-label="استان‌ها"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#map"/></svg><span>استان‌ها</span></a>
-        <a data-tab="trend" href="/overview?tab=trend" title="سال و دهک" aria-label="سال و دهک"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#timeline"/></svg><span>سال و دهک</span></a>
-        <a data-tab="table" href="/overview?tab=table" title="جدول" aria-label="جدول"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#table_chart"/></svg><span>جدول</span></a>
+        <a data-tab="mix" href="/overview?tab=mix" title="هزینه و درآمد" aria-label="هزینه و درآمد"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#donut_large"/></svg><span>هزینه و درآمد</span></a>
+        <a data-tab="geo" href="/overview?tab=geo" title="استان‌ها" aria-label="استان‌ها"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#map"/></svg><span>استان‌ها</span></a>
+        <a data-tab="trend" href="/overview?tab=trend" title="سال و دهک" aria-label="سال و دهک"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#timeline"/></svg><span>سال و دهک</span></a>
+        <a data-tab="table" href="/overview?tab=table" title="جدول" aria-label="جدول"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#table_chart"/></svg><span>جدول</span></a>
       </nav>
       <div id="extraViews">
         <label id="compactView" hidden>
           <svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use/></svg>
-          <svg class="view-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg>
+          <svg class="ms view-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#expand_more"/></svg>
           <select id="budgetSubview" aria-label="انتخاب نما"></select>
         </label>
     <div id="budgetViews" hidden role="group" aria-label="نمای هزینه و درآمد">
-      <a data-view="home" href="/overview" title="جمع‌بندی" aria-label="جمع‌بندی"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#dashboard"/></svg><span>جمع‌بندی</span></a>
-      <a data-view="mix" href="/overview?tab=mix" title="ترکیب هزینه و درآمد" aria-label="ترکیب هزینه و درآمد"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#pie_chart"/></svg><span>ترکیب هزینه و درآمد</span></a>
+      <a data-view="home" href="/overview" title="جمع‌بندی" aria-label="جمع‌بندی"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#dashboard"/></svg><span>جمع‌بندی</span></a>
+      <a data-view="mix" href="/overview?tab=mix" title="ترکیب هزینه و درآمد" aria-label="ترکیب هزینه و درآمد"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#pie_chart"/></svg><span>ترکیب هزینه و درآمد</span></a>
     </div>
         <div id="geoViews" hidden class="series-jumps" role="group" aria-label="نمای استان‌ها">
-          <button data-action="map" title="نقشه" aria-label="نقشه"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#map"/></svg><span>نقشه</span></button>
-          <button data-action="ranking" title="رتبه‌بندی" aria-label="رتبه‌بندی"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#leaderboard"/></svg><span>رتبه‌بندی</span></button>
+          <button data-action="map" title="نقشه" aria-label="نقشه"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#map"/></svg><span>نقشه</span></button>
+          <button data-action="ranking" title="رتبه‌بندی" aria-label="رتبه‌بندی"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#leaderboard"/></svg><span>رتبه‌بندی</span></button>
         </div>
         <div id="timeViews" hidden class="series-jumps" role="group" aria-label="نمای مقایسه">
-          <button data-jump="annualYears" title="سال‌ها" aria-label="سال‌ها"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#date_range"/></svg><span>سال‌ها</span></button>
-          <button data-jump="annualDeciles" title="دهک‌ها" aria-label="دهک‌ها"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#stairs"/></svg><span>دهک‌ها</span></button>
+          <button data-jump="annualYears" title="سال‌ها" aria-label="سال‌ها"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#date_range"/></svg><span>سال‌ها</span></button>
+          <button data-jump="annualDeciles" title="دهک‌ها" aria-label="دهک‌ها"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#stairs"/></svg><span>دهک‌ها</span></button>
         </div>
       </div>
-      <button type="button" class="desk-tune" id="budgetFiltersToggle" aria-expanded="false" aria-label="فیلترها" title="فیلترها" aria-controls="budgetFilters"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#tune"/></svg><span>فیلترها</span></button>
+      <button type="button" class="desk-tune" id="budgetFiltersToggle" aria-expanded="false" aria-label="فیلترها" title="فیلترها" aria-controls="budgetFilters"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#tune"/></svg><span>فیلترها</span></button>
     </div>
     <div class="desk-layout">
     <aside id="budgetFilters" class="desk-panel" aria-label="فیلترهای بودجه" aria-busy="true">
@@ -86,9 +86,9 @@
       <div id="budgetYears">
         <div id="observationYear"><label for="year">سال مشاهده</label>
           <div class="year-step">
-            <button type="button" data-step-year="-1" aria-label="سال قبل" title="سال قبل">−</button>
+            <button type="button" data-step-year="-1" aria-label="سال قبل" title="سال قبل"><svg class="ms" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#remove"/></svg></button>
             <select id="year"></select>
-            <button type="button" data-step-year="1" aria-label="سال بعد" title="سال بعد">+</button>
+            <button type="button" data-step-year="1" aria-label="سال بعد" title="سال بعد"><svg class="ms" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#add"/></svg></button>
           </div>
         </div>
         <div id="contextChoice"></div>
@@ -98,7 +98,7 @@
           <label for="province" id="provinceLabel">استان</label>
           <div class="place-row">
             <select id="province"></select>
-            <button type="button" aria-controls="provinceSearch" aria-label="جست‌وجوی استان" title="جست‌وجوی استان" aria-expanded="false" id="searchPlace"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#search"/></svg></button>
+            <button type="button" aria-controls="provinceSearch" aria-label="جست‌وجوی استان" title="جست‌وجوی استان" aria-expanded="false" id="searchPlace"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#search"/></svg></button>
           </div>
           <div id="provinceSearch" hidden>
             <input id="placeQuery" type="search" placeholder="نام استان" aria-label="نام استان" autocomplete="off">
@@ -120,7 +120,7 @@
         </div>
         <input type="hidden" id="decile">
         <div id="decileButtons" role="group" aria-label="دهک هزینهٔ خالص" aria-describedby="decileHelp"></div>
-        <p class="filter-note" id="decileHelp">دهک‌های کشوری برای شهر و روستا جدا هستند. تغییر استان مرز دهک را عوض نمی‌کند.</p>
+        <p class="filter-note" data-info id="decileHelp">دهک‌های کشوری برای شهر و روستا جدا هستند. تغییر استان مرز دهک را عوض نمی‌کند.</p>
       </div>
       <div id="moneyField" class="budget-group">
         <span>قیمت مبالغ</span>
@@ -168,7 +168,7 @@
       <button data-action="summary"><strong>خلاصهٔ وزنی انتخاب</strong><small>یک ردیف برای کل محدودهٔ انتخابی</small></button>
     </div>
     <p class="description">مبالغ سالانهٔ هر خانوار در فایل CSV به ریال‌اند. سهم‌ها درصدی از هزینهٔ خالص هستند.</p>
-    <details id="exportMeaning">
+    <details id="exportMeaning" data-info>
       <summary>معنای ستون‌ها و روش تجمیع</summary>
       <p>برای بازسازی میانگین درآمد و منابع آن از «جمع وزن درآمد» استفاده کنید. این ستون فقط خانوارهای دارای درآمد ثبت‌شده را در بر می‌گیرد. «جمع وزن» مبنای هزینه و تعداد اعضای خانوار است.</p>
       <p>چهار ستون جزئی مسکن، انرژی و خدمات در جمع گروه <bdi dir="ltr">H04</bdi> آمده‌اند. افزودن دوبارهٔ آن‌ها به جمع هزینه، مبلغ را بیشتر از مقدار واقعی نشان می‌دهد.</p>
@@ -177,7 +177,7 @@
   <dialog id="method" aria-labelledby="method-title">
     <div class="head"><h2 id="method-title">منبع و روش محاسبه</h2>
       <button aria-label="بستن" id="close">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+        <svg class="ms" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#close"/></svg>
       </button>
     </div>
     <div id="notes"></div>

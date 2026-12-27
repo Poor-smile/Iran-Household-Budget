@@ -55,7 +55,9 @@ window.ComboVisual = (() => {
     if (!valid.length) return '<span class="cv-muted">داده‌ای نیست</span>';
     const [first,last]=endpoints(s);
     const ys=valid.map(p=>p.values[m]);
-    const lo=Math.min(...ys), hi=Math.max(...ys);
+    const policy=globalThis.DashkitCharts?.select({goal:'trend',periods:s.points.map(p=>p.year),
+      values:ys,unit:units[m],share:m===2});
+    const [lo,hi]=policy?.domain||[Math.min(...ys),Math.max(...ys)];
     const x=p=>first.year===last.year?80:8+144*(p.year-first.year)/(last.year-first.year);
     const y=v=>lo===hi?24:40-32*(v-lo)/(hi-lo);
     let path='', dots='', previous;
@@ -214,7 +216,8 @@ window.ComboVisual = (() => {
       return {i,s,rate,rank:finite(rate)?rank:null};
     });
     const max=Math.max(...rows.map(r=>Math.abs(r.rate)),0);
-    const hasMap=o.split==='province' && o.geo?.features?.length;
+    const mapChoice=globalThis.DashkitCharts?.select({goal:'map',geometry:o.geo?.features?.length,values:rows.map(r=>r.rate)});
+    const hasMap=o.split==='province' && o.geo?.features?.length && mapChoice?.type!=='table';
     const size=o.split==='province'?31:20;
     const pages=Math.ceil(rows.length/size);
     const host=document.createElement('section');

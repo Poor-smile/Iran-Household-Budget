@@ -39,13 +39,13 @@ async function run(browser,width,height){
  };
  await goto('/','#tourNext');
  for(const i of [1,2,3]){
-   await p.waitForFunction(i=>document.querySelector('#tourArt img')?.src.endsWith('tour-'+i+'-dark.webp')&&document.querySelector('#tourArt img').naturalWidth>0,i);
+   await p.waitForFunction(i=>document.querySelector('#tourArt img')?.src.endsWith('tour-'+i+'-dark.webp?v=madar110')&&document.querySelector('#tourArt img').naturalWidth>0,i);
    if(i===1)await check('welcome','#welcomeTour');
    await p.click('#tourNext');
  }
  await p.waitForSelector('#changes b');
  await check('home');
- const art=async dark=>p.waitForFunction(d=>{const img=document.querySelector('.print img');return img.naturalWidth&&img.src.endsWith(d?'tour-3-dark.webp':'tour-3.webp')},dark);
+ const art=async dark=>p.waitForFunction(d=>{const img=document.querySelector('.print img');return img.naturalWidth&&img.src.endsWith(d?'tour-3-dark.webp?v=madar110':'tour-3.webp?v=madar110')},dark);
  await art(true);
  await toggle('light');await art(false);
  await p.reload();await p.waitForSelector('#spark svg');

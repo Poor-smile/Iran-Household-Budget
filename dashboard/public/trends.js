@@ -7,8 +7,8 @@
   const normalize = value => String(value).toLowerCase().replace(/[۰-۹]/g, s=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(s))
     .replace(/[٠-٩]/g,s=>'٠١٢٣٤٥٦٧٨٩'.indexOf(s)).replace(/[ئيى]/g,'ی').replace(/ك/g,'ک')
     .replace(/[آإأ]/g,'ا').replace(/[\u064B-\u065F\s\u200C_\-،(),]/g,'');
-  const icon = path => `<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="${path}"/></svg>`;
-  const cross = icon('M6 6l12 12M6 18 18 6');
+  const icon = name => `<svg aria-hidden="true" class="ms icon" viewBox="0 0 24 24"><use href="/report-icons.svg?v=portal110#${name}"/></svg>`;
+  const cross = icon('close');
   const numericSort = (a,b) => a-b;
   const ranges = years => {
     const groups = [];
@@ -30,6 +30,7 @@
   const pickerMap = {items:'indicators',provinces:'provinces'};
   let chooser, canCombine, quickPick, validateSelection;
   const mapView={mode:'level',year:null,item:null,restart:false,resume:null,focus:null,decile:null};
+  let userStyle=Object.hasOwn(labels.style,new URLSearchParams(location.search).get('style'));
   const isMap=()=>state.style==='map';
   const shownDeciles=()=>isMap() && mapView.decile ? [mapView.decile] : state.deciles;
   const shownIds=()=>isMap() && mapView.item && mapView.item!=='combined'?[mapView.item]:state.items;
@@ -195,8 +196,8 @@
     const root=$('indicators');
     root.innerHTML=`<div class="item-picker-head">
       <button id="itemsInput" class="searchbox" aria-label="انتخاب شاخص و کالا" aria-haspopup="dialog" aria-controls="categoryDialog">
-        ${icon('M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z')}
-        <span id="itemCaption">انتخاب شاخص و کالا</span> ${icon('M15 5l-7 7 7 7')}</button>
+        ${icon('grid_view')}
+        <span id="itemCaption">انتخاب شاخص و کالا</span> ${icon('arrow_back_ios_new')}</button>
       </div>
       <details id="itemDetailsPanel"><summary>تعریف و ویرایش اقلام</summary>
         <div class="chips"></div><button class="clear" aria-label="پاک کردن همهٔ شاخص‌ها و کالاها">پاک کردن همه</button>
@@ -220,9 +221,9 @@
     const key='provinces', root=$(key), data=catalog.provinces, title='استان';
     root.innerHTML = `<div class="field-title"><label for="${key}Input">${title}</label>
       <button class="clear">همهٔ استان‌ها</button></div>
-      <div class="searchbox">${icon('M17 17l5 5M3 10.5a7.5 7.5 0 1 1 15 0 7.5 7.5 0 0 1-15 0')}
+      <div class="searchbox">${icon('search')}
         <input id="${key}Input" autocomplete="off" type="search" role="combobox" aria-controls="${key}List" aria-expanded="false" aria-autocomplete="list">
-        <button aria-label="فهرست ${title}">${icon('M6 9l6 6 6-6')}</button>
+        <button aria-label="فهرست ${title}">${icon('expand_more')}</button>
       </div>
       <div class="menu" tabindex="-1" id="${key}List" role="listbox" aria-label="${title}" aria-multiselectable="true" hidden></div>
       <div class="chips"></div><div data-info class="hint"></div>`;
@@ -252,7 +253,7 @@
       function more() {
         const batch=result.slice(start,start+75);
         menu.insertAdjacentHTML('beforeend',batch.map((x,i)=>`<button role="option" aria-selected="${state[key].includes(x.id)}" tabindex="-1"
-          data-id="${esc(x.id)}" id="${key}-option-${start+i}"><span class="tick">${icon('M5 12l5 5 9-10')}</span>
+          data-id="${esc(x.id)}" id="${key}-option-${start+i}"><span class="tick">${icon('check')}</span>
           <span><strong>${esc(x.label)}</strong></span></button>`).join(''));
         start+=batch.length;
       }
@@ -487,6 +488,7 @@
       const button=e.target.closest('button');
       if (!button) return;
       if(narrowFilters.matches)filters(false);
+      userStyle=true;
       if (state.style===button.dataset.style) return;
       if (isMap() || button.dataset.style==='map') {
         if (isMap()) mapView.resume=window.TrendMap.currentYear();
@@ -851,6 +853,18 @@
     draw(keepSelection);
   }
   function draw(keepSelection=false) {
+    const decision=globalThis.DashkitCharts?.select({
+      periods:response.years,values:response.series.flatMap(s=>s.points.map(p=>p.value)),
+      seriesCount:response.series.length,unit:response.unit,share:state.metric==='share'
+    });
+    if(!isMap() && !userStyle && decision && decision.type!=='table'){
+      const recommended=decision.type.startsWith('bar-')?'bar':'line';
+      if(state.style!==recommended){
+        state.style=recommended;
+        press('style',state.style);
+        save();
+      }
+    }
     $('subtitle').textContent=window.trendSubtitle(response,state.style);
     $('png').disabled=true;
     if (isMap()) {

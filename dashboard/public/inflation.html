@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script src="/appearance.js?v=motion1"></script>
+  <script src="/appearance.js?v=portal110"></script>
   <title>شاخص قیمت و تورم | بودجهٔ خانوار ایران</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/style.css?v=20261217-ux1">
@@ -24,7 +24,7 @@
   <header class="dashboard-header">
     <div class="dashboard-head">
       <button id="navToggle" type="button" aria-controls="dashboardNav" aria-label="فهرست بخش‌ها" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#menu"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#menu"/></svg>
       </button>
       <button type="button" class="dashboard-brand" id="appIdentity" aria-haspopup="dialog" aria-label="دربارهٔ نرم‌افزار بودجهٔ خانوار ایران" title="دربارهٔ نرم‌افزار">
         <svg viewBox="0 0 42 42" width="38" height="38" fill="currentColor" aria-hidden="true">
@@ -38,16 +38,16 @@
         <a data-destination="inflation" href="/inflation.html" aria-current="page">تورم</a>
       </nav>
       <div class="dashboard-tools">
-        <a class="dashboard-report" href="/reports.html"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#description"/></svg>ساخت گزارش</a>
+        <a class="dashboard-report" href="/reports.html"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#description"/></svg>ساخت گزارش</a>
       </div>
     </div>
   </header>
-  <main class="wrap desk">
+  <main data-portal="inflation" class="wrap desk">
     <div class="desk-head">
       <h1 id="inflationTitle" tabindex="-1"><span>شاخص قیمت مصرف‌کننده و </span>تورم</h1>
     <div id="periodTabs" role="group" aria-label="دورهٔ تورم">
-      <button id="annualTab" aria-pressed="true" aria-controls="annualPanel" title="سالانه" aria-label="سالانه"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#date_range"/></svg><span>سالانه</span></button>
-      <button id="monthlyTab" aria-pressed="false" aria-controls="detail" title="ماهانه" aria-label="ماهانه"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=sidebar1#calendar_month"/></svg><span>ماهانه</span></button>
+      <button id="annualTab" aria-pressed="true" aria-controls="annualPanel" title="سالانه" aria-label="سالانه"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#date_range"/></svg><span>سالانه</span></button>
+      <button id="monthlyTab" aria-pressed="false" aria-controls="detail" title="ماهانه" aria-label="ماهانه"><svg class="desk-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#calendar_month"/></svg><span>ماهانه</span></button>
     </div>
       <a id="returnSource" href="/" hidden></a>
     </div>

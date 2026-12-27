@@ -105,6 +105,6 @@
   :root[data-theme=dark] .wc-map text{fill:white}
   :root[data-theme=dark] #plot button[aria-pressed=false]{opacity:.85!important}
 }
-:root[data-theme=dark] #aboutApp .app-art{background-image:url('/tour-1-dark.webp');background-color:#122127}
+:root[data-theme=dark] #aboutApp .app-art{background-image:url('/tour-1-dark.webp?v=madar110');background-color:#122127}
 :root[data-theme=dark] #tourArt{background-color:#122127}
 :root[data-theme=dark] .print img{left:-3%;width:58%;bottom:-10%;mask-image:linear-gradient(to bottom,transparent,black 17%),linear-gradient(to left,transparent,black 21%);mask-composite:intersect}

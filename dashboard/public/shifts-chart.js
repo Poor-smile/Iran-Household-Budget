@@ -84,7 +84,9 @@ window.ShiftsChart=(()=>{
     const {years,end,values,scale}=data;
     const fs=print?18:12;
     font(c,fs);
-    const min=Math.min(0,...values),max=Math.max(0,...values);
+    const policy=globalThis.DashkitCharts?.select({goal:'trend',periods:years,values,
+      unit:data.unit,seriesCount:2,share:data.m===2});
+    const [min,max]=policy?.domain||[Math.min(0,...values),Math.max(0,...values)];
     const span=(max-min || 1)/4, power=10**Math.floor(Math.log10(span));
     const step=[1,1.5,2,2.5,3,4,5,6,8,10].find(n=>n*power>=span)*power;
     const lo=Math.floor(min/step),hi=Math.ceil((max||(!min?1:0))/step);
@@ -113,6 +115,15 @@ window.ShiftsChart=(()=>{
       if (i===0||i===end||(!(i%stride) && end-i>=stride)) text(c,fa(year),x(i),bottom+fs+6,'center',label);
     });
     if (active!=null) line(x(active),top,x(active),bottom,night?.label||'#6c8382',1,[3,4]);
+    if(!end && policy?.type==='bar-grouped'){
+      const size=Math.min(75,(right-left)/4);
+      data.series.forEach((s,j)=>{
+        if(!finite(s[0].value))return;
+        c.fillStyle=palette[j];
+        c.fillRect(x(0)+(j-1)*size+3,y(0),size-6,y(s[0].value)-y(0));
+      });
+      return x;
+    }
     data.series.forEach((s,j)=>{
       for (let i=1;i<s.length;i++) {
         const a=s[i-1],b=s[i];
@@ -231,7 +242,7 @@ window.ShiftsChart=(()=>{
       '<div>'+mark(j)+' <strong>'+s.main+'</strong>'+(d.series[j].some((p,i)=>p.small && (i<3 || i>d.end-3))?' *':'')+'</div>').join('')+
       '</div>'+(d.smooth[0].diff*d.smooth[1].diff<0?'<p>'+caution+'</p>':'')+'<p>'+smoothHint+'</p>';
     host.innerHTML='<div class="sc-head"><h3>'+d.name+' · '+fa(d.first)+' تا '+fa(d.last)+'</h3>'+
-      '<button class="sc-png" type="button" aria-label="دریافت تصویر PNG"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PNG</button></div>'+
+      '<button class="sc-png" type="button" aria-label="دریافت تصویر PNG"><svg class="ms" viewBox="0 0 24 24" aria-hidden="true"><use href="/report-icons.svg?v=portal110#download"/></svg>PNG</button></div>'+
       '<p class="sc-error" role="status"></p><p>'+d.unit+d.scope+'</p>'+
       (options.directionPanel?both:'')+
       '<div class="sc-keys">'+d.totals.map((t,j)=>'<div class="sc-key sc-'+tone(j)+'"><strong>'+keyed(j)+'</strong>'+

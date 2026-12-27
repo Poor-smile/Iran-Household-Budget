@@ -3,6 +3,8 @@
 const fs = require('node:fs');
 const read = name => fs.readFileSync(__dirname + '/public/' + name, 'utf8');
 global.window = global;
+require(fs.existsSync(__dirname+'/public/chart-policy.js')
+  ? './public/chart-policy.js' : '../framework/charts/chart-policy.js');
 require('./public/report-book.js');
 require('./public/report-pages.js');
 require('./public/report-extra.js');

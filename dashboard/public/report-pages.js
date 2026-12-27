@@ -57,7 +57,8 @@ function plot(years,lines,unit){
  if(!vals.length)return '';
  const high=Math.max(...vals),low=Math.min(...vals);
  const span=high-low||Math.abs(high)*0.1||1;
- const top=high+span*.12,bottom=low-span*.12;
+ const policy=globalThis.DashkitCharts?.select({goal:'trend',periods:years,values:vals,unit,share:unit.startsWith('درصد از ')});
+ const [bottom,top]=policy?.domain||[low-span*.12,high+span*.12];
  const x=i=>years.length===1?372:108+523*i/(years.length-1);
  const y=v=>22+158*(top-v)/(top-bottom);
  const t=(a,b,s,align='middle')=>'<text x="'+a+'" y="'+b+'" text-anchor="'+align+'">'+s+'</text>';
